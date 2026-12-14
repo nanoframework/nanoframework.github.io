@@ -26,6 +26,8 @@ Edit the overview text above `<!-- devices-list -->` in `devicesdetails/index.md
 
 Run the generator tests with `Invoke-Pester .\Generate-DeviceDocumentation.Tests.ps1`.
 
+The documentation pipeline removes sample and test projects from IoT binding solutions before compiling the API reference; the binding libraries remain in the build. Other class-library solutions retain their existing sample-only cleanup policy. Run the solution-cleanup tests with `Invoke-Pester .\common.Tests.ps1`.
+
 ## Samples documentation
 
 Edit `samplesdetails/index.md` for the samples overview. The pipeline imports sample documentation from the [Samples repository](https://github.com/nanoframework/Samples) and keeps its nested folder and file navigation using `DocFxTocGenerator`. Unlike the device list, sample packs are not flattened. The overview's edit link points to this repository; imported sample documentation links back to the Samples repository.

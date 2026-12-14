@@ -291,6 +291,8 @@ steps:
   inputs:
     targetType: 'inline'
     script: |
+      . .\common.ps1
+
       Remove-Item -Force libs\CoreLibrary\nanoFramework.TestFramework\nanoFramework.TestAdapter.sln
       Remove-Item -Force libs\nanoFramework.M2Mqtt\nanoFramework.Mqtt.TestApps.sln
       Remove-Item -Force libs\CoreLibrary\nanoFramework.CoreLibrary.Benchmarks.sln
@@ -299,13 +301,10 @@ steps:
       Remove-Item -Force "libs\CoreLibrary\nanoFramework.TestFramework\poc\NFUnit Test Demo.sln"
 
       # remove sample projects from the lib solutions so they don't get built or go into the docs
-      Get-ChildItem libs -Recurse -Include *.sln, *.slnx | ForEach-Object {
-          $slnFile = $_.FullName
-          $samples = dotnet sln $slnFile list | Where-Object { $_ -match '(^|[\\/])samples?[\\/]' }
-          foreach ($proj in $samples) {
-              dotnet sln $slnFile remove (Join-Path $_.DirectoryName $proj.Trim())
-          }
-      }
+      Remove-SolutionProjects -rootDirectory 'libs'
+
+      # Only binding libraries are needed for the device API reference.
+      Remove-SolutionProjects -rootDirectory 'nanoFramework.IoT.Device\devices' -projectPattern '(^|[\\/])(samples?|tests?)[\\/]'
 
 # install docfx helper tools
 - powershell: |
