@@ -5,6 +5,8 @@
 This document provides guidelines useful when debugging class libraries native code.
 It doesn't care if the developer is using VS Code or other IDE.
 
+Use managed libraries, firmware and tools from compatible generations. For generics, follow the [public preview prerequisites](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md). If an assembly fails to load, check the selected toolchain's native-version and checksum diagnostics as described in [package, assembly and native versions](../../architecture/guide-version-checksums.md).
+
 ## How does an assembly load successfully
 
 The assemblies with the class libraries and the managed application are loaded at startup from the deployment area in the FLASH memory.

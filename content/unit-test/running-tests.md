@@ -2,6 +2,8 @@
 
 You first need to setup your .NET **nanoFramework** Unit Test project. For this, you have 2 options, either you create a `NFUnitTest` project from Visual Studio, either you add a the nanoFramework.TestFramework NuGet to your class library project.
 
+Use a test template, TestFramework package, adapter, class libraries and firmware that support the same stable or generics-preview project family. Do not mix stable and preview libraries; consult the [generics preview prerequisites](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) and the selected test tooling's instructions.
+
 ## Setting up through Visual Studio project template
 
 You can as well simply create a new Visual Studio NFUnitTest project that will already contains all the needed elements.

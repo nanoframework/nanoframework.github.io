@@ -29,7 +29,8 @@ If you prefer to install all the tools needed on your Windows machine, you shoul
 You'll need:
 
 - [GNU ARM Embedded Toolchain](https://developer.arm.com/open-source/gnu-toolchain/gnu-rm/downloads)
-- [CMake](https://cmake.org/) (Minimum required version is 3.23)
+- [CMake](https://cmake.org/) (minimum version 3.30 for the current interpreter)
+- Python and `kconfiglib` as described in [Kconfig options](kconfig-options.md)
 - A build tool for CMake to generate the build files to. We recommend [Ninja](https://github.com/ninja-build/ninja). This is lightweight build system, designed for speed and it works on Windows and Linux machines. See [here](cmake/ninja-build.md) how to setup Ninja to build .NET **nanoFramework**.
 
 If you are using VS Code as your development platform we suggest that you use the CMake Tools extension. This will allow you to run the builds without leaving VS Code.
@@ -38,10 +39,7 @@ If you are using VS Code as your development platform we suggest that you use th
 - [CMake Extension](https://marketplace.visualstudio.com/items?itemName=twxs.cmake)
 - [CMake Tools Extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools)
 
-In case you specify an RTOS and you want its source to be downloaded from the official repository, you'll need:
-
-- For ChibiOS a SVN client. [Tortoise SVN](https://tortoisesvn.net/downloads.html) seems to be a popular choice for Windows machines.
-- For all the other repositories a Git client. [Fork](https://git-fork.com/) it's a great visual git client packed with a lot of features or [GitHub Desktop](https://desktop.github.com/) seems to be a popular choice for Windows machines.
+To fetch sources from the configured repositories, you'll need a Git client. [Fork](https://git-fork.com/) and [GitHub Desktop](https://desktop.github.com/) are graphical options.
 
 ## Preparation
 
@@ -56,8 +54,7 @@ As a suggestion we recommend that you create a directory named *build* in the re
 
 The build script accepts the a number of parameters (some of them are mandatory). Please check the details about each parameter [here](cmake-presets.md).
 
-> Note 1: The RTOSes currently supported (except for ESP32 target) are ChibiOS for STM32 targets, FreeRTOS for NXP and TI-RTOS for TI targets. If no source path is specified the source files will be downloaded from nanoFramework  GitHub fork.
-> Note 2: the very first build will take more or less time depending on the download speed of the Internet connection of the machine were the build is running. This is because the source code of the RTOS of your choice will be downloaded from its repository. On the subsequent builds this won't happen.
+> Supported target families include ChibiOS, ThreadX, FreeRTOS and TI-RTOS builds as well as ESP32. Source acquisition depends on the target; see [local and fetched RTOS sources](rtos-source-for-build.md). The first download may take time.
 
 You can specify any generator that is supported in the platform where you are building.
 For more information on this check CMake documentation [here](https://cmake.org/cmake/help/v3.23/manual/cmake-generators.7.html?highlight=generator).
@@ -68,11 +65,11 @@ If you are building from the command prompt, just go to the repository root fold
 The following is a working example:
 
 ```text
-cmake --preset ST_NUCLEO_F091RC
-cmake --build --preset ST_NUCLEO_F091RC
+cmake --preset ST_NUCLEO64_F091RC
+cmake --build --preset ST_NUCLEO64_F091RC
 ```
 
-This will call CMake and build the ST_NUCLEO_F091RC target from that configuration preset. It's assumed that you've previously adjusted the tools path in the CMakeUserPresets.json file.
+This builds the ST_NUCLEO64_F091RC target. First configure local tool paths in `config/user-tools-repos.json` as described in [CMake presets](cmake-presets.md) and the [STM32 guide](build-stm32.md).
 
 Any of the build options in the cache variables can be overridden from the CLI like in the example below here we're setting the TOOLCHAIN_PREFIX:
 
@@ -88,9 +85,9 @@ After successful completion you'll have the build files ready to be used in the 
 We've added the required files and configurations to help you launch your build from VS Code.
 Follows a brief explanation on the files you might want to tweak.
 
-- settings.json (inside .vscode folder) here you can change the generator that CMake uses to generate the build. The default is ```"cmake.generator": "NMake Makefiles"```. The recommendation is to use Ninja as the build tool because it's way faster than NMake.
+- In preset mode, the selected configure preset chooses the generator; `cmake.generator` and `cmake.configureSettings` in VS Code settings are ignored. See [Ninja setup](cmake/ninja-build.md).
 - launch.json (inside .vscode folder) here you can set up your launch configurations, such as gdb path or OpenOCD configuration. We've made available Gists with launch.json for several of the reference targets. Grab yours from [here](https://gist.github.com/nfbot). :warning: Remember to update paths and other preferences according to your setup and machine configuration. :wink:
-- CMakeUserPresets.TEMPLATE.json (at the repository root). You should copy this one over to CMakeUserPresets.json. Besides adjusting the paths to the location where you have the tools installed locally, you can tweak build options, add new build configurations and override the default ones. Check the documentation [here](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md). **!!mind to always use forward slashes in the paths!!**
+- Copy the templates in `config` to `user-tools-repos.json` and `user-prefs.json` to adjust local paths and build preferences. Use the [Kconfig overlay](kconfig-options.md#applying-developer-local-preferences) for target features. Check the [CMake Tools preset documentation](https://github.com/microsoft/vscode-cmake-tools/blob/main/docs/cmake-presets.md).
 :warning: Remember to update paths and other preferences according to your setup and machine configuration. :wink:
 
 To launch the build in VS Code check the status bar at the bottom. Select the Configure Preset that you want and click the build button (or hit <kbd>F7</kbd>).
@@ -124,11 +121,11 @@ Found assemblies mismatches when checking for deployment pre-check.
 ```
 
 This is because the BUILD_VERSION value of your custom built nanoCLR doesn't match the one nanoframework.CoreLibrary expects.
-`BUILD_VERSION` can be set in the file `CMakeUserPresets.json`. The value defaults to `"0.9.99.999"`.
+`BUILD_VERSION` can be set in `config/user-prefs.json`. Its template uses `"0.9.99.999"`; the root build falls back to `0.0.0.0` if it is not set.
 Change that to the one you need at the moment, like `"1.6.1.28"`.
 
 Don't forget to:
 
-- make this change under appropriate target block, as described [here](cmake-presets.md)
+- make this change in the local preferences as described [here](cmake-presets.md)
 - re-select the CMake target (VSCode bottom line) to reconfigure the build.
 - you're better running CMake command: 'delete cache and reconfigure' for this to become effective.

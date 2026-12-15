@@ -6,6 +6,8 @@ You only need to build it if you plan to debug the native code, add new targets 
 If your goal is to code in C# you just have to flash your MCU with the appropriate firmware image.
 There are available ready to flash firmware images for several targets, please check the [Home](https://github.com/nanoframework/Home#firmware-for-reference-boards) repository.
 
+> **Historical native-build recipe:** The Visual Studio 2017/2019 instructions below describe the older `CMakeSettings.json` workflow, not the current interpreter build. For reference, the sample `.vs` files and `CMakeSettings.json` exist in [interpreter revision `c7368034`](https://github.com/nanoframework/nf-interpreter/tree/c7368034a57325f0aa5ad8ebce18ad0b0305c867). The recipe and its IDE limitations have not been revalidated with current tools. For current native builds, use the [target build guides](build-instructions.md) and [CMake presets](cmake-presets.md). This does not imply that Visual Studio 2019 itself is unsupported.
+
 ## Developing firmware for the nanoframework using Visual Studio 2019 community edition
 
 [(See below for VS2017)](#developing-firmware-for-the-nanoframework-using-visual-studio-2017-community-edition)

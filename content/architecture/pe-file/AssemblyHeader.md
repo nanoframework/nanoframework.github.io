@@ -2,22 +2,20 @@
 
 The AssemblyHeader structure contains a number of verification markers and CRCs to validate the legitimacy of the assembly at runtime. Additionally, the Assembly header contains the location information for the MetadataTables and BLOB storage areas.
 
-The Structure of the AssemblyHeader is as follows:
+This layout is for the [pinned generics-preview producer and runtime](index.md). The header uses 4-byte packing and is 128 bytes long; metadata table records use 1-byte packing.
 
 | Name                                            | Type                          | Description                                               |
 | ----------------------------------------------- | ----------------------------- | --------------------------------------------------------- |
 | [Marker](#marker)                               | `uint8_t[8]`                  | Id marker for an assembly                                 |
 | [HeaderCRC](#headercrc)                         | `uint32_t`                    | CRC32 of the AssemblyHeader structure itself              |
-| [AssemblyCRC](#assemblycrc)                     | `uint32_t`                    | CRC32 of the complete assembly                            |
-| [Flags](#flags)                                 | [AssemblyHeaderFlags](#flags) | Flags for the assembly                                    |
-| [NativeContractHash](#nativecontracthash)       | `uint32_t`                    | Native contract hash (native methods checksum in v1)      |
-| [NativeMethodsOffset](#nativemethodsoffset)     | `uint32_t`                    | Native Methods Offset                                     |
-| [Version](#version)                             | `VersionInfo`                 | Version information data structure for this assembly      |
-| [AssemblyName](#assemblyname)                   | `uint16_t`                    | String table index for the Assembly's name                |
+| [AssemblyCRC](#assemblycrc)                     | `uint32_t`                    | CRC32 of the assembly contents after the header           |
+| [Flags](#flags)                                 | [AssemblyHeaderFlags](#flags) | Flags for the assembly; `uint32_t`                        |
+| [NativeMethodsChecksum](#nativemethodschecksum) | `uint32_t`                    | Checksum used to match native code                        |
+| [Version](#version)                             | `VersionInfo`                 | Version: four `uint16_t` components                      |
+| [AssemblyName](#assemblyname)                   | `StringTableIndex`            | String table index for the assembly's name; `uint16_t`    |
 | [StringTableVersion](#stringtableversion)       | `uint16_t`                    | String table version                                      |
-| [StartOfTables](#startoftables)                 | `uint32_t[16]`                | Array of offsets into the PE file for the metadata tables |
-| NumberOfPatchedMethods                          | `uint32_t`                    | Number of patched methods                                 |
-| [PaddingOfTables](#paddingoftables)             | `uint8_t[16]`                 | amount of alignment padding for each metadata table       |
+| [StartOfTables](#startoftables)                 | `uint32_t[18]`                | Array of offsets into the PE file for the metadata tables |
+| [PaddingOfTables](#paddingoftables)             | `uint8_t[20]`                 | Table padding values and alignment bytes                  |
 
 ## Field Details
 
@@ -25,8 +23,7 @@ The following sections describe the individual fields of the AssemblyHeader stru
 
 ### Marker
 
-The assembly marker is an eight character marker consisting of a string non zero terminated ASCII encoded characters.
-This is used to clearly identify a .NET **nanoFramework** PE file on disk and in memory at runtime. It also indicates the version of this data structure, thus any modifications to this structure in future releases **MUST** use a new marker string.
+The marker occupies eight bytes. The pinned preview recognizes the NUL-terminated ASCII string `NFMRK2`; the remaining marker byte is padding. The marker identifies the format generation.
 
 | Version | Marker   | Description                                                |
 | ------- | -------- | ---------------------------------------------------------- |
@@ -39,29 +36,21 @@ ANSI X3.66 32 bit CRC for the AssemblyHeader. This is computed assuming the Head
 
 ### AssemblyCRC
 
-ANSI X3.66 32 bit CRC for the entire contents of the Assembly PE data starting from [PaddingOfTables](#paddingoftables)
+32-bit CRC for the assembly contents immediately following the complete 128-byte header through the end of the assembly.
 
 ### Flags
 
 The flags property are meant to contain a bit flags value. They are not used in .NET **nanoFramework** and were kept for historical reasons and structure compatibility.
 
-### NativeContractHash
+### NativeMethodsChecksum
 
-The **_NativeContractHash_** is a value used to validate that the managed assembly and the native implementation registered in the CLR firmware agree on everything that the native code depends on: the native methods and the layout of the fields of the classes and structs. The CLR does **not** recompute this value; it only compares the value stored in the assembly header with the value associated with the native code for that assembly. If they don't match, the assembly isn't loaded.
+The pinned producer writes the native methods checksum here. It is used to check compatibility with the native assembly registered in the firmware. This is **not** the newer [native contract hash](NativeContractHash.md) algorithm.
 
-It's `0` for assemblies without native methods. Those don't require a native counterpart in the firmware.
-
-The algorithm used to compute this value is documented in [Native Contract Hash](NativeContractHash.md). The most important requirements are that any change on the native interface of an assembly (adding, removing or changing a native method, or changing the field layout of any class or struct) **must** yield a different value, and that changes that have no impact on the native side (e.g. adding a managed method) **must not**.
-
-> In the v1 format (`NFMRK1`) this field is the _NativeMethodsChecksum_, computed with a different algorithm that hashed all the methods of all the types. The field is at the same offset in both formats, but a v2 runtime only loads v2 PE files.
-
-### NativeMethodsOffset
-
-(TBD)
+The newer v2 development header instead stores `nativeContractHash` at this position; it still has 18 table offsets. The stable v1 header stores a native methods checksum, a native-method patch offset, 16 table offsets and a patched-method count. Its header is 124 bytes rather than 128 bytes. Those patch fields are not present in the historical or newer v2 header.
 
 ### Version
 
-The **_Version_** field holds the assembly's version number. (as opposed to the version of the AssemblyHeaderStructure itself). This is used by the runtime and by the tools to check the [assembly references](AssemblyRefTableEntry.md): a reference to an assembly is resolved to the assembly with the same name and the same major and minor version numbers. Only one version of an assembly can be loaded at a time. The version is _not_ used to check the native side of an assembly; that's what the [NativeContractHash](#nativecontracthash) is for.
+The **_Version_** field holds the assembly's version number, as opposed to the version of the AssemblyHeader structure itself. It is used to check [assembly references](AssemblyRefTableEntry.md). The native methods checksum is checked separately.
 
 ### AssemblyName
 
@@ -86,8 +75,8 @@ Fixed array of offsets to the table data for each of the different tables. The e
 | [MethodDef](MethodDefTableEntry.md)                  | CLR_RECORD_METHODDEF                       | Method definition for a type in this assembly                                                                                                                      |
 | [GenericParam](GenericParamTableEntry.md)            | CLR_RECORD_GENERICPARAM                    | Generic parameter definition (new in v2.0)                                                                                                                         |
 | [MethodSpec](MethodSpecTableEntry.md)                | CLR_RECORD_METHODSPEC                      | Method specification (new in v2.0)                                                                                                                                 |
-| [Attributes](AttributeTableEntry.md)                 | CLR_RECORD_ATTRIBUTE                       | Attribute types defined in this assembly                                                                                                                           |
 | [TypeSpec](TypeSpecTableEntry.md)                    | CLR_RECORD_TYPESPEC                        | TypeSpecifications (signatures) used in this assembly                                                                                                              |
+| [Attributes](AttributeTableEntry.md)                 | CLR_RECORD_ATTRIBUTE                       | Attribute types defined in this assembly                                                                                                                           |
 | [Resources](ResourcesTableEntry.md)                  | CLR_RECORD_RESOURCE                        | Resource items in a resource file bound to this assembly                                                                                                           |
 | [ResourcesData](ResourcesTableEntry.md)              | \<blob>                                    | Blob table data for the resources                                                                                                                                  |
 | [Strings](StringTable.md)                            | \<blob>                                    | Blob table data for the strings                                                                                                                                    |
@@ -96,13 +85,9 @@ Fixed array of offsets to the table data for each of the different tables. The e
 | [ResourcesFiles](ResourcesTableEntry.md)             | CLR_RECORD_RESOURCE_FILE                   | Resource files descriptors for resource files bound to this assembly                                                                                               |
 | [EndOfAssembly](Common-PE-Types-and-Enumerations.md) | \<N/A>                                     | Technically, this is not a table. Instead this entry contains the offset to the end of the assembly, which is useful for finding the next assembly in a DAT region |
 
-### NumberOfPatchedMethods
-
-Should be equal to 0. Not supported in .NET nanoFramework
-
 ### PaddingOfTables
 
 For every table, a number of bytes that were padded to the end of the table to align the next table to a 32bit boundary. The start of each table is aligned to a 32bit boundary, and ends at a 32bit boundary.
-Some of these tables will, therefore, have no padding, and all will have values in the range [0-3]. This isn't the most compact form to hold this information, but it only costs 16 bytes/assembly. Trying to only align some of the tables is just much more hassle than it's worth. This field itself must also be aligned on a 32 bit boundary. This padding is used to compute the size of a given table (including the blob data) using the following formula:
+The padding values are in the range [0-3]. The runtime declaration rounds the storage for 17 actual tables up to 20 bytes; the producer writes 18 values including the end marker and two alignment bytes. For a table before EndOfAssembly, the unpadded size is:
 
 `TableSize = StartOfTables[ tableindex + 1 ] - StartOfTables[ tableindex ] - PaddingOfTables[ tableindex ]`

@@ -27,7 +27,7 @@ You can check differences of using these certificates below.
 | You only need to add `Iot.Device.Bindings` and `System.Device.Gpio` packages for new sensors | You need to add **nanoFramework** specific packages separately for each sensor             |
 | You need to setup your deployment and remote debugging manually                              | Built-in deployment and rich remote debugging experience as Default                        |
 | Deploy the code via SSH connection                                                           | Deploy the code directly via wired connection                                              |
-| It can use WiFi of Raspberry Pi OS                                                           | You need to connect your device to WiFi through your code                                  |
+| It can use WiFi of Raspberry Pi OS                                                           | This sample connects through code; supported devices can also be provisioned through Device Explorer network settings |
 | You can use `pfx` certificates in your code                                                  | You can use `PEM`, `crt` and `der` certificates in your code                               |
 
 ## Code Comparison

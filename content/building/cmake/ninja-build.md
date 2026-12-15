@@ -2,7 +2,9 @@
 
 ## Inside VS Code using CMake Tools
 
-To setup the CMake tools to build using Ninja you have to follow the following steps:
+For the interpreter's preset-based build, install Ninja and select a configure preset that specifies `generator: "Ninja"`. Ensure `ninja` is on `PATH`, or set `CMAKE_MAKE_PROGRAM` in that configure preset's `cacheVariables` to the full executable path. See [CMake presets](../cmake-presets.md).
+
+When CMake Tools uses presets, it ignores the `cmake.generator` and `cmake.configureSettings` VS Code settings. The following settings apply only to a non-preset/legacy workflow:
 
 1. Download and place the Ninja executable in a folder.
 2. Edit the `settings.json` file that VS Code places inside the .vscode folder
@@ -14,7 +16,7 @@ And that is it! Hit <kbd>F7</kbd> or click the build configuration options for C
 
 ## Performance comparison
 
-A simple test to compare the performance of NMake and Ninja was carried. It's a complete build (nanoBooter and nanoCLR) for a STM32F429I_DISCOVERY target with debugger and GPIO enabled.
+A historical test compared NMake and Ninja for a complete build (nanoBooter and nanoCLR) for a STM32F429I_DISCOVERY target with debugger and GPIO enabled. Results vary by machine and configuration.
 
 | Build tool | Time to complete build |
 | ---------- | ---------------------- |

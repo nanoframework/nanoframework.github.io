@@ -4,6 +4,8 @@
 
 This getting started guide will walk you through the setup of your development machine to get you coding a nice "Hello World" in no time!
 
+This walkthrough uses the **stable** firmware, Visual Studio extension and NuGet packages. Generics support is a separate public preview that requires matching preview components; see the [generics preview prerequisites](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) before choosing that path.
+
 You can find the video for this guide on our YouTube channel on the [Getting Started video](https://youtu.be/iZdN2GmefXI).
 
 Note sure where to buy a device? Check [this page](where-to-buy-devices.md) out!
@@ -12,13 +14,13 @@ Note sure where to buy a device? Check [this page](where-to-buy-devices.md) out!
 
 The first part is to get Visual Studio 2022 (VS 2019 and VS2026 are also supported) and the .NET **nanoFramework** extension installed.
 
->**WARNING**: Our extension is maintained and kept up to date with the current version of VS2022 and VS2019. Generally only the latest version of Visual Studio is guaranteed to be supported. If you experience difficulties installing the extension, check that you are running the latest VS.NET version. If you need an older version for a specific VS version, you can download it from the [GitHub repository](https://github.com/nanoframework/nf-Visual-Studio-extension/releases).
+> **WARNING**: Check the [extension's supported Visual Studio editions](https://github.com/nanoframework/nf-Visual-Studio-extension#build-status) and use the extension for your edition. If you need an older version, see the [GitHub releases](https://github.com/nanoframework/nf-Visual-Studio-extension/releases).
 
 ![Installing Visual Studio Extension](../../images/getting-started-guides/getting-started-extension-installation.gif)
 
 1. **Download Visual Studio**  
    If you already have it installed, you can skip this step. If you don't, please download the free [Visual Studio Community](https://www.visualstudio.com/downloads) edition.
-   Make sure to install the **workloads** for **.NET desktop development** and **.NET Core cross-platform development**.
+   Make sure to install the **.NET desktop development** workload.
 
 1. **Install the _nanoFramework_ extension for Visual Studio**  
    Launch Visual Studio (we'll just refer to it as VS from now on) and install the **nanoFramework** extension.  
@@ -38,7 +40,7 @@ You need to know the COM Port attached to your device. Search for **Computer Man
 
 > NOTE
 >
-> - The [.NET 8.0 Runtime (or .NET 8.0 SDK)](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) must be installed to make use of the nano Firmware Flasher.
+> - Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to install or update nanoff; the .NET 10 runtime is required to run it. See the [nanoff prerequisites](https://github.com/nanoframework/nanoFirmwareFlasher#install-net-nanoframework-firmware-flasher).
 
 ![Installing nanoff and flashing](../../images/getting-started-guides/getting-started-install-nanoff-flash-esp32.gif)
 
@@ -95,7 +97,7 @@ Now you have everything that you need to start coding your first application. Le
 
 1. Because GPIO is being used we need to pull that class library and a reference to it in our project. The class libraries are distributed through NuGet. To add this class, right click on **References** in the Solution Explorer and click **Manage NuGet Packages**. On the search box type **nanoFramework**. Find the `nanoFramework.System.Device.Gpio` package and click **Install**. After the license confirmation box, the package will be downloaded and a reference to it will be added. You'll notice that you no longer have the unknown references hints in VS.
 
-1. You should also make sure to update the `mscorlib` package before you move to the next step. To update this class, right click on **References** in the Solution Explorer and click **Manage NuGet Packages**. On the top of the window, click on **Updates** and make sure you check the **Include Prerelease** checkbox. Then click on **Select All** and do the update.
+1. If package updates are needed, right-click **References**, select **Manage NuGet Packages**, and choose versions compatible with the stable firmware and the other libraries in the project. Do not select all prerelease packages for this stable walkthrough. For the separate generics preview, use the matching firmware, extension and packages described in the [preview guide](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md).
 
 1. Click **Build Solution** from the Build menu. A success message shows in the Build window.
 
@@ -114,7 +116,7 @@ Congratulations! That's your first .NET **nanoFramework** C# application executi
 
 And this is it for the getting started guide.
 
-You've went through the steps required to install Visual Studio, the .NET **nanoFramework** extension and the ST-LINK Utility.
+You've gone through the steps required to install Visual Studio, the .NET **nanoFramework** extension and nanoff.
 
 You've also learned how to upload .NET **nanoFramework** firmware images into a target board.
 And last, but not the least: how to code a simple 'Hello World' C# application and deploy it to a target board.

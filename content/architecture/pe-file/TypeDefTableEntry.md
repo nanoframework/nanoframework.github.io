@@ -1,26 +1,32 @@
 # TypeDefTableEntry (CLR_RECORD_TYPEDEF)
 
-The MethodRef table contains entries with the following structure:
+The TypeDef table contains entries with the following structure in the [pinned preview](index.md). The packed record is 27 bytes.
 
 | Name                | Type                          | Description                                                                                                                                                                    |
 | ------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Name                | StringTableIndex              | Index into string table with the name of the type                                                                                                                              |
-| NameSpace           | StringTableIndex              | Index into string table with the name of the namespace containing the type                                                                                                     |
-| Extends             | TypeDefOrRef                  | Index into the [TypeDef table](TypeDefTableEntry.md), [TypeRef table](TypeRefTableEntry.md), or [TypeSpec table](TypeSpecTableEntry.md) tables, more precisely, a TypeDefOrRef |
-| EnclosingType       | TypeDefOrRef                  | Index into the [TypeDef table](TypeDefTableEntry.md), more precisely, a TypeDefOrRef if this is a nested type.                                                                 |
-| Interfaces          | SignatureTableIndex           | Index into signature blob table for the set of interfaces implemented by this type                                                                                             |
-| FirstMethod         | MethodDefTableIndex           | Index into [MethodDef table](MethodDefTableEntry.md) for the first method of the type                                                                                          |
+| Name                | StringTableIndex              | Index into string table with the name of the type; `uint16_t`. |
+| NameSpace           | StringTableIndex              | Index into string table with the name of the namespace containing the type; `uint16_t`. |
+| Extends             | CLR_EncodedTypeDefOrRef       | Encoded TypeDef or TypeRef for the base type; `uint16_t`. See the version note below.                                                                                          |
+| EnclosingType       | CLR_EncodedTypeDefOrRef       | Encoded TypeDef or TypeRef for the enclosing type; `uint16_t`.                                                                                                                 |
+| Interfaces          | SignatureTableIndex           | Index into signature blob table for the interfaces implemented by this type; `uint16_t`. |
+| FirstMethod         | MethodDefTableIndex           | Index into [MethodDef table](MethodDefTableEntry.md) for the first method; `uint16_t`. |
 | VirtualMethodCount  | uint8_t                       | Count of virtual methods in the type                                                                                                                                           |
 | InstanceMethodCount | uint8_t                       | Count of instance methods in the type                                                                                                                                          |
 | StaticMethodCount   | uint8_t                       | Count of static methods in the type                                                                                                                                            |
-| DataType            | DataType                      | Data type identity for the type                                                                                                                                                |
-| FirstStaticField    | FieldDefTableIndex            | Index into [FieldDef](FieldDefTableEntry.md) for the first static field of the type                                                                                            |
-| FirstInstanceField  | FieldDefTableIndex            | Index into [FieldDef](FieldDefTableEntry.md) for the first instance field of the type                                                                                          |
+| DataType            | DataType                      | Data type identity for the type; `uint8_t`. |
+| FirstStaticField    | FieldDefTableIndex            | Index into [FieldDef](FieldDefTableEntry.md) for the first static field; `uint16_t`. |
+| FirstInstanceField  | FieldDefTableIndex            | Index into [FieldDef](FieldDefTableEntry.md) for the first instance field; `uint16_t`. |
 | StaticFieldsCount   | uint8_t                       | Count of static fields in the type                                                                                                                                             |
 | InstanceFieldsCount | uint8_t                       | Count of instance fields for the type                                                                                                                                          |
-| FirstGenericParam   | GenericParamTableIndex        | Index into [GenericParam table](GenericParamTableEntry.md) for the first generic parameter for the type                                                                        |
+| FirstGenericParam   | GenericParamTableIndex        | Index into [GenericParam table](GenericParamTableEntry.md) for the first generic parameter; `uint16_t`. |
 | GenericParamCount   | uint8_t                       | Count of generic parameters for the type                                                                                                                                       |
-| Flags               | [TypeDefFlags](#typedefflags) | Flags defining intrinsic attributes and access modifiers for the type                                                                                                          |
+| Flags               | [TypeDefFlags](#typedefflags) | Flags defining intrinsic attributes and access modifiers; `uint16_t`. |
+
+In the historical v2 preview, for `Extends` and `EnclosingType`, the high bit selects TypeDef (0) or TypeRef (1), and the low 15 bits are the index. Check for `0xFFFF` before decoding an absent value.
+
+In newer v2 development, `Extends` also supports a TypeSpec for a generic base: the producer uses `0xC000 | index`, reserving `0xFFFF` for an absent value. It rejects TypeRef indexes that would overlap this encoding. `EnclosingType` retains the one-bit encoding.
+
+Stable v1 has no `FirstGenericParam` or `GenericParamCount` fields; its TypeDef record is 24 bytes rather than the v2 record's 27 bytes. See the pinned [v1](https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/src/CLR/Include/nanoCLR_Types.h) and [v2](https://github.com/nanoframework/nf-interpreter/blob/0d008f09a4ccded8674a7643d3617476b4e5604d/src/CLR/Include/nanoCLR_Types.h) definitions.
 
 ## TypeDefFlags
 

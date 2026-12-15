@@ -75,7 +75,7 @@ Each board and MCU have different channels associated to a specific pin number. 
 
 ## How to use AdcController and AdcChannel
 
-.NET nanoFramework exposes an `AdcController` which should be unique and represent an [AdcController](https://docs.nanoframework.net/api/System.Device.Adc.AdcController.html) class exposing functions to mainly open and gets the channels specificities like the minimum and maximum reference voltage.
+.NET nanoFramework exposes an [AdcController](https://docs.nanoframework.net/api/System.Device.Adc.AdcController.html) for opening channels and obtaining their minimum and maximum conversion counts through `MinValue` and `MaxValue`. These are not reference voltages; check the board and MCU documentation for the input range, reference voltage and calibration.
 
 The `AdcChannel` represent an [AdcChannel](https://docs.nanoframework.net/api/System.Device.Adc.AdcChannel.html) that can mainly read values, get the ratio (the percentage of of the value) and the ability to to averaging for a specific number of reads.
 

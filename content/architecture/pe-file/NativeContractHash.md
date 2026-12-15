@@ -1,8 +1,10 @@
 # Native Contract Hash
 
-This document describes what the **nanoFramework MetadataProcessor** computes as the native contract hash, which is stored in the [AssemblyHeader](AssemblyHeader.md#nativecontracthash) of each PE file of the v2 format (`NFMRK2`), and how the native slots of the native methods are assigned.
+> **Scope:** This describes the v2 implementation in the development [metadata processor](https://github.com/nanoframework/metadata-processor/blob/83916c23fee35cb01996f63cd62fb35321736425/MetadataProcessor.Shared/Utility/NativeContract.cs) and [runtime](https://github.com/nanoframework/nf-interpreter/blob/0d008f09a4ccded8674a7643d3617476b4e5604d/src/CLR/Startup/CLRStartup.cpp), with [producer regression tests](https://github.com/nanoframework/metadata-processor/blob/83916c23fee35cb01996f63cd62fb35321736425/MetadataProcessor.Tests/Core/Utility/NativeContractTests.cs). The separately [pinned historical preview layout](index.md) uses a native methods checksum and does not define `MD_Native`; do not apply this encoding to that layout or assume every preview release has it.
 
-> The v1 format (`NFMRK1`) has a *native methods checksum* in the same place of the header, computed with a different algorithm. The CLR never mixes both: a v2 runtime only loads v2 PE files. The native contract hash replaces the native methods checksum **and** the manually maintained `AssemblyNativeVersion` attribute.
+This document describes the native contract hash and assignment of native method slots, not the [checksum](AssemblyHeader.md#nativemethodschecksum) in the historical preview header.
+
+> The v1 format (`NFMRK1`) has a *native methods checksum* in the same place of the header, computed with a different algorithm. The referenced v2 runtime expects `NFMRK2` PE files and compares the native contract hash rather than a separate native version.
 
 ## Purpose
 
@@ -13,7 +15,7 @@ A managed assembly with native methods is compiled together with a native counte
 
 The native contract hash is a single value that characterizes all of the above. It's computed by the MetadataProcessor from the managed assembly and stored in the PE file. It's also computed from the very same managed assembly to generate the stubs, and it's declared in the native assembly declaration (`CLR_RT_NativeAssemblyData`), so it's part of the firmware. The CLR doesn't compute it: it only compares the value in the PE with the one in the native declaration and refuses to load the assembly if they differ.
 
-The hash is **exact**: any change on the native surface changes it, and nothing else does. In particular, it doesn't change when managed code that has no relation with the native side changes.
+The intended inputs cover the native surface while excluding unrelated managed-code changes. As a CRC32, the hash can collide and cannot guarantee that every contract change produces a different value.
 
 ## What is part of the contract
 
@@ -38,7 +40,7 @@ Native methods are numbered with a **native slot**:
 - Slots are assigned by sorting the native methods (ordinal comparison) by *safe class name* and then by *safe method name*. They don't depend on the order of the types or the methods in the PE file.
 - Two native methods with the same safe class name and safe method name are an error.
 
-In the PE file, the method definition of a native method has the `MD_Native` flag (`0x00008000`) set and its `RVA` field holds the native slot (instead of an offset into the byte code table). See [MethodDefTableEntry](MethodDefTableEntry.md).
+In the PE file, the method definition of a native method has the `MD_Native` flag (`0x00008000`) set and its `RVA` field holds the native slot (instead of an offset into the byte code table). See the [runtime definition](https://github.com/nanoframework/nf-interpreter/blob/0d008f09a4ccded8674a7643d3617476b4e5604d/src/CLR/Include/nanoCLR_Types.h).
 
 In the native declaration, the methods lookup table (`method_lookup`) has exactly N entries, in slot order and without any padding. The slot is the index in that table. There's no information about managed methods in it, so it doesn't grow when managed methods are added to the assembly.
 
@@ -62,7 +64,7 @@ If the assembly has no native methods, there is no native contract and the hash 
 
 Only the types that go through stub generation are visited (see [what is not part of the contract](#what-is-not-part-of-the-contract)), and only the ones that have at least one field constant are counted in `<M>` and listed.
 
-When the way the hash is composed changes, the version tag is bumped. This guarantees that PE files and native declarations produced by different versions of the algorithm never match by accident.
+When the way the hash is composed changes, the version tag is bumped to help distinguish algorithms, although CRC32 collisions remain possible.
 
 ### Safe class name
 
@@ -145,16 +147,16 @@ The rules are:
 
 | Change in the managed assembly                                                           | Hash      |
 | ---------------------------------------------------------------------------------------- | --------- |
-| Add, remove or change a managed method or its body, add a private helper, add a class    | unchanged |
+| Add, remove or change a managed method or its body, or add a class without fields       | unchanged, unless static field indexes change |
 | Reorder methods                                                                          | unchanged |
 | Reorder types, or change which types a method body uses (the types are ordered by usage) | unchanged, unless it changes the static field indexes (see [Field constants](#field-constants)) |
 | Add or remove a lambda, async method or iterator (compiler-generated types)              | unchanged, but see the note about static indexes in [Field constants](#field-constants) |
 | Add, remove or change the signature of a native method                                   | changes   |
-| Add, remove, reorder or change the type of a field of any class or struct                | changes   |
+| Add, remove, reorder or change the type of an included field                            | changes   |
 | Add a static field before a type with static field constants                             | changes   |
 | Bug fix or improvement in the native code, with the same signatures and fields           | unchanged |
 
-The hash doesn't see what the native code does, only its signatures and the fields. That's why the native code is **not allowed to break the contract** that the managed code was built for: bug fixes and improvements are fine, breaking changes are not. A breaking change has to start from the C# API call, with a new native method of its own, and the hash changes by itself because of it. See the [versioning policy](../../contributing/versioning-policy.md).
+In the table, "changes" means the hash input changes; CRC32 collisions are possible. The hash doesn't see what the native code does, only its signatures and the included fields. Native code must preserve the behavior expected by managed callers; coordinate incompatible managed and native changes and test them together. See the [versioning policy](../../contributing/versioning-policy.md).
 
 ## Types in different assemblies
 
@@ -162,7 +164,7 @@ The index of an instance field includes the fields inherited from the base types
 
 ## Where the hash goes
 
-- In the `NativeContractHash` field of the PE [AssemblyHeader](AssemblyHeader.md#nativecontracthash).
+- In the `nativeContractHash` field of the PE assembly header; the [pinned historical preview header](AssemblyHeader.md#nativemethodschecksum) instead contains a native methods checksum.
 - In the native declaration of the assembly (generated in the stubs):
 
   ```cpp
@@ -175,10 +177,10 @@ The index of an instance field includes the fields inherited from the base types
   };
   ```
 
-- In the MSBuild output `NativeContractHash` of the metadata processor task. In Azure Pipelines and GitHub Actions the build also exports it as the `NF_NATIVE_CONTRACT_HASH` variable, which is used to add it to the NuGet package description and tags.
-- In the list of native assemblies that the runtime reports to the debugger tools (name and hash), and in the `native_assemblies.json` file that is published with each firmware package.
+- In the MSBuild output `NativeContractHash` of the metadata processor task. How a build publishes this value depends on its pipeline.
+- In native-assembly information reported to compatible debugger tools; firmware artifacts can also include `native_assemblies.json`.
 
 ## Notes
 
 - This algorithm is an implementation detail shared between the tool that emits the PE file (writing the `NativeContractHash`) and the tool that generates the native stub declarations and the native methods table. As long as both sides use the same algorithm, the CLR only needs to compare values.
-- The tools that deploy a PE file to a device (Visual Studio, Visual Studio Code and the test platform) read the hash from the header and compare it with the one reported by the runtime before the deployment starts. See [Packaging and deployment](../deployment.md#component-versioning-and-consistency-checks).
+- Compatible deployment tools may check the hash before deployment. Availability and diagnostics depend on the tool and version; the runtime also checks it when loading the assembly. See [Packaging and deployment](../deployment.md#component-versioning-and-consistency-checks).

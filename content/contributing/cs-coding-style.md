@@ -38,6 +38,8 @@ The EditorConfig also configures the Visual Studio spell checker. The spell chec
 
 ## Example File
 
+This illustrative style example uses generic and desktop APIs; it is not a ready-to-run stable nanoFramework application. Generics on devices require the [public preview](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) and its matching components.
+
 ``ObservableLinkedList`1.cs:``
 
 ```C#

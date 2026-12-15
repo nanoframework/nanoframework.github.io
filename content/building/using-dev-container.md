@@ -10,8 +10,7 @@ We offer the possibility to use such a Dev Container to build any of the support
 
 > note: that may require a reboot
 
-- **Step 1**: We **DO NOT** recommend to have any application like Docker Desktop installed but rather use directly a clean installation of Docker or Podman directly on a WSL Ubuntu Linux instance.
-The measure performances between native WSL Docker or Podman and using Docker Desktop are about **50 times faster without** and **with the git project also directly cloned in the WSL instance**.
+- **Step 1**: Install a supported container engine. Docker or Podman in WSL is one option; Docker Desktop with its WSL 2 backend is another. For best filesystem performance, keep the cloned repository in the WSL Linux filesystem rather than under a Windows-mounted drive. See [Dev Containers performance guidance](https://code.visualstudio.com/remote/advancedcontainers/improve-performance).
   1. you can install a new version of WSL like the Ubuntu 22.04: `wsl --install Ubuntu-22.04`
   1. Create your user and password.
   1. Install directly a container engine, let's say the Docker engine, follow the [instructions here](https://docs.docker.com/engine/install/ubuntu/). For an Ubuntu based image:
@@ -155,9 +154,9 @@ Build may fail if your image is too big. This is the case sometime when you sele
 
 Every time you make a change in the `CMakePresets.json` or `CMakeUserPresets.json` files, you may have to leave the container bit clicking on the bottom left and then select `Reopen locally` and again select `Reopen in dev container`.
 
-You usually do this operation to adjust what you want to add in your target.
+Use presets for build-system settings; configure target features with the [Kconfig overlay](kconfig-options.md#applying-developer-local-preferences).
 
-More generally, any change in any of the file from the `.vscode` folder will require to exit and restart the dev container.
+Preset or VS Code setting changes may require reconfiguration or a window reload. Container configuration changes can require a container rebuild.
 
 ## Advance scenarios
 
@@ -181,12 +180,16 @@ You have quite a large number of elements you can customize including the extens
 
 ```json
 // Add the IDs of extensions you want installed when the container is created.
-"extensions": [
-    "ms-vsliveshare.vsliveshare-pack",
-    "streetsidesoftware.code-spell-checker",
-    "twxs.cmake",
-    "ms-vscode.cmake-tools"
-]
+"customizations": {
+    "vscode": {
+        "extensions": [
+            "ms-vsliveshare.vsliveshare-pack",
+            "streetsidesoftware.code-spell-checker",
+            "twxs.cmake",
+            "ms-vscode.cmake-tools"
+        ]
+    }
+}
 ```
 
 ### Restricting the platforms you want to download
@@ -206,24 +209,16 @@ You will note as well that you have 2 images, one for downloading and expending 
 
 This is recommended for advance users only having a minimum of understanding of the required components.
 
-### Non root user
+### Non-root user
 
-The default Dev Container is running with root privileges. While this is ok in a context of a simple usage where you are just using it for this task once time to time, if you start using more regularly, you may want to lower the privileges and run thru a standard user.
-
-For this, you'll have to uncomment the last line:
+All seven current [dev container configurations](https://github.com/nanoframework/nf-interpreter/tree/main/.devcontainer) connect VS Code as the non-root `vscode` user and enable UID/GID alignment with the local user:
 
 ```json
-// Uncomment to connect as a non-root user. See https: //aka.ms/vscode-remote/containers/non-root.
-,"remoteUser": "vscode"
+"remoteUser": "vscode",
+"updateRemoteUserUID": true
 ```
 
-in the main Dockerfile, uncomment the files and add the script `non-root-user.sh`:
-
-```dockerfile
-ARG USERNAME=vscode
-ARG USER_UID=1000
-ARG USER_GID=$USER_UID
-```
+Their source Dockerfiles also default to `USER vscode`. Container lifecycle setup can still perform privileged operations using `sudo`; `remoteUser` controls the user for VS Code processes. See [non-root container users](https://code.visualstudio.com/remote/advancedcontainers/add-nonroot-user).
 
 ### Flashing image
 
@@ -242,22 +237,19 @@ nanoff --update --platform esp32 --serialport COM3 --clrfile nanoCLR.bin
 
 ### Using podman as a container engine
 
-If you are using podman as a container engine, you need to adjust couple of more settings:
+Depending on your Podman setup, you can configure user namespace mapping in the dev container settings:
 
 ![podman settings](../../images/building/podman-settings.png)
 
-In the `devcontainre.json` files, add the following entries:
+For example, the following entries can be added to `devcontainer.json`:
 
 ```json
     "runArgs": ["--userns=keep-id"],
     "containerUser": "vscode",   
 ```
 
-This is needed for the DevContainer to work as a standard user.
-Podman works as a standard user per default compare to Docker which runs as root per default.
+These settings are not required merely to select the VS Code user: the supplied configurations already use `remoteUser: vscode`. Check your Podman user-namespace and filesystem permissions before applying them.
 
 ### Using Docker Desktop
 
-We **DO NOT** recommand to use Docker Destop as the performances are not good with it. It does create an overlayer that makes all the commands and traffic to go through Windows.
-
-If you still want to use it and are happy to pay a performance price, you need to make sure you uncheck the option "Execute in WSL".
+Docker Desktop can use the WSL 2 backend. For performance, store the repository in the WSL filesystem and follow the [Dev Containers performance guidance](https://code.visualstudio.com/remote/advancedcontainers/improve-performance).

@@ -28,7 +28,7 @@ Below is a list of the build options that **remain** in CMake presets. These are
   - Build type for the CMake configure preset.
 - `BUILD_VERSION`: `N.N.N.N`
   - This can be used [to prevent a board from updating if working on a custom firmware](../faq/automatic-firmware-updates.md).
-  - This can be used to work around the "[Found assemblies mismatches when checking for deployment pre-check](build-instructions.md#preparation)" error during deployment.
+  - This can be used to work around the "[Found assemblies mismatches when checking for deployment pre-check](build-instructions.md#build_version-matching)" error during deployment.
 - `BUILD_VERBOSE`: `OFF`
   - Enables verbose build-system output.
 
@@ -133,6 +133,11 @@ The following options have been **migrated to [Kconfig](kconfig-options.md)** an
 ### Networking (now in Kconfig)
 
 - `NF_NETWORKING_SNTP`
+
+### Historical CMake-style examples
+
+The following legacy names and `ON`/`OFF` values describe the older CMake configuration, not the current Kconfig interface. Use the [Kconfig options](kconfig-options.md) and target schema for current names, defaults and dependencies.
+
 - "NF_FEATURE_HAS_USB_MSD" : **`OFF`**
   - Set to ON to enable support for USB Mass storage device.
 - "NF_FEATURE_USE_SPIFFS": **`OFF`**

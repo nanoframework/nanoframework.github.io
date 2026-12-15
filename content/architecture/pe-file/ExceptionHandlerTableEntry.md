@@ -7,23 +7,22 @@ set then the last byte of the ByteCode table for the method is the number of Exc
 
 This means that instances of this structure stored in a PE image may be stored at an address that is **NOT** correctly aligned for the structure. Thus consumers should always copy the data into a properly aligned buffer.
 
-**_REVIEW:_**
-In a future revision of the PE binary format this should be managed by inserting padding into the ByteCode stream so that copying and dealing with unaligned data isn't needed.
+Possible future formats could instead add padding to the ByteCode stream; that is not part of the [pinned preview layout](index.md).
 
 | Name                    | Type                 | Description                                                                     |
 | ----------------------- | -------------------- | ------------------------------------------------------------------------------- |
-| Mode                    | ExceptionHandlerMode | Mode for the exception handler                                                  |
-| ClassToken([1](#notes)) | TypeDefOrRef         | Class token for the handler                                                     |
-| FilterStart             | MetadataOffset       | Offset into the IL ByteCode stream for the filter code                          |
-| TryStart                | MetadataOffset       | Offset into the IL ByteCode stream for the starting range this handler covers   |
-| TryEnd                  | MetadataOffset       | Offset into the IL ByteCode stream for the end of the range this handler covers |
-| HandlerStart            | MetadataOffset       | Offset into the IL ByteCode stream for the start of the exception handler       |
-| HandlerEnd              | MetadataOffset       | Offset into the IL ByteCode stream for the end of the exception handler         |
+| Mode                    | ExceptionHandlerMode | Mode for the exception handler; `uint16_t`. |
+| ClassToken([1](#notes)) | TypeDefOrRef         | Class token for the handler; `uint16_t`. |
+| FilterStart             | MetadataOffset       | Offset into the IL ByteCode stream for the filter code; `uint16_t`. |
+| TryStart                | MetadataOffset       | Offset into the IL ByteCode stream for the starting range this handler covers; `uint16_t`. |
+| TryEnd                  | MetadataOffset       | Offset into the IL ByteCode stream for the end of the range this handler covers; `uint16_t`. |
+| HandlerStart            | MetadataOffset       | Offset into the IL ByteCode stream for the start of the exception handler; `uint16_t`. |
+| HandlerEnd              | MetadataOffset       | Offset into the IL ByteCode stream for the end of the exception handler; `uint16_t`. |
 
 ### Notes
 
 1. The Mode, ClassToken and FilterStart form a discriminated union with the mode as the discriminator and the ClassToken and FilterStart sharing the same memory location. That is the ClassToken and FilterStart are representable as a C/C++ anonymous union.
-2. Start and End offsets are inclusive
+2. The try range is start-inclusive and end-exclusive. The runtime represents the handler range with the same start-inclusive, end-exclusive convention.
 
 ## ExceptionHandlerMode
 
