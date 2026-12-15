@@ -1,6 +1,8 @@
-. (Join-Path $PSScriptRoot 'common.ps1')
-
 Describe 'Documentation solution cleanup' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot 'common.ps1')
+    }
+
     BeforeEach {
         $root = Join-Path $TestDrive ([guid]::NewGuid().ToString())
         $projects = @(
@@ -41,10 +43,10 @@ Describe 'Documentation solution cleanup' {
         Remove-SolutionProjects -rootDirectory $root -projectPattern '(^|[\\/])(samples?|tests?)[\\/]'
 
         $remaining = @(dotnet sln $solution list)
-        $LASTEXITCODE | Should Be 0
-        ($remaining -join "`n") | Should Match 'src[\\/]Library\.csproj'
-        ($remaining -join "`n") | Should Match 'SamplesHelper[\\/]Helper\.csproj'
-        ($remaining -join "`n") | Should Not Match '(^|[\\/])(samples?|tests?)[\\/]'
+        $LASTEXITCODE | Should -Be 0
+        ($remaining -join "`n") | Should -Match 'src[\\/]Library\.csproj'
+        ($remaining -join "`n") | Should -Match 'SamplesHelper[\\/]Helper\.csproj'
+        ($remaining -join "`n") | Should -Not -Match '(^|[\\/])(samples?|tests?)[\\/]'
     }
 
     It 'preserves the sample-only cleanup policy for other class libraries' {
@@ -55,14 +57,14 @@ Describe 'Documentation solution cleanup' {
         Remove-SolutionProjects -rootDirectory $root
 
         $remaining = @(dotnet sln $solution list)
-        $LASTEXITCODE | Should Be 0
-        ($remaining -join "`n") | Should Match 'test[\\/]Tests\.csproj'
-        ($remaining -join "`n") | Should Not Match 'samples[\\/]Sample App\.csproj'
+        $LASTEXITCODE | Should -Be 0
+        ($remaining -join "`n") | Should -Match 'test[\\/]Tests\.csproj'
+        ($remaining -join "`n") | Should -Not -Match 'samples[\\/]Sample App\.csproj'
     }
 
     It 'fails explicitly when solution enumeration fails' {
         Set-Content -LiteralPath (Join-Path $root 'Invalid.slnx') -Value 'Not a solution'
 
-        { Remove-SolutionProjects -rootDirectory $root } | Should Throw
+        { Remove-SolutionProjects -rootDirectory $root } | Should -Throw
     }
 }
