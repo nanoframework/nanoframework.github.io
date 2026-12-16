@@ -1,6 +1,6 @@
 # Original ESP32 pinout
 
-This mapping is for the **original ESP32**, not ESP32-C3, S2 or S3. Physical pin availability and board wiring vary; consult the exact board's schematic and the firmware configuration.
+This mapping is for the **original ESP32**. For C3, C5, C6, C61, H2, P4, S2 and S3, see the [family pinout guide](esp32-family-pinouts.md). Physical pin availability and board wiring vary; consult the exact board's schematic and the firmware configuration.
 
 The current original-ESP32 default mapping is in [ESP32_DeviceMapping.cpp](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_DeviceMapping.cpp); other ESP32 families have separate mapping files.
 
@@ -20,6 +20,10 @@ Configuration.SetPinFunction(17, DeviceFunction.I2C2_DATA);
 ## ESP32 Default Mapping
 
 NP = Pin is undefined at startup
+
+The default mappings overlap: GPIO19 is I2C1 clock, SPI1 clock and COM1 RTS; GPIO25 is I2C2 data, SPI1 MISO and DAC1; GPIO26 is I2C2 clock and DAC2. Do not use conflicting functions simultaneously without assigning suitable pins.
+
+GPIO34–39 are input-only and have no internal pull-up or pull-down resistors. GPIO0, GPIO2, GPIO5, GPIO12 and GPIO15 are strapping pins. Flash/PSRAM and board wiring can reserve additional GPIOs. See [Espressif's GPIO reference](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html) and the board schematic before assigning pins.
 
 ## I2C
 
@@ -66,7 +70,7 @@ Restrictions:-
 - Channels 10 to 19 can not be used while the WiFi is enabled. (exception CLR_E_PIN_UNAVAILABLE)
 - Channel 9 (Hall sensor) is unavailable in the current IDF 5.x implementation. Channel 8 has a separate legacy temperature read path on the original ESP32; availability and interpretation depend on the driver and firmware version.
 - The legacy mapping associates channels 8 and 9 with the same GPIO numbers as channels 0 and 3 respectively; do not treat these internal-sensor entries as additional external inputs.
-- Gpio 0, 2, 15 are strapping pins and can not be freely used ( Channels 11, 12, 13 ), check board schematics.
+- GPIO0, GPIO2, GPIO12 and GPIO15 are strapping pins (channels 11, 12, 15 and 13). GPIO5 is also a strapping pin; check the board schematic and boot requirements.
 
 | Logical channel # | Internal ADC# | GPIO # | Note                                              |
 | ----------------- | ------------- | ------ | ------------------------------------------------- |
@@ -85,7 +89,7 @@ Restrictions:-
 | 12                | ADC2          | 02     | Strapping pin                                     |
 | 13                | ADC2          | 15     | Strapping pin                                     |
 | 14                | ADC2          | 13     |                                                   |
-| 15                | ADC2          | 12     |                                                   |
+| 15                | ADC2          | 12     | Strapping pin                                     |
 | 16                | ADC2          | 14     |                                                   |
 | 17                | ADC2          | 27     |                                                   |
 | 18                | ADC2          | 25     |                                                   |

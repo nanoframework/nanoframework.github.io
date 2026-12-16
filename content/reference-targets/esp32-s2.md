@@ -2,6 +2,8 @@
 
 `ESP32_S2` is the current generic ESP32-S2 image; `ESP32_S2_CAM` is a camera-oriented variant. Select an image for the exact chip and board, checking flash capacity, transport, camera or display wiring, and the published target configuration. USB CDC wiring alone does not establish that an image fits every S2 board.
 
+See the [ESP32 family pinout guide](../esp32/esp32-family-pinouts.md) for S2 GPIOs and current ADC/DAC mapping discrepancies.
+
 Older packages named [`FEATHER_S2`](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/FEATHER_S2/latest/) and [`KALUGA_1`](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/KALUGA_1/latest/) were used for particular boards. Do not assume their display or peripheral configuration is present in `ESP32_S2`; verify any board-specific requirements against the selected firmware and [current inventory](https://github.com/nanoframework/nf-interpreter#esp32_s2-and-esp32_s3-boards). The mapping of the Kaluga display configuration to current images has not been verified.
 
 You can check Espressif [Product Selector](https://products.espressif.com/#/product-selector?names=&filter={%22Series%22:[%22ESP32-S2%22]}) for details on all the existing variants, chips, modules and respective development kits.

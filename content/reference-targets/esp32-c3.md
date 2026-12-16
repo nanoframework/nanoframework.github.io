@@ -2,6 +2,8 @@
 
 Choose an image for the **ESP32-C3**, not another ESP32 family. Current generic targets include `ESP32_C3` and the smaller `ESP32_C3_MIN` (without BLE, UI, touch or display support). Check the board's flash capacity, connection method and the selected image's requirements before flashing; these names do not guarantee compatibility with every C3 board.
 
+For hardware GPIOs, firmware defaults and USB pin conflicts, see the [ESP32 family pinout guide](../esp32/esp32-family-pinouts.md).
+
 Use [nanoff](https://github.com/nanoframework/nanoFirmwareFlasher#esp32-usage-examples) to inspect the device and available targets. Check Espressif's [chip revision guidance](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32c3/01-chip-identification/index.html) and the [firmware inventory](https://github.com/nanoframework/nf-interpreter#esp32-risc-v-boards) rather than assuming old REV2/REV3 image names apply to every release.
 
 You can check Espressif [Product Selector](https://products.espressif.com/#/product-selector?names=&filter={%22Series%22:[%22ESP32-C3%22]}) for details on all the existing variants, chips, modules and respective development kits.

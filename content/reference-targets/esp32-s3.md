@@ -1,5 +1,7 @@
 # Espressif ESP32-S3 Series
 
+See the [ESP32 family pinout guide](../esp32/esp32-family-pinouts.md) for S3 hardware GPIOs, firmware defaults and memory/USB pin conflicts.
+
 Choose an image matching the board's **PSRAM interface**, flash capacity and peripheral wiring; GPIO19/20 USB CDC connectivity alone is not sufficient. Current targets include:
 
 - `ESP32_S3_QUAD`: quad PSRAM, display and BLE support.

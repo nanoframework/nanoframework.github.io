@@ -10,6 +10,7 @@ This is not an exhaustive list; see the [firmware inventory](https://github.com/
 - [Espressif ESP32-S2 series](esp32-s2.md)
 - [Espressif ESP32-C3 series](esp32-c3.md)
 - [Espressif ESP32-S3 series](esp32-s3.md)
+- [ESP32-C5, C6, C61, H2 and P4 family pinouts and firmware targets](../esp32/esp32-family-pinouts.md)
 
 ## Raspberry Pi boards
 
