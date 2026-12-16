@@ -11,7 +11,7 @@ The Attribute table contains entries with the following structure
 
 ## Signature Table Usage
 
-`Data` is a byte offset into the [signature table](SignatureTable.md). The following describes the pinned producers' common outer layout, not the complete ECMA-335 attribute blob format:
+`Data` is a byte offset into the [signature table](SignatureTable.md). The following describes the common outer layout used by the current stable v1 and v2 preview producers, not the complete ECMA-335 attribute blob format:
 
 1. Constructor argument values in declaration order. The constructor's method signature supplies their count; the blob has no separate fixed-argument count.
 2. A little-endian `uint16_t` count of named fields and properties.
@@ -21,4 +21,4 @@ For common primitive values, the writer emits a one-byte **attribute serializati
 
 For example, a constructor with one Boolean argument `true` and no named arguments produces `02 01 00 00`. An attribute with no constructor arguments and no named arguments produces `00 00`.
 
-The value encodings and runtime support differ by revision. Stable v1 and the historical v2 writer use `BinaryWriter.Write(char)` for characters; newer v2 writes a `uint16_t`. Newer v2 also has explicit null-string, enum and array handling. The historical v2 runtime's attribute parser rejects named properties in its named-value path; a sequence emitted by a producer is not a guarantee that every reader supports it. Consult the matching [stable v1 writer](https://github.com/nanoframework/metadata-processor/blob/8f68a8715c3286a38a75da9dcc4a2c19edc23dab/MetadataProcessor.Shared/Tables/nanoSignaturesTable.cs), [historical v2 writer](https://github.com/nanoframework/metadata-processor/blob/558a7baace6b15bbf9f634cc04c3451f060206f5/MetadataProcessor.Core/Tables/nanoSignaturesTable.cs), [historical v2 reader](https://github.com/nanoframework/nf-interpreter/blob/b60a6d6ccda11a0a64c81a3ab00f5adb5de25219/src/CLR/Core/TypeSystem.cpp) and [newer v2 writer](https://github.com/nanoframework/metadata-processor/blob/83916c23fee35cb01996f63cd62fb35321736425/MetadataProcessor.Shared/Tables/nanoSignaturesTable.cs) for other argument forms.
+Value encodings and runtime support differ by branch. V1 writes characters as 16-bit values; v2 also writes a `uint16_t` but adds explicit null-string, enum and array encodings. Both the v1 and current v2 runtime parsers reject named-property assignment, even though their producers can serialize named properties. The complete branch-specific value rules are in [Custom attribute signatures](SignatureTable.md#custom-attribute-signatures); consult the matching producer and runtime rather than assuming every emitted value is accepted.

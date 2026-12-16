@@ -34,6 +34,6 @@ See the [v2 runtime definition](https://github.com/nanoframework/nf-interpreter/
 | Generic instance | `DATATYPE_GENERICINST`, encoded generic type, one-byte argument count, then the encoded argument types. |
 | By-reference type | `DATATYPE_BYREF`, then the element type. |
 
-For example, `int[]` is `13 07` in this revision (`DATATYPE_SZARRAY`, `DATATYPE_I4`). A class or value type includes a compressed TypeDef/TypeRef/TypeSpec reference; see [signature type encodings](SignatureTable.md#historical-v2-type-encodings).
+For example, `int[]` is `13 07` (`DATATYPE_SZARRAY`, `DATATYPE_I4`). The complete type grammar for the current branches, including v1's supported subset and v2's generic forms, is in [Signature Table](SignatureTable.md#type-encoding). A class or value type includes a compressed TypeDef/TypeRef/TypeSpec reference.
 
-Stable v1 can encode arrays but has no v2 generic type forms. Newer v2 handles additional cases, including nested generic arguments and modifiers. The historical writer emits `DATATYPE_VAR` for an array element that is a generic parameter, even for a method parameter; consult the matching writer for edge cases rather than assuming these outlines are a complete grammar.
+Stable v1 supports arrays but not the v2 generic type forms. The current v2 preview writer handles nested generic arguments and modifiers; the historical preview's generic-array encoding differs and should not be applied to the current v2 preview format.

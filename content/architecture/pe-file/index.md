@@ -5,15 +5,15 @@ Due to the constraints of the systems .NET **nanoFramework** targets the PE file
 
 ## Versions and scope
 
-The format depends on the producer and runtime revision, not just the marker:
+Stable v1 sources are in the `main` branch, and v2 preview sources are in the `develop` branch, in both the metadata processor and interpreter repositories. The format depends on the matching producer and runtime revision, not just the marker:
 
 | Implementation | Marker | Sources |
 | -------------- | ------ | ------- |
-| Stable v1 | `NFMRK1` | [Runtime](https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/src/CLR/Include/nanoCLR_Types.h), [metadata processor](https://github.com/nanoframework/metadata-processor/tree/8f68a8715c3286a38a75da9dcc4a2c19edc23dab) |
-| Historical v2 generics preview | `NFMRK2` | [Runtime](https://github.com/nanoframework/nf-interpreter/blob/b60a6d6ccda11a0a64c81a3ab00f5adb5de25219/src/CLR/Include/nanoCLR_Types.h), [metadata processor](https://github.com/nanoframework/metadata-processor/blob/558a7baace6b15bbf9f634cc04c3451f060206f5/MetadataProcessor.Core/nanoAssemblyBuilder.cs) |
-| Newer v2 development | `NFMRK2` | [Runtime](https://github.com/nanoframework/nf-interpreter/blob/0d008f09a4ccded8674a7643d3617476b4e5604d/src/CLR/Include/nanoCLR_Types.h), [metadata processor](https://github.com/nanoframework/metadata-processor/tree/83916c23fee35cb01996f63cd62fb35321736425) |
+| Stable v1 (`main` branch) | `NFMRK1` | [Runtime](https://github.com/nanoframework/nf-interpreter/blob/main/src/CLR/Include/nanoCLR_Types.h), [metadata processor](https://github.com/nanoframework/metadata-processor/tree/main) |
+| V2 preview (`develop` branch) | `NFMRK2` | [Runtime](https://github.com/nanoframework/nf-interpreter/blob/develop/src/CLR/Include/nanoCLR_Types.h), [metadata processor](https://github.com/nanoframework/metadata-processor/tree/develop) |
+| Historical v2 generics preview (archival) | `NFMRK2` | [Runtime](https://github.com/nanoframework/nf-interpreter/blob/b60a6d6ccda11a0a64c81a3ab00f5adb5de25219/src/CLR/Include/nanoCLR_Types.h), [metadata processor](https://github.com/nanoframework/metadata-processor/blob/558a7baace6b15bbf9f634cc04c3451f060206f5/MetadataProcessor.Core/nanoAssemblyBuilder.cs) |
 
-Unless a page explicitly says otherwise, its detailed record layout describes the historical v2 preview. Newer v2 development uses a [native contract hash](NativeContractHash.md) and dense native slots, and some record encodings have changed since that preview. The `NFMRK2` marker alone does not distinguish those revisions. Do not use the historical layouts to parse v1 or newer v2 without checking the relevant source revision and page-specific notes.
+Some PE pages retain historical v2 preview layouts for comparison; they are not the current v2 preview contract. The `NFMRK2` marker alone does not distinguish the historical snapshot from current v2 preview. Check each page's version notes before applying a layout. Current signature grammars and their runtime support are documented in the [signature table reference](SignatureTable.md). V2 preview also uses a [native contract hash](NativeContractHash.md) and dense native slots.
 
 ## Major differences from ECMA-335
 
@@ -55,7 +55,7 @@ The PE file starts with an [Assembly header](AssemblyHeader.md) which is the top
 - [MethodDef Table](MethodDefTableEntry.md)
 - [MethodRef Table](MethodRefTableEntry.md)
 - [Resources Table](ResourcesTableEntry.md)
-- [Signature Table](SignatureTable.md) (partial reference)
+- [Signature Table](SignatureTable.md) (complete v1 and v2 reference)
 - [String Table](StringTable.md)
 - [TypeDef Table](TypeDefTableEntry.md)
 - [TypeRef Table](TypeRefTableEntry.md)

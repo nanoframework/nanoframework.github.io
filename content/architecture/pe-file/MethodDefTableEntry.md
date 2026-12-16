@@ -24,7 +24,7 @@ In newer v2 development, the `MD_Native` flag (`0x00008000`) marks a native meth
 
 ## Signature Table Usage
 
-The method definition references separate local-variable and method signatures. The examples below describe the historical v2 preview; see the [signature table](SignatureTable.md) for version differences and type encodings.
+The method definition references separate local-variable and method signatures. The examples below describe the historical v2 preview; the current branch grammars and runtime support are in the [signature table](SignatureTable.md).
 
 ### Locals Signature Table
 
@@ -38,4 +38,4 @@ The blob contains a calling-convention byte, an optional generic-parameter count
 
 For example, a non-generic static `void M(int value)` is `00 01 00 07`: default calling convention, one parameter, `DATATYPE_VOID`, `DATATYPE_I4`. An instance method has the `HasThis` bit set in its calling-convention byte.
 
-Stable v1 has no generic method parameters; newer v2 adds generic support with revision-specific type and modifier handling. These examples do not specify every allowed type or calling convention.
+Stable v1 has no supported generic method signatures; the v1 runtime reads the parameter count immediately after the calling-convention byte. V2 preview supports the generic count and type forms described in the [method signature reference](SignatureTable.md#method-signatures). These examples do not specify every allowed calling convention.
