@@ -55,13 +55,15 @@ For class libraries projects a Sonarcloud project has to be setup in order to ru
 1. Click the "Save" button on the Variables pop-up (it will take you back to the pipeline yaml).
 1. Cline the "Save" button at the top right and go through the commit message.
 1. Navigate back to the Pipeline, select it and click "Edit" (at the top right). Then click on the 3 vertical dots (again at the top right) and then "Triggers".
-1. Make sure that the option to override YAML is **not** checked for "Continuous integration". Uncheck the same option for "Pull request validation" and check the "Make secrets available to builds of forks".
+1. Make sure that the option to override YAML is **not** checked for "Continuous integration". Uncheck the same option for "Pull request validation".
+1. For pull requests from forks, leave **Make secrets available to builds of forks** and **Make fork builds have the same permissions as regular builds** disabled. Enable fork validation only where needed; run it without secrets or privileged service connections, preferably on Microsoft-hosted agents. Consider requiring a maintainer comment before running fork builds. See [Microsoft's fork-build security guidance](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops#restrict-project-repository-and-service-connection-access).
+1. Keep signing, publishing and other credentialed operations in trusted pipelines or stages for protected, reviewed branches. Restrict variable groups, secure files and service connections with pipeline permissions and resource checks; do not rely solely on conditions in PR-editable YAML. Verify that fork validation works without these resources before requiring its status check.
 1. Unckeck "Shallow fetch" in YAML tab.
 1. Click "Save" in the toolbar (NOT "Save & Queue").
 1. Go to the `General Project` project and navigate to Project Settings - Service Connections.
-1. Open each of the service connections there, click on the 3 vertical dots (again at the top right) and then "Security". Scroll down to "Project permissions", click on the + icon at the right hand side and select the newlly created project. This will add a permission to use this shared service connection.
+1. Grant the new project access only to the shared service connections it needs. In each required connection's **Security** settings, add the project under **Project permissions**, and restrict pipeline access and resource checks so untrusted fork validation cannot use privileged connections.
 1. Navigate to the `Library` section (under `Pipelines`) and click on the plus sign to add a new `Variable group` named `sign-client-credentials`.
-1. Add the following variables, all set to secret, with the values comming from the .NET Foundation signing service. Variables are `SignClientId`, `SignClientSecret`, `SignKeyVaultCertificate`, `SignKeyVaultUrl` and `SignTenantId`. **Make sure** that all the variables are set to `secret` by clicking on the appropriate option.
+1. Add the following variables, all set to secret, with the values coming from the .NET Foundation signing service. Variables are `SignClientId`, `SignClientSecret`, `SignKeyVaultCertificate`, `SignKeyVaultUrl` and `SignTenantId`. Restrict this group to trusted signing pipelines or stages; do not expose it to fork validation.
 1. Go back to the pipelines view and with the current pipeline selected, click on the ellipsis icon and then on "Status badge". Copy the markdown code that shows on the pop-up. This will be required to add the correct build badges in the repo readme in a moment.
 
 ### Bootstrap pipeline
