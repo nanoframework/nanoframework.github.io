@@ -8,14 +8,18 @@
 
 | Target                     | Firmware                                                                                                                                                                                                                                                                                                                                  |
 | :------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CC1352R1_LAUNCHXL (868MHz) | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/TI_CC1352P1_LAUNCHXL_868/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/TI_CC1352P1_LAUNCHXL_868/latest/) |
-| CC1352R1_LAUNCHXL (915MHz) | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/TI_CC1352P1_LAUNCHXL_915/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/TI_CC1352P1_LAUNCHXL_915/latest/) |
+| TI_CC1352P1_LAUNCHXL_868 | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/TI_CC1352P1_LAUNCHXL_868/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/TI_CC1352P1_LAUNCHXL_868/latest/) |
+| TI_CC1352P1_LAUNCHXL_915 | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/TI_CC1352P1_LAUNCHXL_915/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/TI_CC1352P1_LAUNCHXL_915/latest/) |
+
+Select the image for the P1 board and applicable radio region; do not use the separately named CC1352R1 images. Verify frequency and transmit-power requirements for your deployment.
 
 ## Features
 
-### CC1352R mcu
+### CC1352P MCU
 
-- CC3220SF single-chip wireless microcontroller
+The following describes hardware and TI SDK capabilities; it does not mean that each peripheral or wireless protocol is exposed by the nanoFramework firmware.
+
+- CC1352P single-chip wireless microcontroller
 - Dual-Core Architecture:
   - User-Dedicated Application MCU Subsystem
   - Dedicated software controlled radio controller
@@ -47,14 +51,13 @@
   - Excellent receiver sensitivity:
   - –121 dBm for SimpleLink long-range mode
   - –110 dBm at 50 kbps, –105 dBm for Bluetooth 125-kbps (LE Coded PHY)
-  - Output power up to +14 dBm (Sub-1 GHz) and +5 dBm (2.4 GHz) with temperature compensation
+  - P1 board: output power up to +20 dBm in the 868/915 MHz Sub-1 GHz bands and +5 dBm at 2.4 GHz, subject to the applicable operating conditions and regulations
   - Suitable for systems targeting compliance with worldwide radio frequency regulations
   - ETSI EN 300 220 Receiver Category 1.5 and 2, EN 300 328, EN 303 131, EN 303 204 (Europe)
   - EN 300 440 Category 2
   - FCC CFR47 Part 15
   - ARIB STD-T108 and STD-T66
   - Wide standard support
-  - Output power up to +20 dBm with temperature compensation
 - Wireless protocols
   - Thread
   - Zigbee®

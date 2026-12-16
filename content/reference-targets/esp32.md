@@ -1,17 +1,19 @@
 # Espressif ESP32 Series
 
-These are the firmware images:
+This page covers the **original ESP32** SoC. For [ESP32-S2](esp32-s2.md), [ESP32-S3](esp32-s3.md) or [ESP32-C3](esp32-c3.md) devices, use the matching family guide instead. Select a target using the actual chip, silicon revision, flash capacity, PSRAM, board wiring and required features; a module or kit name alone does not guarantee compatibility.
 
-- ESP32_PSRAM_REV0 that _fits_ all ESP32 boards carrying an ESP32 chip _with_ PSRAM support. These can be ESP32-DevKitC, ESP32-WROOM and ESP32-WROVER variants _with_ PSRAM.
-- ESP32_REV0 that _fits_ all ESP32 boards carrying an ESP32 chip _without_ PSRAM support. These can be ESP32-DevKitC, ESP32-WROOM and ESP32-WROVER variants _without_ PSRAM.
-- ESP_WROVER_KIT specific for the ESP WROVER KIT. This one includes the UI features, support for PSRAM and driver for the ILI9341.
-- ESP32_PICO that _fits_ all ESP32 boards carrying an ESP32 PICO without support for PSRAM, like the ESP32-PICO-KIT and the M5Stack ATOM.
-- ESP32_PSRAM_REV3 that _fits_ all ESP32 boards carrying an ESP32 chip **revision 3** _with_ PSRAM support.
-- ESP32_LILYGO specific for the LilyGO ESP32 board which includes support for Ethernet PHY.
+- `ESP32_PSRAM_REV0` is a baseline image with PSRAM support; nanoff documents it for original-ESP32 variants with or without PSRAM.
+- `ESP32_REV0` is a baseline image without the PSRAM-specific target configuration; `ESP32_BLE_REV0` adds BLE.
+- `ESP32_PSRAM_REV3` targets revision 3 original-ESP32 chips with PSRAM support.
+- `ESP32_PICO` targets compatible ESP32-PICO boards, including the original ESP32-PICO-KIT and original M5Stack ATOM.
+- `ESP32_LILYGO` targets a specific LilyGO Ethernet board configuration, not every LilyGO board.
+- `ESP_WROVER_KIT` is an older WROVER-KIT-specific package with display support; check its availability and board wiring.
+
+These are examples, not a universal compatibility list. Check the [current target inventory](https://github.com/nanoframework/nf-interpreter#esp32-modules-and-boards) and [nanoff selection guidance](https://github.com/nanoframework/nanoFirmwareFlasher#esp32-usage-examples) for current images and requirements.
 
 You can check Espressif [Product Selector](https://products.espressif.com/#/product-selector?names=&filter={%22Series%22:[%22ESP32%22]}) for details on all the existing variants, chips, modules and respective development kits.
 
-> NOTE: Revision 3 chips are the most recent ones. (nanoff reports the revision of the chip right after connecting to the device). An image built for revision 0 will run perfectly on a revision 3 chip. The other way around won't work.
+> **Revision:** nanoff reports the detected silicon revision. A compatible baseline REV0 image can run on later original-ESP32 silicon, but a REV3 image must not be assumed to run on earlier revisions. Check the image's requirements and Espressif's [chip revision documentation](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/_tags/tagsindex.html).
 
 All other images are built with variations of those images. There are variants then exist with or without BLE, with or without screen drivers, etc.
 
@@ -23,7 +25,7 @@ All other images are built with variations of those images. There are variants t
 
 [ESP32-WROVER-KIT Product page](https://www.espressif.com/en/products/hardware/esp-wrover-kit/overview)
 
-All M5Stack boards carry ESP32 chips. Some are revision 1, others 3, and others PICO. Please checkout the [official documentation](https://docs.m5stack.com/en/products?id=core) to understand which one is based on which chip.
+M5Stack products use different SoCs: some original models use the original ESP32, while newer models such as [AtomS3](https://docs.m5stack.com/en/core/AtomS3) use ESP32-S3. Check the exact model in [M5Stack's documentation](https://docs.m5stack.com/en/products?id=core) and select the corresponding SoC and board target.
 
 ![M5 Stack](../../images/reference-targets/m5stack.jpg)
 
@@ -43,13 +45,15 @@ All M5Stack boards carry ESP32 chips. Some are revision 1, others 3, and others 
 | ESP32_PICO       | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_PICO/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_PICO/latest/)             |
 | ESP32_LILYGO     | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_LILYGO/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_LILYGO/latest/)         |
 
-> Note: You will find additional ESP32 based targets including screen driver names like:
+Historically, some ESP32 packages included screen-driver names, such as the following. They are not necessarily in the current inventory; confirm the package version, display controller and wiring before using one:
 
 - ESP32_REV0_ILI9342 (driver for M5Stack)
-- ESP32_WROVER_KIT (this is the one containing the ILI9341 driver)
+- ESP_WROVER_KIT (ILI9341 driver)
 - ESP32_PICO_ST7735S (driver for M5Stick)
 - ESP32_PICO_ST7789V (driver for M5Stick C Plus)
 - ESP32_PSRAM_REV3_ILI9342
 - ESP32_PSRAM_REV3_ILI9341
+
+Current inventory also lists `ESP32_GenericDisplay_REV0` and `ESP32_PSRAM_BLE_GenericGraphic_REV3`. A generic-display image is not proof that a particular display or pinout is preconfigured.
 
 Check the details on the ESP32 pin-out available in nanoFramework in the [ESP32 pin-out documentation](../esp32/esp32_pin_out.md).

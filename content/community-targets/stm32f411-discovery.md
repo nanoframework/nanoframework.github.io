@@ -4,7 +4,9 @@
 
 -----
 
-[![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_STM32F4_DISCOVERY/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_STM32F4_DISCOVERY/latest/)
+[![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_STM32F411_DISCOVERY/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_STM32F411_DISCOVERY/latest/)
+
+Use `ST_STM32F411_DISCOVERY` for this F411 board, not the `ST_STM32F4_DISCOVERY` image for the F407 board.
 
 The STM32F411 Discovery board offers the following features:
 
@@ -57,26 +59,20 @@ More information about **STM32F411VE** can be found here:
 * [STM32F411VE website](https://www.st.com/en/microcontrollers-microprocessors/stm32f411ve.html)
 * [STM32F411x reference manual](https://www.st.com/resource/en/reference_manual/dm00119316-stm32f411xc-e-advanced-arm-based-32-bit-mcus-stmicroelectronics.pdf)
 
-## Supported features
+## Hardware and firmware features
 
-There are 5 GPIO controllers on the discovery board responsible for the pin usage, their configuration can be found in the [header file responsible for it](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_STM32F411_DISCOVERY/board.h)
+There are 5 GPIO controllers on the discovery board. The board's pin configuration is in its [board header](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_STM32F411_DISCOVERY/board.h).
 
-Basic peripherals available in nanoFramework:
+The [target configuration](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_STM32F411_DISCOVERY/defconfig) enables GPIO, ADC, I2C, PWM, SPI and serial APIs. Its current source configures:
 
-* USART 1, USART2
+* USART1 for the managed serial API; USART2 is reserved for the wire protocol.
 * I2C1, I2C3
 * SPI1, SPI2
-* 5 ADC channels
-* I2S3
-* OTG
-* User Button
-* 4 User LEDs
-* Gyroscope
-* Acceleration sensor
-* Magnetic sensor
-* Audio DAC
+* Five external ADC channels, plus internal sensor, reference and battery channels.
 
-*Please note that I2C1, SPI1 and I2S3 are used by the on board sensors, audio DAC and can not be used for generic use therefore I2C3 and SPI2 have been made available.*
+The board also has a user button, four user LEDs, gyroscope, accelerometer/magnetometer, microphone and audio DAC. These are **hardware features**, not a guarantee of corresponding managed drivers in every firmware image. The current native configuration disables I2S; in particular, the presence of the audio DAC does not establish a managed audio API.
+
+On-board devices share I2C1, SPI1 and I2S3 wiring. Check the schematic and the target configuration before reusing those pins; I2C3 and SPI2 are also configured. A sensor may require a separate managed driver.
 
 For more details on what pins the on board sensors can be addressed please refer to the board's [user manual](https://www.st.com/resource/en/user_manual/dm00148985-discovery-kit-with-stm32f411ve-mcu-stmicroelectronics.pdf) and the previous mentioned [header file](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_STM32F411_DISCOVERY/board.h) or the corresponding configuration file in the board's root folder.
 

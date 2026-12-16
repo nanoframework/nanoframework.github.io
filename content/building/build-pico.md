@@ -1,6 +1,6 @@
 # Building firmware for Raspberry Pi Pico targets
 
-This guide builds native .NET **nanoFramework** firmware for Raspberry Pi Pico boards. For C# application development alone, use a compatible prebuilt image as described in the [Pico guide](../rpipico/rp2040.md).
+This guide builds native .NET **nanoFramework** firmware for Raspberry Pi Pico boards. For C# application development alone, use a compatible prebuilt image as described in the [Pico guide](../rpipico/rp2040-rp2350.md).
 
 Pico targets use **ChibiOS**, but differ from STM32 targets in their board presets, source dependencies and UF2 flashing. The instructions below describe the current `main` branch of [nf-interpreter](https://github.com/nanoframework/nf-interpreter); other revisions may use different target names or build settings.
 

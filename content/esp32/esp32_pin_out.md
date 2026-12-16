@@ -1,8 +1,8 @@
-# ESP32 Pin out
+# Original ESP32 pinout
 
-ESP32 Pin out differ depending of the physical hardware. What is common is the GPIO numbering. So refer to the documentation of your specific board to find out the physical relation.
+This mapping is for the **original ESP32**, not ESP32-C3, S2 or S3. Physical pin availability and board wiring vary; consult the exact board's schematic and the firmware configuration.
 
-You can find all the details for the default mapping in [this file](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/DeviceMapping_common.cpp)
+The current original-ESP32 default mapping is in [ESP32_DeviceMapping.cpp](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_DeviceMapping.cpp); other ESP32 families have separate mapping files.
 
 The default mapping defines how the pins are configured on start up. These pins configurations can be configured/redefined using the nanoFramework.Hardware.Esp32 assembly.
 
@@ -41,7 +41,7 @@ There are 2 SPI possible configurations:
 
 ## Serial ports
 
-You have 2 serial ports available, COM1 is reserved for debugging when enabled.
+The mapping lists three ports. COM1 is used for debugging when that transport is enabled; COM2 and COM3 have no default pins and require suitable assignments.
 
 | COM# | Transfer (Tx) | Reception (Rx) | RTS     | CTS     |
 | ---- | ------------- | -------------- | ------- | ------- |
@@ -51,22 +51,21 @@ You have 2 serial ports available, COM1 is reserved for debugging when enabled.
 
 ## PWM channels
 
-There are 16 PWM channels on ESP32
-For all channels the GPIO pins are undefined at startup.
+The original ESP32 LEDC peripheral has 16 PWM channels, with GPIO pins undefined at startup. The firmware's mapping and timer use depend on the target and version.
 
-The first 8 PWM (PWM0 to PWM7) are using a low precision timer, the last 8 ones (PWM8 to PWM15) a high resolution timer. You should setup the pin to select the timer resolution you need.
+LEDC has high- and low-speed modes; those names do **not** mean high and low duty-cycle precision. Frequency and available duty resolution are interdependent. See [Espressif's LEDC documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/ledc.html).
 
-Note that PWM goes in pair. So PWM0 and PWM1 (2 and 3, and so on) will share the same frequency. If you need PWM with different frequencies, you'll have to select compatible PWM pins.
+Channels using the same timer share its frequency. Check the selected timer and target driver before combining outputs that need different frequencies.
 
 ## ADC
 
-We use "ADC1" with 20 logical channels mapped to the ESP32 internal controllers ADC1 and ADC2
-There are the 18 available ESP32 channels plus the internal Temperature and Hall sensors making the 20 logical channels.
+The target mapping defines 20 logical channel positions spanning the ESP32's ADC1 and ADC2 inputs and two legacy internal-sensor positions. A mapped position is not necessarily a usable channel in every firmware version.
 
 Restrictions:-
 
 - Channels 10 to 19 can not be used while the WiFi is enabled. (exception CLR_E_PIN_UNAVAILABLE)
-- Hall sensor and Temperature sensor can not be used at same time as Channels 0 and 3.
+- Channel 9 (Hall sensor) is unavailable in the current IDF 5.x implementation. Channel 8 has a separate legacy temperature read path on the original ESP32; availability and interpretation depend on the driver and firmware version.
+- The legacy mapping associates channels 8 and 9 with the same GPIO numbers as channels 0 and 3 respectively; do not treat these internal-sensor entries as additional external inputs.
 - Gpio 0, 2, 15 are strapping pins and can not be freely used ( Channels 11, 12, 13 ), check board schematics.
 
 | Logical channel # | Internal ADC# | GPIO # | Note                                              |
@@ -79,8 +78,8 @@ Restrictions:-
 | 5                 | ADC1          | 33     |                                                   |
 | 6                 | ADC1          | 34     |                                                   |
 | 7                 | ADC1          | 35     |                                                   |
-| 8                 | ADC1          | 36     | Internal Temperture sensor (VP), See restrictions |
-| 9                 | ADC1          | 39     | Internal Hall Sensor (VN), See restrictions       |
+| 8                 | ADC1          | 36     | Legacy internal temperature entry; see restrictions |
+| 9                 | ADC1          | 39     | Hall sensor entry; unavailable in current IDF 5.x driver |
 | 10                | ADC2          | 04     |                                                   |
 | 11                | ADC2          | 00     | Strapping pin                                     |
 | 12                | ADC2          | 02     | Strapping pin                                     |

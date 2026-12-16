@@ -4,8 +4,8 @@
 
 ## Articles in this section
 
-- [Pico and Pico 2 features and support](rp2040.md)
-- [Raspberry Pi Pico (RP2040 and RP2040 W) pin out](rp2040_pin_out.md)
+- [Pico and Pico 2 features and support](rp2040-rp2350.md)
+- [Raspberry Pi Pico and Pico 2 pinout](rp2040-rp2350_pin_out.md)
 
 ## Flashing firmware
 

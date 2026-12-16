@@ -1,8 +1,8 @@
 # Espressif ESP32-C3 Series
 
-These are the firmware images:
+Choose an image for the **ESP32-C3**, not another ESP32 family. Current generic targets include `ESP32_C3` and the smaller `ESP32_C3_MIN` (without BLE, UI, touch or display support). Check the board's flash capacity, connection method and the selected image's requirements before flashing; these names do not guarantee compatibility with every C3 board.
 
-- ESP32_C3_REVx that _fits_ all ESP32-C3 boards. These can be ESP32-C3 DevKits, ESP32-C3 Modules and others with or without PSRAM. The revision suffix will depend on the device. There are two versions available REV2 and REV3. The latter is valid for revision 3 and 4 devices.
+Use [nanoff](https://github.com/nanoframework/nanoFirmwareFlasher#esp32-usage-examples) to inspect the device and available targets. Check Espressif's [chip revision guidance](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32c3/01-chip-identification/index.html) and the [firmware inventory](https://github.com/nanoframework/nf-interpreter#esp32-risc-v-boards) rather than assuming old REV2/REV3 image names apply to every release.
 
 You can check Espressif [Product Selector](https://products.espressif.com/#/product-selector?names=&filter={%22Series%22:[%22ESP32-C3%22]}) for details on all the existing variants, chips, modules and respective development kits.
 
@@ -28,6 +28,8 @@ You can check Espressif [Product Selector](https://products.espressif.com/#/prod
 
 | Target        | Firmware                                                                                                                                                                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ESP32_C3_REV2 | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_C3_REV3/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_C3_REV3/latest/) |
-| ESP32_C3_REV3 | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_C3_REV3/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_C3_REV3/latest/) |
+| ESP32_C3 | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_C3/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_C3/latest/) |
+| ESP32_C3_MIN | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_C3_MIN/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_C3_MIN/latest/) |
 | XIAO_ESP32C3  | [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/XIAO_ESP32C3/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/XIAO_ESP32C3/latest/)   |
+
+`XIAO_ESP32C3` is a board-specific package; check its available version and configuration before choosing it instead of a current generic image.

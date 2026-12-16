@@ -8,7 +8,9 @@
 
 ### CC1352R mcu
 
-- CC3220SF single-chip wireless microcontroller
+The following describes hardware and TI SDK capabilities; it does not mean that each peripheral or wireless protocol is exposed by the nanoFramework firmware.
+
+- CC1352R single-chip wireless microcontroller
 - Dual-Core Architecture:
   - User-Dedicated Application MCU Subsystem
   - Dedicated software controlled radio controller
@@ -72,6 +74,8 @@
 ## Firmware images (ready to deploy)
 
 The ready to use firmware images provided include support for the class libraries and features marked bellow.
+
+Choose the CC1352R1 image for the applicable radio region; the CC1352P1 LaunchPad uses separate community targets. Check local radio regulations before transmitting.
 
 |        Gpio        | Spi | I2c | Pwm | Adc | Serial | Events | SWO | Networking | Large Heap |
 | :----------------: | :-: | :-: | :-: | :-: | :----: | :----: | :-: | :--------: | :--------: |

@@ -15,7 +15,7 @@
 - Arm® Cortex®-M4 Core at 80 MHz
 - Embedded Memory:
   - 256KB of RAM
-  - Optional 1MB of Executable Flash
+  - 1 MB of executable flash on the CC3220SF
   - External Serial Flash
 - Peripherals:
   - McASP Supports Two I2S Channels
@@ -31,12 +31,12 @@
     - 802.11b/g/n Station
     - 802.11b/g Access Point (AP) Supports up to Four Stations
     - Wi-Fi Direct® Client and Group Owner
-- WPA2 Personal and Enterprise Security: WEP, WPA™/WPA2™ PSK, WPA2 Enterprise (802.1x)
+- Legacy and current Wi-Fi security capabilities include WEP, WPA™/WPA2™ PSK and WPA2 Enterprise (802.1x)
 - IPv4 and IPv6 TCP/IP Stack
 - SimpleLink Connection Manager for Autonomous and Fast Wi-Fi Connections
 - Flexible Wi-Fi Provisioning With SmartConfig™ Technology, AP Mode, and WPS2 Options
 - Hardware Crypto Engine for Advanced Fast Security, Including: AES, DES, 3DES, SHA2, MD5, CRC, and Checksum
-- Secure Sockets (SSLv3, TLS1.0, TLS1.1, TLS1.2)
+- Secure sockets capabilities listed by the hardware include SSLv3, TLS 1.0, TLS 1.1 and TLS 1.2
 - Secure Boot: Validate the Integrity and Authenticity of the Runtime Binary During Boot
 
 ### Launchpad board
@@ -46,6 +46,8 @@
 - 2x20-pin stackable connectors (BoosterPack headers) to connect to TI LaunchPads and other BoosterPacks
 - Back-channel universal asynchronous receiver/transmitter (UART) through USB to PC
 - XDS110-based JTAG emulation with serial port for flash programming
+
+The lists above describe hardware/NWP capabilities, not a guarantee that every option is exposed by a particular nanoFramework image. WEP, SSLv3 and TLS 1.0/1.1 are legacy protocols and should not be used for new deployments. Use TLS 1.2 where supported and check the installed service pack.
 
 ## Firmware images (ready to deploy)
 
