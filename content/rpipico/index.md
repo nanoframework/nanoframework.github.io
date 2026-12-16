@@ -1,10 +1,10 @@
-# Raspberry Pi Pico (RP2040)
+# Raspberry Pi Pico and Pico 2
 
-.NET **nanoFramework** supports the Raspberry Pi Pico family based on the RP2040 microcontroller.
+.NET **nanoFramework** supports Raspberry Pi Pico boards based on RP2040 and Pico 2 boards based on RP2350.
 
 ## Articles in this section
 
-- [RP2040 features and support](rp2040.md)
+- [Pico and Pico 2 features and support](rp2040.md)
 - [Raspberry Pi Pico (RP2040 and RP2040 W) pin out](rp2040_pin_out.md)
 
 ## Flashing firmware

@@ -55,8 +55,10 @@ The TypeDefFlags enumeration provides a set of flag values for various intrinsic
 | SpecialName       | 0x0100 | Type is a well known special name                                                  |
 | Delegate          | 0x0200 | Type is a delegate                                                                 |
 | MulticastDelegate | 0x0400 | Type is a multicast delegate                                                       |
-| Patched           | 0x0800 | (TODO)                                                                             |
-| BeforeFieldInit   | 0x1000 | (TODO)                                                                             |
-| HasSecurity       | 0x2000 | (TODO)                                                                             |
-| HasFinalizer      | 0x4000 | (TODO)                                                                             |
-| HasAttributes     | 0x8000 | (TODO)                                                                             |
+| Patched           | 0x0800 | Flag used by the legacy native assembly reparser when creating a patched type definition. |
+| BeforeFieldInit   | 0x1000 | Copied from the source type's `BeforeFieldInit` metadata flag. |
+| HasSecurity       | 0x2000 | Source type has security metadata; this flag alone does not establish runtime enforcement. |
+| HasFinalizer      | 0x4000 | Producer found a retained parameterless `void Finalize` method on a type other than `System.Object`. |
+| HasAttributes     | 0x8000 | Source type has custom attributes. |
+
+The [historical v2 producer](https://github.com/nanoframework/metadata-processor/blob/558a7baace6b15bbf9f634cc04c3451f060206f5/MetadataProcessor.Core/Tables/nanoTypeDefinitionTable.cs) sets the last four flags; its managed producer does not set `Patched`. The [legacy reparser](https://github.com/nanoframework/metadata-processor/blob/558a7baace6b15bbf9f634cc04c3451f060206f5/native/Tools.Parser/AssemblyReparser.cpp) sets that bit. The stable v1 and newer v2 producers also derive the last four flags from source metadata. Do not infer the full runtime behavior from the presence of a flag.

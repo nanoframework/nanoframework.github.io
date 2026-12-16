@@ -25,4 +25,15 @@ See the [v2 runtime definition](https://github.com/nanoframework/nf-interpreter/
 
 ## Signature Table Usage
 
-(TODO: Define valid signature table sequences for a TypeSpec)
+`Sig` points directly to one encoded type, with no field-signature `0x06` prefix. In the historical v2 producer, common forms include:
+
+| Type | Encoded sequence |
+| ---- | ---------------- |
+| Array | `DATATYPE_SZARRAY`, then the element type. |
+| Type or method parameter | `DATATYPE_VAR` or `DATATYPE_MVAR`, then its one-byte position. |
+| Generic instance | `DATATYPE_GENERICINST`, encoded generic type, one-byte argument count, then the encoded argument types. |
+| By-reference type | `DATATYPE_BYREF`, then the element type. |
+
+For example, `int[]` is `13 07` in this revision (`DATATYPE_SZARRAY`, `DATATYPE_I4`). A class or value type includes a compressed TypeDef/TypeRef/TypeSpec reference; see [signature type encodings](SignatureTable.md#historical-v2-type-encodings).
+
+Stable v1 can encode arrays but has no v2 generic type forms. Newer v2 handles additional cases, including nested generic arguments and modifiers. The historical writer emits `DATATYPE_VAR` for an array element that is a generic parameter, even for a method parameter; consult the matching writer for edge cases rather than assuming these outlines are a complete grammar.

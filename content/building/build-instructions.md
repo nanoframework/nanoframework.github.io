@@ -3,6 +3,7 @@
 .NET **nanoFramework** build system is based in CMake. Please read the instructions specific to each target series.
 
 - [STM32](build-stm32.md)
+- [Raspberry Pi Pico (RP2040 and RP2350)](build-pico.md)
 - [ESP32](build-esp32.md)
 - [NXP](build-nxp.md)
 - [Using Dev Container](using-dev-container.md)

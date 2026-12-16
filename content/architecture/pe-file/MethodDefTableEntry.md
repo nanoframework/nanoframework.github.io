@@ -24,12 +24,18 @@ In newer v2 development, the `MD_Native` flag (`0x00008000`) marks a native meth
 
 ## Signature Table Usage
 
-The method Def has multiple references to the signature table each describes some aspect of the method in distinct ways. This section describes the sequence of entries in the signature and their meanings for a method definition.
+The method definition references separate local-variable and method signatures. The examples below describe the historical v2 preview; see the [signature table](SignatureTable.md) for version differences and type encodings.
 
 ### Locals Signature Table
 
-(TODO: Define allowed sequence chains for local signatures. ECMA uses diagrams for this - consider using SVG here)
+`Locals` points to consecutive encoded types, one for each of the `LocalsCount` local variables, in order. There is no local-signature prefix or count in the blob. The historical producer writes `0xFFFF` when there are no locals.
+
+For example, one `int` local is encoded as `07` (`DATATYPE_I4` in this revision). The count remains in the method record, not in this byte sequence.
 
 ### Method Signature
 
-(TODO: Define allowed sequence chains for the method's signature. ECMA uses diagrams for this - consider using SVG here)
+The blob contains a calling-convention byte, an optional generic-parameter count byte, a parameter count byte, the encoded return type, and the encoded parameter types in order. The producer adds `0x20` for `HasThis`, and writes the generic count when Cecil's calling convention equals `Generic` (`0x10`). The parameter count excludes the return type and implicit `this`.
+
+For example, a non-generic static `void M(int value)` is `00 01 00 07`: default calling convention, one parameter, `DATATYPE_VOID`, `DATATYPE_I4`. An instance method has the `HasThis` bit set in its calling-convention byte.
+
+Stable v1 has no generic method parameters; newer v2 adds generic support with revision-specific type and modifier handling. These examples do not specify every allowed type or calling convention.

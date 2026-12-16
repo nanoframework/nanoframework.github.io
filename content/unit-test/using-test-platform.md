@@ -167,7 +167,18 @@ Assert.IsType(typea, typeb);
 Assert.IsNotType(typea, typec);
 ```
 
-### Assert.Empty and Assert.NotEmpty
+### CollectionAssert.Empty and CollectionAssert.NotEmpty
+
+Use these methods to check that a non-null collection is empty or contains at least one item:
+
+```csharp
+int[] empty = new int[0];
+int[] values = new int[] { 1 };
+CollectionAssert.Empty(empty);
+CollectionAssert.NotEmpty(values);
+```
+
+In TestFramework v3.0.87, the older `Assert.Empty` and `Assert.NotEmpty` methods are obsolete aliases. The `CollectionAssert` methods reject null collections.
 
 ### Assert.Same and Assert.NotSame
 

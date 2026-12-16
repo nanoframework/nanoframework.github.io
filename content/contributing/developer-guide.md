@@ -1,9 +1,6 @@
 # Developer Guidelines
 
-We're working on it! Stay tuned! Raise PR and that will help us finding good recommendations.
-
-Until then, here follows some unsorted tips.
-These are not a full reference, but they give some clues on where to look next.
+This guide collects practical tips for managed-to-native development. It is not a complete reference; check the target and tool versions linked below when applying its examples.
 
 ## Quick note about compatibility between managed and native parts
 
