@@ -1,8 +1,8 @@
 # How To Flash a target using STM32 Cube Programmer
 
-This is a guide on how to manually flash the firmware using STM32CubeProgrammer utility.  This utility replaces the ST-Link utility and may be required for some Windows 10 machines.
+This guide explains how to manually flash firmware using [STM32CubeProgrammer](https://www.st.com/en/development-tools/stm32cubeprog.html).
 
-You will need to use this utility to replace the boot loader on the STM32 chip.  Once replaced, you can do all further firmware maintentance using the nanoFramework Firmware Flash tool (nanoff.exe).
+The procedure programs nanoBooter and nanoCLR into user flash; it does not replace ST's factory system-memory ROM bootloader. Depending on the target, working bootloader and connection, later updates may also be possible with [nanoff](https://github.com/nanoframework/nanoFirmwareFlasher).
 
 ## Install the tool
 
@@ -12,19 +12,19 @@ You will need to use this utility to replace the boot loader on the STM32 chip. 
 
 There are two images to be flashed in the target, one for nanoBooter and another one for nanoCLR.
 
-1. Download a ZIP file with the firmware for the board from our web site by clicking on the appropriate badge from the [firmware for reference boards section](https://github.com/nanoframework/nf-interpreter#firmware-for-reference-boards). This will take you to our Cloudsmith repository that holds the packages with pre-build images for several target boards. After downloading it, unzip the package contents.
+1. Download a ZIP file for the exact board and revision from the [firmware for reference boards](https://github.com/nanoframework/Home#firmware-for-reference-boards). Unzip the package.
 
 1. Connect the target board to your PC using an USB cable. Note that on most ST development boards there are two micro USB connectors. To follow this guide you'll want to use the one that's providing the JTAG connection through the ST-Link debugger. In doubt, check the PCB for the correct one or the board schematic.
 
 1. Launch the STM32 Cube Programmer that you've just installed and connect to the ST board.
 
-1. Select "USB" in the interface options.
+1. Select **ST-LINK** in the interface options and the appropriate SWD or JTAG settings for your probe and board.
     >![USB interface](../../images/stm32/stm32-cube-programmer-select-stlink.jpg)
 
 1. Navigate to the "Erasing and Programming" view.
     >![Erasing and Programming](../../images/stm32/stm32-cube-programmer-programing-menu.jpg)
 
-1. Perform a "full chip erase" to clear the flash.
+1. If a full chip erase is required for the selected firmware, back up any data first: it erases user flash, including existing firmware and stored data. Perform a "full chip erase" only after confirming the target and erase scope.
     >![Full chip erase](../../images/stm32/stm32-cube-programmer-full-chip-erase.jpg)
 
 1. Load the `nanoBooter.hex` file from the package by clicking the "Browse" button. Make sure you tick the "Run after programming" and "Skip flash erase before programming" check boxes and hit "Start Program..." button. After the upload completes, the MCU is reset and the nanoBooter image runs. You can check the success of the operation watching for a slow blink pattern on the LED. Congratulations, you now have a board running nanoFramework's booter!

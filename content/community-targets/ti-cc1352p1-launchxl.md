@@ -80,7 +80,7 @@ The following describes hardware and TI SDK capabilities; it does not mean that 
 - Access all I/O signals with the BoosterPack plug-in module connectors
 - Compatible with LCD BoosterPack
 
-The firmware images provided include support for the class libraries and features marked bellow.
+The firmware images provided include support for the class libraries and features marked below.
 
 |        Gpio        | Spi | I2c | Pwm | Adc | Serial | Events | SWO | Networking | Large Heap |
 | :----------------: | :-: | :-: | :-: | :-: | :----: | :----: | :-: | :--------: | :--------: |

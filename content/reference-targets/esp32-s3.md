@@ -9,6 +9,8 @@ Choose an image matching the board's **PSRAM interface**, flash capacity and per
 - `ESP32_S3_MIN`: minimal image with quad PSRAM support, without BLE, UI, touch or display.
 - `ESP32_S3_QUAD_CAM` and `ESP32_S3_OCTAL_CAM`: camera variants for the corresponding PSRAM interface.
 
+The board-specific `AtomS3` target is listed alongside the other [M5Stack targets](esp32.md#m5stack-board-targets). Select the image for the actual board rather than assuming a generic S3 image has the same peripheral configuration.
+
 Check the board/module specifications and the [firmware inventory](https://github.com/nanoframework/nf-interpreter#esp32_s2-and-esp32_s3-boards), including image requirements when the board has no PSRAM. [nanoff](https://github.com/nanoframework/nanoFirmwareFlasher#esp32-usage-examples) cannot automatically determine the S3 PSRAM type: its automatic choice defaults to OCTAL (QUAD for early silicon revisions). Explicitly select the correct target when necessary; do not assume automatic selection matches the board.
 
 The current source configurations for MIN, QUAD and OCTAL use a [4 MB partition layout](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_IDF/esp32s3/partitions_nanoclr_4mb.csv) and set `CONFIG_SPIRAM_IGNORE_NOTFOUND`. This permits startup without detected PSRAM in those configurations, but does not guarantee that memory-intensive features or every released image work without it. Verify the selected release and board.

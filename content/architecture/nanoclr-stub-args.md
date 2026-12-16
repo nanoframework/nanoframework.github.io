@@ -252,7 +252,7 @@ HRESULT Library_nanoFramework_hardware_esp32_native_nanoFramework_Hardware_Esp32
 }
 ```
 
-The key element here is the first create a heap block `CLR_RT_HeapBlock bhRefh;`, then set the value `bhRefh.SetInteger(refh);` and finaly store it into the argument `NANOCLR_CHECK_HRESULT(bhRefh.StoreToReference(stack.Arg0(), 0));`.
+First, create a heap block with `CLR_RT_HeapBlock bhRefh;`, then set its value with `bhRefh.SetInteger(refh);`, and finally store it in the argument with `NANOCLR_CHECK_HRESULT(bhRefh.StoreToReference(stack.Arg0(), 0));`.
 
 Note that this is working as well with objects, arrays or string.
 

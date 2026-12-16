@@ -30,11 +30,13 @@ Technical and Functional Specifications:
 
 ## Firmware images (ready to deploy)
 
-The ready to use firmware images provided include support for the class libraries and features marked bellow.
+The ready-to-use firmware images provided include support for the class libraries and features marked below.
 
 |        Gpio        | Spi | I2c | Pwm | Adc | Serial |       Events       |        SWO         |     Networking     |     Large Heap     |
 | :----------------: | :-: | :-: | :-: | :-: | :----: | :----------------: | :----------------: | :----------------: | :----------------: |
-| :heavy_check_mark: |     |     |     |     |        | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: | :heavy_check_mark: |
+| :heavy_check_mark: |     |     |     |     |        | :heavy_check_mark: |                    | :heavy_check_mark: | :heavy_check_mark: |
+
+SWO is not listed for this target in the [current feature matrix](https://github.com/nanoframework/Home#firmware-for-reference-boards). Probe capabilities do not establish support in a particular firmware image.
 
 [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/NXP_MIMXRT1060_EVK/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images/packages/detail/raw/NXP_MIMXRT1060_EVK/latest/)
 
@@ -42,4 +44,4 @@ The ready to use firmware images provided include support for the class librarie
 
 If you want to use dedicated J-Link programmer instead of onboard one, please refer to SEGGER [wiki](https://wiki.segger.com/i.MXRT1060). It describes how to configure J-Link to work with i.MXRT1060 microcontroller.
 
-To setup J-Link in Visual Studio Core refer to [this](https://wiki.segger.com/J-Link:Visual_Studio_Code) guide.
+To set up J-Link in Visual Studio Code refer to [this](https://wiki.segger.com/J-Link:Visual_Studio_Code) guide.

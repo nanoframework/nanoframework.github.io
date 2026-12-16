@@ -12,9 +12,9 @@ You can find more information, a full documentation on the [Markdown Guide](http
 
 ## Images and attachments
 
-**All** images should be stored in `/images` and its sub directories.
+Store authored article images in `/images` and its subdirectories.
 
-Reason: we are using [DocFX](https://dotnet.github.io/docfx/) to generate a static website. We only move attachments and pictures from `/images`. The rest is ignored.
+[DocFX](https://dotnet.github.io/docfx/) copies resources configured in [`docfx.json`](https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/docfx.json), including `/images`, favicons and generated device/sample image directories. Do not edit generated assets as if they were authored article images.
 
 ## Naming conventions
 
@@ -40,7 +40,7 @@ When editing markdown in [VS Code](https://code.visualstudio.com), there is a pr
 
 ### Typora as an alternative tool
 
-[Typora](https://typora.io/) is an online editor to help you generate proper Markdown. It can help you creating your first Markdown, get use to it. It also has great features like the ability to create table from a copy/paste of a web page. Be sensitive of the fact this is an online tool and of the confidentiality of the information you may put into this tool.
+[Typora](https://typora.io/) is a desktop Markdown editor. Check the privacy and confidentiality implications of any synchronization, image-upload or other online features you enable.
 
 ### Run markdownlint before pushing
 
@@ -69,8 +69,10 @@ It can be a bit frustrating when working on markdown and when you try to work wi
 1. This one will have number 2
 1. And you can guess, this one is 3
 
-1. Now, this one is 1 again as there is a career return between both enums
-1. And 2 again
+The paragraph separates this list from the next one.
+
+1. A separate list starts at 1
+1. And continues at 2
 
 ```
 
@@ -105,7 +107,7 @@ In general, try **not** to move the files. There are a lot of links in files poi
 
 In case you want to change files, here is a process to catch broken link:
 
-- Once you'll do a PR, the the [DockLinkChecker](https://github.com/nanoframework/nanoframework.github.io/blob/538b9fee8631ec30a11805da24c3bc23ef030e4f/azure-pipelines.yml#L236) will run part of the build pipeline.
+- The [DocLinkChecker pipeline step](https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/azure-pipelines.yml) checks links and tables on PRs. Markdownlint runs separately.
 - Open the DocFX task result and check the logs, it will contain broken links
 - Correct the broken files
 - Push back the changes
@@ -113,15 +115,15 @@ In case you want to change files, here is a process to catch broken link:
 
 ## No need to add any TOC
 
-The documentation is built automatically using DocFX. DocFX companion tools will take care of creating the TOC for you. So please do not add it. [TheToDocFxCreation](https://github.com/nanoframework/nanoframework.github.io/blob/538b9fee8631ec30a11805da24c3bc23ef030e4f/azure-pipelines.yml#L228) tool will create it for you.
+The documentation is built automatically using DocFX. The [DocFxTocGenerator pipeline step](https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/azure-pipelines.yml) generates the table of contents; follow existing `.order` navigation metadata instead of adding a generated TOC.
 
 ### Tables
 
-Please make sure you respect as well the rules for tables. You need to have a `|` at the beginning and end of each column. The second line should contains at least 3 dashes, so `---` per column. You can have more and you can use the `:` pattern to align the column as you'd like. The [DockLinkChecker](https://github.com/nanoframework/nanoframework.github.io/blob/538b9fee8631ec30a11805da24c3bc23ef030e4f/azure-pipelines.yml#L236) will check that your tables are properly formed as well during a PR.
+Please make sure you respect as well the rules for tables. You need to have a `|` at the beginning and end of each column. The second line should contains at least 3 dashes, so `---` per column. You can have more and you can use the `:` pattern to align the column as you'd like. DocLinkChecker checks table formatting during a PR.
 
 ## Markdownlint
 
-To help developers and anyone who needs to create Markdown, we propose to use [Markedownlint](https://github.com/DavidAnson/markdownlint) which is easy and the most used linter for Markdown documents. [Markdownlint-cli](https://github.com/igorshubovych/markdownlint-cli) is an easy to use cli based out of Markdownlint.
+To help developers and anyone who needs to create Markdown, we suggest using [markdownlint](https://github.com/DavidAnson/markdownlint), a linter for Markdown documents. [markdownlint-cli](https://github.com/igorshubovych/markdownlint-cli) is an easy-to-use command-line interface based on markdownlint.
 
 ### Rules
 
@@ -129,22 +131,15 @@ A comprehensive list of rules are available in the [Markdownlint rules documenta
 
 Please avoid using html tags at all. As we do integrate few external images sources which are hard to align properly, we are not applying this rule. But we will be vigilant in PR to make sure there is none checked in which is not critical.
 
-A configuration file is present in the root directory of the project for your convenience. The file is `.markdownlint.json` and contain:
-
-```json
-{
-    "MD013": false,
-    "MD033": false
-}
-```
+The authoritative configuration is [`.markdownlint.json`](https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/.markdownlint.json) at the repository root.
 
 Then simply run the following command from the root folder:
 
 ```bash
-markdownlint -f path_to_your_file.md
+markdownlint -c .markdownlint.json path_to_your_file.md
 ```
 
-Note that the -f parameter will fix all basics errors and save you some time.
+Add `-f` if you want markdownlint to apply supported automatic fixes; review those changes before committing.
 
 ### Using VS Code extensions
 

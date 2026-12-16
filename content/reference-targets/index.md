@@ -7,6 +7,8 @@ This is not an exhaustive list; see the [firmware inventory](https://github.com/
 ## Espressif ESP32 series
 
 - [Espressif ESP32 series](esp32.md)
+- [M5Stack board targets](esp32.md#m5stack-board-targets)
+- [ESP32 Ethernet board targets](esp32.md#esp32-ethernet-board-targets)
 - [Espressif ESP32-S2 series](esp32-s2.md)
 - [Espressif ESP32-C3 series](esp32-c3.md)
 - [Espressif ESP32-S3 series](esp32-s3.md)
@@ -19,12 +21,20 @@ This is not an exhaustive list; see the [firmware inventory](https://github.com/
 ## OrgPal boards
 
 - [OrgPal PalThree](orgpal-palthree.md)
+- [OrgPal PalX](orgpal-palx.md)
 
 ## STMicroelectronics boards
 
 - [NUCLEO64_F091RC](st-nucleo64-f091rc.md)
 - [STM32F429I_DISCOVERY](stm32f429i-discovery.md)
 - [STM32F769I_DISCOVERY](stm32f769i-discovery.md)
+- [STM32H735G-DK Discovery](stm32h735-discovery.md)
+- [B-L475E-IOT01A Discovery](st-b-l475e-iot01a.md)
+- [MXChip AZ3166](mxchip-az3166.md)
+
+## Silicon Labs boards
+
+- [Giant Gecko SL_STK3701A](silabs-stk3701a.md)
 
 ## TI SimpleLink boards
 

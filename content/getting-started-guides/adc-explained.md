@@ -1,10 +1,10 @@
 # All what you've always wanted to know about ADC
 
-This beginner document will explain what is ADC and how to properly use it with concrete examples using .NET nanoFramework. You're in a perfect place if you want to have analogic work done and reading analogic values from a pin.
+This beginner's guide explains what an ADC is and how to use it, with concrete examples using .NET nanoFramework. It covers reading analog values from a pin.
 
 ## A bit of theory
 
-An Analog-to-Digital Converter (ADC) in the realm of microcontrollers (MCU) is a fundamental component that translates analog signals, a voltage, into digital data that the MCU can understand and process. That voltag can represent a temperature or humidity coming out of an analog sensor. It enables MCU to interact with and interpret real-world analog signals, converting them into a digital format for analysis, storage, or further manipulation within the digital realm of the MCU. ADC is is opposite of [Digital-to-Analog Converter (DAC)](./dac-explained.md).
+An Analog-to-Digital Converter (ADC) translates analog signals, such as a voltage, into digital data that a microcontroller (MCU) can process. For example, the voltage from an analog sensor can represent temperature or humidity. The ADC converts the signal into digital data for analysis, storage or further processing. An ADC performs the opposite conversion to a [Digital-to-Analog Converter (DAC)](./dac-explained.md).
 
 An ADC pin is a special [GPIO](./gpio-explained.md) pin that is used only in input and can read more values than High and Low.
 
@@ -18,7 +18,7 @@ Like for [GPIO](./gpio-explained.md), the Ohms law is the one we will have to us
 
 As a reminder, Ohms law states: `V = R x I`.
 
-And the typical schema used in such electronics cna be summarize as:
+The typical circuit can be summarized as:
 
 ![resistor, pin and variable resistor](../../images//getting-started/adc-schema.png)
 
@@ -77,7 +77,7 @@ Each board and MCU have different channels associated to a specific pin number. 
 
 .NET nanoFramework exposes an [AdcController](https://docs.nanoframework.net/api/System.Device.Adc.AdcController.html) for opening channels and obtaining their minimum and maximum conversion counts through `MinValue` and `MaxValue`. These are not reference voltages; check the board and MCU documentation for the input range, reference voltage and calibration.
 
-The `AdcChannel` represent an [AdcChannel](https://docs.nanoframework.net/api/System.Device.Adc.AdcChannel.html) that can mainly read values, get the ratio (the percentage of of the value) and the ability to to averaging for a specific number of reads.
+An [AdcChannel](https://docs.nanoframework.net/api/System.Device.Adc.AdcChannel.html) can read values, get the ratio (the percentage of the value), and average a specified number of reads.
 
 > [!Note]
 >

@@ -1,6 +1,19 @@
 # Developer Guidelines
 
-This guide collects practical tips for managed-to-native development. It is not a complete reference; check the target and tool versions linked below when applying its examples.
+This guide covers responsible use of AI assistants and practical tips for managed-to-native development. It is not a complete reference; check the target and tool versions linked below when applying its examples.
+
+## Using AI assistants
+
+You are welcome to use AI assistants or agents when working on .NET **nanoFramework** contributions. AI can help you explore, write and review code, but you remain responsible for everything you submit, including tests and documentation.
+
+Before publishing a contribution:
+
+- **Understand and own the change.** Be prepared to explain what it does, why it is needed, how it works and its trade-offs when asked. Be ready to address review feedback.
+- **Review it yourself.** Read the entire change, including generated code, tests, configuration and documentation. Check correctness, security, error handling, compatibility and consistency with the project's conventions. Do not rely solely on an AI-generated review.
+- **Verify it.** Run relevant builds and tests, including target-specific or hardware tests where appropriate and available. Check behavior and resource use on constrained devices when relevant. Report what you tested and any limitations or tests you could not run.
+- **Protect data and respect licenses.** Do not share secrets, private code or other restricted information with an AI service unless you are authorized to do so. Check that you have the right to contribute the resulting material and that it meets the project's licensing and [Contributor License Agreement](cla.md) requirements.
+
+AI output can be plausible but incorrect, outdated or unsuitable for embedded devices. Verify its claims and dependencies against reliable sources. The usual [contribution workflow](contributing-workflow.md), including human review, applies to AI-assisted changes.
 
 ## Quick note about compatibility between managed and native parts
 
@@ -61,7 +74,7 @@ Assuming you want to call from nanoframework's mscorlib (source can be found in 
 
 ## How to handle the C++ parameter values received from a C# call
 
-Lets see the example method discussed in the (#How-to-call-native-code-from-managed-code) tip. The generated (by lib-CoreLibrary solution build, where you declared your needs as an ```extern``` function) C++ stub will have a ```CLR_RT_StackFrame &stack``` parameter.
+Lets see the example method discussed in [How to call native code from managed code](#how-to-call-native-code-from-managed-code). The generated (by lib-CoreLibrary solution build, where you declared your needs as an ```extern``` function) C++ stub will have a ```CLR_RT_StackFrame &stack``` parameter.
 The values can be accessed as follows:
 
 ### ```object value```
@@ -106,13 +119,19 @@ format = (char *)stack.Arg2().RecoverString();
 CLR_RT_HeapBlock_Array *numberGroupSizes;
 numberGroupSizes = stack.Arg6().DereferenceArray();
 
+// Check for a null array and at least six elements before dereferencing.
+if (numberGroupSizes == NULL || numberGroupSizes->m_numOfElements <= 5)
+{
+    NANOCLR_SET_AND_LEAVE(CLR_E_FAIL);
+}
+
 // get number of elements
 CLR_UINT32 numOfElements = numberGroupSizes->m_numOfElements;
 
-// get the 5th element
+// get the sixth element (index 5)
 // cast necessary, because GetElement declared as CLR_INT8*, 
 // but the C# code call placed items of Int32 type into array.
-int the5thEelement = *((CLR_INT32 *)numberGroupSizes->GetElement(5));
+int sixthElement = *((CLR_INT32 *)numberGroupSizes->GetElement(5));
 ```
 
 ## Returning from C++ function for C# code
@@ -158,9 +177,9 @@ So two builds, two downloads required and two development environments involved.
 Below you can find a suggestion which can be used in cases when the physical device's capabilities (lik GPIO ports, etc.) not affected by the development, only it's execution of the nanoCLR (like the number ToString() implementation) required.
 It saved me a lot of time.
 
-1. Write you managed code which requires native code support (see (#How-to-call-native-code-from-managed-code)) but DO NOT declare native part as an ```extern``` method. Just declare it as a "normal" private method. Add some simple implementation what supports the actual development state of your managed code, like return a constant what the currently implemented managed feature would expect from native call. Finish your managed coding agains this stub. You can either write tests for your code too because you have an "emulated" native behaviour. No need to leave the managed code development environment meanwhile.
-2. Replace the stub with the correct ```extern``` declaration. Rebuild solution to get the appropriate corlib changes as described in (#How-to-call-native-code-from-managed-code).
+1. Write your managed code that requires native code support (see [How to call native code from managed code](#how-to-call-native-code-from-managed-code)), but DO NOT declare the native part as an ```extern``` method. Declare it as a "normal" private method instead. Add a simple implementation that supports the current state of your managed code, such as returning a constant that the managed feature expects from the native call. Finish the managed code against this stub. You can also write tests for your code using this "emulated" native behaviour, without leaving the managed code development environment.
+2. Replace the stub with the correct ```extern``` declaration. Rebuild solution to get the appropriate corlib changes as described in [How to call native code from managed code](#how-to-call-native-code-from-managed-code).
 3. Switch to native code development environment.
-4. Add minimal implementation to the ```extern``` counterpart C++ function: just extract parameters from their CLR form to C++ form (see (#How to handle in C++ parameter values received from C# call)). The goal is: convert the managed-call-specific things into native C++. Forward call with the extracted parameters to a private func with same logical signature. Now you have a "clean" C++ function without any CLR specific parameter handling logic.
-5. [Debug once](../building/build-esp32.md#debugging-nanoclr-without-special-hardware). Check that your "clean" C++ func receives all the parameters appropriatelly from managed call.
+4. Add minimal implementation to the ```extern``` counterpart C++ function: just extract parameters from their CLR form to C++ form (see [How to handle the C++ parameter values received from a C# call](#how-to-handle-the-c-parameter-values-received-from-a-c-call)). The goal is: convert the managed-call-specific things into native C++. Forward call with the extracted parameters to a private func with same logical signature. Now you have a "clean" C++ function without any CLR specific parameter handling logic.
+5. [Debug once](../building/build-esp32.md#debugging-nanoclr-without-special-hardware). Check that your "clean" C++ function receives all the parameters correctly from the managed call.
 6. Implement the body of "clean" C++ function. At this moment you are not depending on managed call so you can write anywhere and with any development method, using tests to call your function without any need to setup extensive CLR objects just to test the code you are just developing. E.g. you can write and debug your code on <https://www.onlinegdb.com/>.

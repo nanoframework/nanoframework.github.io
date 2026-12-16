@@ -70,7 +70,7 @@ After cloning the repo, you need to setup the build environment. You can use the
 
 (If you already have installed ESP-IDF Tools you can skip this step.)
 
--**Step 1**: Install ESP-IDF Tools by using the installer provided by Espressif [here](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/windows-setup.html#esp-idf-tools-installer). The installer includes all the pre-requisites. Recomendation is to use the version of the offline installer matching the IDF version supported in the nf-interpreter. You can check the version in the azure-pipelines.yml. Search for `IDF_TAG`.
+-**Step 1**: Install ESP-IDF Tools using the installer provided by Espressif [here](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/windows-setup.html#esp-idf-tools-installer). The installer includes the prerequisites. Use the offline installer matching the IDF version supported by nf-interpreter. You can check the version in azure-pipelines.yml by searching for `IDF_TAG`.
 
 -**Step 2**: After launching the installer you have to follow the wizard and follow the instruction there. Follows some aspects worth mentioning.
 
@@ -82,7 +82,7 @@ After cloning the repo, you need to setup the build environment. You can use the
 
 ![idf tools location](../../images/building/esp32/install-esp-idf-tools-location.png)
 
--**Step 5**: At the options screen, know that you don't have to install all the tools there. Follow the recommended option to be able to build .NET nanoFramework. Also note that you may want to install the toolchains only for the chip serie(s) that you're planning to build for.
+-**Step 5**: At the options screen, you don't have to install every tool. Follow the recommended option to build .NET nanoFramework. You can install toolchains only for the chip series you plan to build for.
 
 ![options](../../images/building/esp32/install-esp-idf-tools-options.png)
 

@@ -37,7 +37,7 @@ We offer the possibility to use such a Dev Container to build any of the support
       sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
       ```
 
-      Add your user to the group who can run docker without elevated priviledges:
+      Add your user to the group that can run Docker without elevated privileges:
 
       ```shell
       sudo usermod -aG docker $USER
@@ -46,9 +46,9 @@ We offer the possibility to use such a Dev Container to build any of the support
       Exit WSL with `exit`
 
 - **Step 2**: Make sure you have [VS Code](https://code.visualstudio.com/Download) installed.
-- **Step 3**: Make sure you have the `DevContainer` extention installed in VS Code: select the extension icon (or File -> Preferences -> Extensions) and search for `DevContainer`. Install the Microsoft one:
+- **Step 3**: Make sure you have the `DevContainer` extension installed in VS Code: select the extension icon (or File -> Preferences -> Extensions) and search for `DevContainer`. Install the Microsoft one:
 
-    ![install dev container extention](../../images/building/devcontainer-extension.png)
+    ![install dev container extension](../../images/building/devcontainer-extension.png)
 
   1. Create a profile in VS Code (File -> Preferences -> Profile -> Create profile), call it for example nanoFramework:
 
@@ -56,7 +56,7 @@ We offer the possibility to use such a Dev Container to build any of the support
 
   1. Adjust DevContainer options: Go to the settings (File -> Preferences -> Settings) and search for container, set the WSL distribution you just prepared (in our example Ubuntu-22.04):
 
-    ![wsl default istro](../../images/building/devcontainer-wsl-version.png)
+    ![WSL default distribution](../../images/building/devcontainer-wsl-version.png)
 
     Adjust as well the commands to be launch in WSL and not from Windows:
 
@@ -91,11 +91,11 @@ We offer the possibility to use such a Dev Container to build any of the support
   If VS Code does not show the prompt, you can press F1 to show all commands. In this list, you can select the item "Remote-Containers: Open Folder in Container..." to open the dev container manually. This option will require you to select the folder through the folder selection dialog.
 
 - **Step 10**: At that point, like in the previous illustration, when clicking on the logs, you should see activities. Be patient. Yes, super patient.
-- **Step 11**: The prebuild container will be downloaded, depending on your internet bandwith, this may take a little bit of time.
+- **Step 11**: The prebuilt container will be downloaded. Depending on your internet bandwidth, this may take a little while.
 - **Step 12**: More patience, yes, all the needed tools and directory are cloned, all the needed settings are cloned as well.
 - **Step 13**: It will be over when your VS Code will give you access to the files and will look like this:
 
-![Docker steetings](../../images/dev-container-vscode-ok.jpg)
+![Docker settings](../../images/dev-container-vscode-ok.jpg)
 
 - **Step 14**: Select the target you want to build, if all the previous steps has been done properly, the list will show up:
 
@@ -103,7 +103,7 @@ We offer the possibility to use such a Dev Container to build any of the support
 
 If you select for example the ESP_REV0, you will see it in the taskbar:
 
-![cmakr select](../../images/dev-container-selecttarget.jpg)
+![CMake target selection](../../images/dev-container-selecttarget.jpg)
 
 To select a new image, just click on the name of the target, the menu will pop up again and you can select a new target. Make sure that you clean your build folder first.
 

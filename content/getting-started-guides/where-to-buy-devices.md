@@ -1,36 +1,56 @@
-# Recommended devices to start with .NET nanoFramework
+# Where to buy devices for .NET nanoFramework
 
-This is a list of recommended devices to start with .NET nanoFramework and links where you can find them. While this list is far to be exhaustive, contribution to adjust this list and especially where to buy them will be very appreciated.
+These boards are examples for getting started with .NET **nanoFramework**. Firmware support is specific to the board, MCU, memory configuration and sometimes the board revision. Confirm the exact firmware target in the [current firmware inventory](https://github.com/nanoframework/nf-interpreter#net-nanoframework-interpreter-for-reference-boards) and follow its linked board page before buying or flashing.
 
-> [!Important]
->
-> Those lists are just suggestions, the links to buy as well, we are not linked or related to any of those vendors neither any of the resellers.
+The links below point to manufacturers, their product information or their store pages. They are not endorsements, and stock, revisions and prices vary by region. A board's advertised hardware features do not guarantee that each feature is exposed by its nanoFramework firmware.
 
-| MCU                                                                                                        | Specifications                                             | Manufacturer SKU     | Firmware Target                                                          | Purchase Option                                                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ![MFG_ESP32-DEVKITC-32E](../../images/getting-started-guides/MFG_ESP32-DEVKITC-32E.jpg) ESP-WROOM-32E      | 4MB flash                                                  | ESP32-DevKitC-32E    | ESP32_REV3, ESP32_REV0, ESP32_BLE_REV0                                   | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-DEVKITC-32E/12091810)               |
-| ![MFG_ESP32-DEVKITC-VE](../../images/getting-started-guides/MFG_ESP32-DEVKITC-VE.jpg) ESP_WROVER-E         | 4MB Flash & 8MB PSRAM                                      | ESP32-DevKitC-VE     | ESP32_REV3, ESP32_PSRAM_REV3, ESP32_BLE_REV3, ESP32_REV0                 | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-DEVKITC-VE/12091812)                |
-| ![MFG_ESP-WROVER-KIT-FRONT](../../images/getting-started-guides/MFG_ESP-WROVER-KIT-FRONT.jpg) ESP_WROVER-E | 4MB Flash & 8MB PSRAM                                      | ESP-WROVER-KIT-VE    | ESP32_REV3, ESP32_PSRAM_REV3, ESP32_BLE_REV3, ESP32_REV0, ESP_WROVER_KIT | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/espressif-systems/ESP-WROVER-KIT-VE/13584249)               |
-| ![ESP32-PICO-DEVKITM-2](../../images/getting-started-guides/ESP32-PICO-DEVKITM-2.jpg) ESP32-PICO-MINI-02   | 4MB Flash & 2MB PSRAM                                      | ESP32-PICO-DEVKITM-2 | ESP_PICO                                                                 | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-PICO-DEVKITM-2/13546657)            |
-| ![MFG_ESP32-S2-KALUGA](../../images/getting-started-guides/MFG_ESP32-S2-KALUGA.jpg) ESP32_S2-WROVER        | 4MB Flash & 2MB PSRAM                                      | ESP32-S2-KALUGA-1    | KALUGA_1                                                                 | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S2-KALUGA-1/12158053)               |
-| ![MFG_ESP32-DEVKITC-VIE](../../images/getting-started-guides/MFG_ESP32-DEVKITC-VIE.jpg) ESP32-DEVKITC-VIE  | 4MB Flash & 8MB PSRAM                                      | ESP32-DEVKITC-VIE    | ESP32_REV3, ESP32_PSRAM_REV3, ESP32_BLE_REV3, ESP32_REV0                 | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/espressif-systems/ESP32-DEVKITC-VIE/12091811)               |
-| ![MFG_STM32F429I-DISC1](../../images/getting-started-guides/MFG_STM32F429I-DISC1.jpg) STM32F429 Discovery  | 2 Mbytes of Flash memory, 256 Kbytes of RAM and 64Mb SDRAM | 32F429IDISCOVERY     | ST_STM32F429I_DISCOVERY                                                  | [![digikey logo](../../images/getting-started-guides/digikey-logo.jpg)](https://www.digikey.com/en/products/detail/stmicroelectronics/STM32F429I-DISC1/5731713)                |
-| ![NUCLEO-F091RC](../../images/getting-started-guides/NUCLEO-F091RC.jpg) NUCLEO-F091RC                      |                                                            | NUCLEO-F091RC        | NUCLEO-F091RC                                                            | [![STM logo](../../images/getting-started-guides/stm_logo.jpg)](https://estore.st.com/en/nucleo-f091rc-cpn.html)                                                               |
-| ![CC3220SF-LAUNCHXL](../../images/getting-started-guides/CC3220SF-LAUNCHXL.jpg) CC3220SF-LAUNCHXL          | 256KB of RAM, Optional 1MB of Executable Flash             | CC3220SF-LAUNCHXL    | CC3220SF-LAUNCHXL                                                        | [![TI logo](../../images/getting-started-guides/ti_logo.jpg)](https://www.ti.com/tool/CC3220SF-LAUNCHXL#order-start-development)                                               |
-| ![LAUNCHXL-CC1352R1](../../images/getting-started-guides/LAUNCHXL-CC1352R1_DSL.jpg) TI_CC1352R1_LAUNCHXL   | 352kB flash, 256KB ROM                                     | CC3220SF-LAUNCHXL    | TI_CC1352R1_LAUNCHXL_915 or TI_CC1352R1_LAUNCHXL_868                     | [![mouser logo](../../images/getting-started-guides/mouser_logo.jpg)](https://eu.mouser.com/ProductDetail/Texas-Instruments/LAUNCHXL-CC1352R1?qs=rrS6PyfT74d5s7aMLsYiow%3D%3D) |
+## Good boards to start with
 
-Integrated devices with additional sensors like accelerometers, screens, leds:
+| Board | Firmware target | Why consider it | Product and purchase information |
+| --- | --- | --- | --- |
+| Raspberry Pi Pico 2 | `PICO2_RP2350` | Low-cost, breadboard-friendly board without wireless; a good first board for GPIO and common wired peripherals. | [Raspberry Pi Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/?variant=pico-2) |
+| Raspberry Pi Pico 2 W | `PICO2_RP2350_W` | Pico 2 with Wi-Fi. The firmware does not expose Bluetooth just because the board has Bluetooth hardware. | [Raspberry Pi Pico 2 W](https://www.raspberrypi.com/products/raspberry-pi-pico-2/?variant=pico-2-w) |
+| Espressif ESP32-C3-DevKitM-1 | `ESP32_C3` | Compact, inexpensive Wi-Fi development board with USB and accessible pins. Check board revision and image requirements. | [Espressif product page and distributors](https://www.espressif.com/en/dev-board/esp32-c3-devkitm-1-en) |
+| ST NUCLEO-F091RC | `ST_NUCLEO64_F091RC` | A straightforward STM32 board with an onboard ST-LINK debugger/programmer and expansion headers. | [ST product page](https://www.st.com/en/evaluation-tools/nucleo-f091rc.html) · [ST online store](https://estore.st.com/en/nucleo-f091rc-cpn.html) |
+| Seeed Studio XIAO ESP32C3 | `XIAO_ESP32C3` | Very small Wi-Fi board with a board-specific firmware package. Compact size may make breadboarding and wiring less convenient. | [Seeed Studio product page](https://www.seeedstudio.com/Seeed-XIAO-ESP32C3-p-5431.html) |
 
-| MCU                                                                                                   | Specifications                                  | Manufacturer SKU     | Firmware Target            | Purchase Option                                                                                                               |
-| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| ![M5Core](../../images/getting-started-guides/m5core.jpg) M5Core                                      | 16MB flash, 520Kb SRAM                          | ESP32-D0WDQ6-V3      | M5Core                     | [![M5Stack logo](../../images/getting-started-guides/m5stack.jpg)](https://shop.m5stack.com/collections/m5-controllers/CORE)  |
-| ![M5Core 2](../../images/getting-started-guides/m5core2.jpg) M5Core2                                  | 16MB flash, 520Kb SRAM, 9Mb PSRAM               | ESP32-D0WDQ6-V3      | M5Core2                    | [![M5Stack logo](../../images/getting-started-guides/m5stack.jpg)](https://shop.m5stack.com/collections/m5-controllers/CORE)  |
-| ![M5StickC Plus](../../images/getting-started-guides/m5stickc_plus.jpg) M5StickC, M5StickC Plus       | 4MB Flash & 2MB PSRAM                           | ESP32-PICO-DEVKITM-2 | M5StickC or M5StickCPlus   | [![M5Stack logo](../../images/getting-started-guides/m5stack.jpg)](https://shop.m5stack.com/collections/m5-controllers/STICK) |
-| ![M5Atom Lite](../../images/getting-started-guides/m5atomlite.jpg) M5Atom, M5Atom Lite, M5Atom Matrix | 4MB Flash & 2MB PSRAM                           | ESP32-PICO-DEVKITM-2 | ESP32_PICO                 | [![M5Stack logo](../../images/getting-started-guides/m5stack.jpg)](https://shop.m5stack.com/collections/m5-controllers/ATOM)  |
-| ![MBits](../../images/getting-started-guides/mbits.jpg) Mbits ESP32 Dev Board                         | 16M Flash & 8M RAM, contains additional sensors | Mbits ESP32          | ESP32_REV0, ESP32_BLE_REV0 | [![elecrow logo](../../images/getting-started-guides/Elecrow_logo.png)](https://www.elecrow.com/mbits.html)                   |
+For board-specific setup, pinouts and flashing notes, see the [Pico and Pico 2 guide](../rpipico/rp2040-rp2350.md), [ESP32-C3 guide](../reference-targets/esp32-c3.md), or [NUCLEO-F091RC guide](../reference-targets/st-nucleo64-f091rc.md). For basic prototyping, also consider a data-capable USB cable, compatible headers, a breadboard, jumper wires and 3.3 V-compatible peripherals.
 
-Note that you can find most of those boards as well on Amazon and various local websites. Again, feel free to submit a PR with more links on where we can find your favorite device!
+## Integrated boards
 
-> [!Important]
->
-> Those lists are just suggestions, the links to buy as well, we are not linked or related to any of those vendors neither any of the resellers.
+These boards include displays, buttons, sensors or other peripherals. Their firmware targets are board-specific; similar-looking models may use different chips or need different firmware.
+
+| Board | Firmware target | Notes | Product and purchase information |
+| --- | --- | --- | --- |
+| M5Stack Core | `M5Core` | Original ESP32 board with an integrated display and peripherals. | [M5Stack Core documentation](https://docs.m5stack.com/en/core/gray) · [M5Stack Core products](https://shop.m5stack.com/collections/m5-controllers/CORE) |
+| M5Stack Core2 | `M5Core2` | Original ESP32 board with touchscreen and additional peripherals. | [M5Stack Core2 documentation](https://docs.m5stack.com/en/core/Core2) · [M5Stack Core products](https://shop.m5stack.com/collections/m5-controllers/CORE) |
+| M5Stack StickC | `M5StickC` | Compact original ESP32 board with display and sensors. | [M5Stack StickC documentation](https://docs.m5stack.com/en/core/m5stickc) · [M5Stack Stick products](https://shop.m5stack.com/collections/m5-controllers/STICK) |
+| M5Stack StickC Plus | `M5StickCPlus` | Similar form factor to StickC, but with a different display configuration and firmware target. | [M5Stack StickC Plus documentation](https://docs.m5stack.com/en/core/StickC-Plus) · [M5Stack Stick products](https://shop.m5stack.com/collections/m5-controllers/STICK) |
+| M5Stack AtomS3 | `AtomS3` | ESP32-S3-based compact board. Do not select an original ESP32 image for it. | [M5Stack AtomS3 documentation](https://docs.m5stack.com/en/core/AtomS3) · [M5Stack Atom products](https://shop.m5stack.com/collections/m5-controllers/ATOM) |
+
+Check the exact model and current stock with M5Stack; product availability changes. See the [M5Stack target notes](../reference-targets/esp32.md#m5stack-board-targets) for target configuration details.
+
+## Other supported boards
+
+These are supported options for particular projects, but may be larger, more expensive or require more setup than the boards above.
+
+| Board | Firmware target | Product and purchase information |
+| --- | --- | --- |
+| ST STM32F429I Discovery | Depends on board revision; see the [revision guide](../reference-targets/stm32f429i-discovery.md). | [ST product page](https://www.st.com/en/evaluation-tools/32f429idiscovery.html) |
+| ST STM32H735G-DK Discovery | `ST_STM32H735_DISCOVERY` | [ST product page](https://www.st.com/en/evaluation-tools/stm32h735g-dk.html) |
+| TI CC3220SF LaunchPad | `TI_CC3220SF_LAUNCHXL` | [TI product page](https://www.ti.com/tool/CC3220SF-LAUNCHXL) |
+| TI CC1352R1 LaunchPad | `TI_CC1352R1_LAUNCHXL_868` or `TI_CC1352R1_LAUNCHXL_915`; choose the target that matches the board's radio-frequency variant. | [TI product page](https://www.ti.com/tool/LAUNCHXL-CC1352R1) |
+| NXP i.MX RT1060 EVK | `NXP_MIMXRT1060_EVK` | [NXP product page](https://www.nxp.com/design/development-boards/i.mx-evaluation-and-development-boards/mimxrt1060-evk-i.mx-rt1060-evaluation-kit:MIMXRT1060-EVK) |
+
+The [reference target board index](../reference-targets/index.md) and [community target boards](../community-targets/index.md) list more devices. Community firmware and support may be maintained by board owners rather than the core team.
+
+## Before you order
+
+- Check the exact manufacturer part number and board revision. A chip or module name alone is not enough to identify a compatible board.
+- Confirm that the current firmware inventory lists the matching target and that a firmware package is available for your device.
+- Review the board-specific guide for programming/debug interfaces, required drivers, memory variants and known limitations.
+- Check electrical levels and pin assignments before connecting peripherals. Many boards use 3.3 V GPIO; a pinout in a chip datasheet does not necessarily match the board header or the managed API mapping.
+- For wireless or security-dependent projects, confirm that the selected firmware supports the required protocol. Hardware support alone does not ensure nanoFramework support.
+- If local distributors are more convenient, use the manufacturer page to find authorized sellers. Availability and prices change over time.
+
+For help choosing or validating another board, contributions to this page are welcome. Please include the manufacturer part number, matching firmware target and a product or distributor link.

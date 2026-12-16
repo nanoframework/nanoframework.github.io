@@ -73,7 +73,7 @@ The following describes hardware and TI SDK capabilities; it does not mean that 
 
 ## Firmware images (ready to deploy)
 
-The ready to use firmware images provided include support for the class libraries and features marked bellow.
+The ready-to-use firmware images provided include support for the class libraries and features marked below.
 
 Choose the CC1352R1 image for the applicable radio region; the CC1352P1 LaunchPad uses separate community targets. Check local radio regulations before transmitting.
 

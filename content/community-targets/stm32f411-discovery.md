@@ -82,7 +82,7 @@ On this board there is no LSE (Low Speed External) XTal fitted. When looking at 
 
 ## Serial port
 
-There is no VCP support for the on board ST-Link/V2. That's why a seperate UART-2-USB adapter/converter has to be connected in order to communicate with Visual Studio. This is done thru nanoFramework's wire protocol which is assigned to USART2. Pins PA2, PA3 and a GND pin are needed to establish a serial connection between the discovery board and Visual Studio.
+There is no VCP support for the onboard ST-Link/V2. A separate UART-to-USB adapter is therefore needed to communicate with Visual Studio. It uses nanoFramework's wire protocol, which is assigned to USART2. Pins PA2, PA3 and GND are needed for the serial connection.
 
 ## Managed helpers
 

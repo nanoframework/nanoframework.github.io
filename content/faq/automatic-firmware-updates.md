@@ -4,7 +4,7 @@ Automatic firmware updates are run as part of the build process initiated from t
 
 ## What targets are supported by this automatic update?
 
-Currently all STM32 targets for both officially supported reference targets and community targets found in our nf-Community-Targets repo.
+The [Visual Studio 2022 extension update manager](https://github.com/nanoframework/nf-Visual-Studio-extension/blob/main/VisualStudio.Extension-2022/AutomaticUpdates/UpdateManager.cs) handles compatible STM32 firmware packages. It checks the device and firmware, including the CLR address, before deployment; not every board or transport is guaranteed to work. Although it can select ESP32 packages, automatic ESP32 deployment is not implemented in that source. Check the installed extension version and use the appropriate manual flashing instructions for other targets.
 
 ## Can I use this if I have a custom board running my own firmware?
 
@@ -12,4 +12,4 @@ Not at this time. Currently this feature relies on the Cloudsmith API together w
 
 ## How to prevent a board from updating if working on a custom firmware?
 
-If you are running the build locally, the best approach would be to use the `BUILD_VERSION` property and sets it to a value which makes it "impossible" to find a better version e.g. `99.999.0.0`.
+Disable automatic firmware updates in the nanoFramework Visual Studio extension settings before connecting or building with custom firmware. Do not rely on an artificially high `BUILD_VERSION` to protect it. The updater uses official package feeds, not arbitrary custom firmware repositories.

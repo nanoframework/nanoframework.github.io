@@ -23,10 +23,7 @@ Before you can code in C#, nanoFramework runtime has to be flashed in. This is d
 
 This downloads the stable firmware and attempts to flash the connected board using its ST-LINK. See the [nanoff STM32 examples](https://github.com/nanoframework/nanoFirmwareFlasher#stm32-usage-examples); verify the options supported by your installed nanoff version.
 
-Do not assume flashing succeeded if the tool reports an error. For example, an older tool displayed the following message:
-![image](https://user-images.githubusercontent.com/71982803/132205447-64ad0120-7477-4a49-8a03-feefce789a57.png)
-
-Read the error and check the connection and tool versions. After a successful flash and reset, confirm the board appears in Device Explorer before deploying a C# program.
+Do not assume flashing succeeded if the tool reports an error. Record the full error text and check the connection, target, tool version and probe drivers. After a successful flash and reset, confirm the board appears in Device Explorer before deploying a C# program.
 
 ## User LEDs and buttons
 

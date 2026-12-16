@@ -19,7 +19,7 @@
 
 ## Firmware images (ready to deploy)
 
-The ready to use firmware images provided include support for the class libraries and features marked bellow.
+The ready-to-use firmware images provided include support for the class libraries and features marked below.
 
 Check the **MB1075 revision on the sticker on the underside** before selecting an image:
 

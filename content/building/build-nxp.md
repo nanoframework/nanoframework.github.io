@@ -25,7 +25,7 @@ You'll need:
 - Visual Studio Code Extensions
   . [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools) - C/C++ IntelliSense, debugging, and code browsing (by Microsoft)
   . [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools) - Extended CMake support in Visual Studio Code (by Microsoft)
-  . [Cortex Debug](https://github.com/Marus/cortex-debug)) - Debug tool made explicity for ARM Cortex-M cores (needed for J-Link), if you're using on board programmer you don't need it.
+  . [Cortex Debug](https://github.com/Marus/cortex-debug)) - Debug tool made explicitly for ARM Cortex-M cores (needed for J-Link); if you're using the onboard programmer, you don't need it.
 - [CMake](https://cmake.org/download/) (minimum version 3.30 for the current interpreter)
 - A build system for CMake to generate the build files to. We recommend [Ninja](https://github.com/ninja-build/ninja/releases).
 - [Python 3.8](https://www.python.org/downloads/) or later. Required for the Kconfig target configuration system and various build scripts; choose a supported release compatible with the tools used for your target.
