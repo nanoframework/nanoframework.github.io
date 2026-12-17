@@ -9,7 +9,7 @@ When CMake Tools uses presets, it ignores the `cmake.generator` and `cmake.confi
 1. Download and place the Ninja executable in a folder.
 2. Edit the `settings.json` file that VS Code places inside the .vscode folder
 3. Find a line for `"cmake.generator"`. If you don't have one just add it like this: `"cmake.generator": "Ninja",`
-4. Find a line for `"cmake.configureSettings"`. This is were the full path to the Nina executable should be set. Mind the forward slashes.
+4. Find a line for `"cmake.configureSettings"`. This is where the full path to the Ninja executable should be set. Mind the forward slashes.
    If you don't have one just add a block like this: `"cmake.configureSettings": { "CMAKE_MAKE_PROGRAM": "E:/ninja/ninja.exe" },`
 
 And that is it! Hit <kbd>F7</kbd> or click the build configuration options for CMake Tools at the bottom toolbar.

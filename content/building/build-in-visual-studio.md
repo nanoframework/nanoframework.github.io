@@ -61,7 +61,7 @@ Note that we haven't been able to get the debug system working purely using the 
 
 #### CMakeSettings.json
 
-This is the main configuration file for setting build options for the `nf-interpreter`, and is located in the root directory. Currently the repository has the actual file rather than a `SAMPLE` version, something we need to review as we don't want updates overwriting your local modifications!
+In the pinned historical interpreter revision, `CMakeSettings.json` is located in the repository root and contains the build options for this recipe. The file itself was included rather than supplied as a sample, so upstream updates could overwrite local modifications.
 
 > You may prefer to work from a local branch that keeps your changes safe, rather than the `develop` branch. I currently use a branch `SaveLocalSettings` to build,with a small script that automatically pulls and merges upstream `develop` changes into it.
 
