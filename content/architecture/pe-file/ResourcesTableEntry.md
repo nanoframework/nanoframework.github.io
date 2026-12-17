@@ -4,10 +4,10 @@ The Resources table is used to describe the resources bound to an assembly
 
 | Name   | Type                    | Description                             |
 | ------ | ----------------------- | --------------------------------------- |
-| Id     | uint16_t                | Id of the resource                      |
-| Kind   | ResourceKind            | Kind of the resource                    |
+| Id     | int16_t                 | Signed ID of the resource               |
+| Kind   | ResourceKind            | Kind of the resource; `uint8_t`         |
 | Flags  | uint8_t                 | Flags for the resource                  |
-| Offset | ResourcesDataTableIndex | Index into the ResourcesData blob table |
+| Offset | ResourcesDataTableIndex | Offset into the ResourcesData blob; `uint32_t` |
 
 ## ResourceKind
 
@@ -39,6 +39,7 @@ The last entry in the Resources table will have:
 
 This is used to ensure that the preceding entry can use the offset of the last entry
 to compute the size of its data in the ResourceData blob table.
+The [pinned runtime](index.md) declares the sentinel ID as the signed 16-bit value `0x7FFF`.
 
 The lower two bits of the flags is the padding applied to align this entries data in
 the ResourcesData blob table. That is, the size of the previous entries data is the
@@ -47,4 +48,4 @@ entry. Or to put that another way, to compute the size of a resource requires a 
 to the next entry in the table. With the next entry the size is computable using the
 following formula:
 
-`sizeOfResource = next.Offset - Offset + ( next.Flags & FlagsPaddingMask )`
+`sizeOfResource = next.Offset - Offset - ( next.Flags & FlagsPaddingMask )`

@@ -6,5 +6,7 @@ The format of the AssemblyRefTableEntry is as follows:
 
 | Name    | Type             | Description                                                                                   |
 | ------- | ---------------- | --------------------------------------------------------------------------------------------- |
-| Name    | StringTableIndex | index into the string table blob for the name of the referenced assembly                      |
-| Version | VersionInfo      | VersionInfo structure for the version of the assembly (Checked at runtime for a match of the major and minor numbers) |
+| Name    | StringTableIndex | Index into the string table for the referenced assembly name; `uint16_t`. |
+| Version | VersionInfo      | Assembly version: four `uint16_t` components. Major and minor are checked at runtime. |
+
+In the historical and newer v2 revisions, `Name` is a `uint16_t` string index followed immediately by the 8-byte `VersionInfo` (10 bytes total). Stable v1 inserts a `uint16_t` padding field between them (12 bytes total).
