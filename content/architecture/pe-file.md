@@ -3,17 +3,13 @@
 The .NET **nanoFramework** PE data format is based on the ECMA-335 specification. Specifically sections II.22 - II.24.
 Due to the constraints of the systems .NET **nanoFramework** targets the PE file format is not an exact match/implementation of the ECMA-335 specification. .NET **nanoFramework** PE file format is essentially an extended subset of the format defined in ECMA-335.
 
-The [PE format reference](pe-file/index.md#versions-and-scope) distinguishes stable v1 (`NFMRK1`), a historical v2 generics preview and newer v2 development (`NFMRK2`). Its detailed record layouts describe the historical preview unless stated otherwise; the marker alone does not distinguish the two v2 revisions.
-
-V2 adds generic parameter and method specification tables. The newer v2 development implementation also stores a [native contract hash](pe-file/NativeContractHash.md) in the assembly header and assigns dense native-method slots. Stable v1 uses a native methods checksum instead. Use matching producer and runtime versions rather than assuming these mechanisms apply to all v2 preview builds.
-
 ## Major differences from ECMA-335
 
 - The number and size of the metadata tables is limited in .NET **nanoFramework** to keep the overall memory footprint as low as possible.
 - The Windows PE32/COFF header, tables and information is stripped out.
 - Switch instruction branch table index is limited to 8 bits.
-- Ordinary table-index fields are 16 bits; encoded references reserve bits for table tags. See [token encodings](pe-file/Common-PE-Types-and-Enumerations.md#tokens).
-- Some IL operands use compact 16-bit tokens, so the IL instruction stream differs from standard .NET IL.
+- Table indexes are limited to 12 bits.
+- This also means that the metadata tokens are 16 bits and not 32 so the actual IL instruction stream is different for .NET **nanoFramework**.
 - Resources are handled in a very different manner with their own special table in the assembly header.
 
 ## File Data Structure
@@ -42,20 +38,17 @@ The PE file starts with an [Assembly header](pe-file/AssemblyHeader.md) which is
 - [AssemblyRef Table](pe-file/AssemblyRefTableEntry.md)
 - [Attribute Table](pe-file/AttributeTableEntry.md)
 - [ExceptionHandler Table](pe-file/ExceptionHandlerTableEntry.md)
-- [FieldDef Table](pe-file/FieldDefTableEntry.md)
 - [FieldRef Table](pe-file/FieldRefTableEntry.md)
 - [MethodDef Table](pe-file/MethodDefTableEntry.md)
 - [MethodRef Table](pe-file/MethodRefTableEntry.md)
 - [Resources Table](pe-file/ResourcesTableEntry.md)
-- [Signature Table](pe-file/SignatureTable.md) (partial reference)
-- [String Table](pe-file/StringTable.md)
 - [TypeDef Table](pe-file/TypeDefTableEntry.md)
 - [TypeRef Table](pe-file/TypeRefTableEntry.md)
 - [TypeSpec Table](pe-file/TypeSpecTableEntry.md)
 - [GenericParam Table](pe-file/GenericParamTableEntry.md) (new in v2.0)
 - [MethodSpec Table](pe-file/MethodSpecTableEntry.md) (new in v2.0)
 - [Common PE Types and Enumerations](pe-file/Common-PE-Types-and-Enumerations.md)
-- [Native Contract Hash](pe-file/NativeContractHash.md) (newer v2 implementation)
+- [Native Contract Hash](pe-file/NativeContractHash.md) (new in v2.0)
 
-    > Note 1: Historical and newer v2 metadata table records use 1-byte packing; their assembly header uses 4-byte packing. Stable v1 has different record padding.
+    > Note 1: The structures above are packed with 1 byte boundary.
     > Note 2: the documentation for the PE file format was taken from the original one at .NET Micro Framework.
