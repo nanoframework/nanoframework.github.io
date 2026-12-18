@@ -2,36 +2,22 @@
 
 ## Adjusting the Dockerfile images
 
-The Dockerfile source images are located in `.devcontainer/sources`. Whenever you need to adjust something, please check the following:
+In `nf-interpreter`, image source Dockerfiles are per platform, for example `.devcontainer/All/Dockerfile.All.SRC` and `.devcontainer/TI/Dockerfile.TI.SRC`. Consumer Dockerfiles live alongside them.
 
-* [ ] when you adjust a version for a cloned repository, please check **all** the Dockerfile
-* [ ] in `.github/workflows` change the version for the generated image
-* [ ] in the `.devcontainer` adjust the version of the corresponding Dockerfile
-
-Example:
-
-* [X] when you adjust a version for a cloned repository, please check **all** the Dockerfile
-  * You change the file `targets/TI-SimpleLin/CMakeLists.txt`and adjust the version in `set(TI_SL_CC13x2_26x2_SDK_TAG "4.40.04.04" CACHE INTERNAL "TI CC13x2_26x2 SDK tag")`
-  * You need to adjust this version as well in `.devcontainer/sources/Dockerfile.All` and adjust it here `git clone --branch 4.40.04.04 https://github.com/nanoframework/SimpleLink_CC13x2_26x2_SDK.git --depth 1 ./sources/SimpleLinkCC13 \`
-  * You need to adjust this version as well in `.devcontainer/sources/Dockerfile.TI` and adjust it here `git clone --branch 4.40.04.04 https://github.com/nanoframework/SimpleLink_CC13x2_26x2_SDK.git --depth 1 ./sources/SimpleLinkCC13 \`
-  * Be aware that some cloned repositories are present in almost all the files. So make sure you adjust all of them.
-* [X] in `.github/workflows` change the version for the generated image
-  * change the version of the container in `all.yaml` by increasing the minor version (major if this is a real major change), for example if it was 1.5 to `GCR_VERSION: v1.6`
-  * change the version of the container in `ti.yaml` by increasing the minor version (major if this is a real major change), for example if it was 1.2 to `GCR_VERSION: v1.3`
-  * Be aware that versions of the different containers can be different depending on the changes made
-* [X] in the `.devcontainer` adjust the version of the corresponding Dockerfile
-  * Change the version accordingly in `Dockerfile.All` to `FROM ghcr.io/ellerbach/dev-container-all:v1.6`
-  * Change the version accordingly in `Dockerfile.TI` to `FROM ghcr.io/ellerbach/dev-container-all:v1.6`
+1. Update the relevant source Dockerfiles and check all affected images when changing a shared dependency or SDK version.
+2. Select a new version for each changed image and update its consumer Dockerfile: All uses `ghcr.io/nanoframework/dev-container-all:<tag>` and TI uses `ghcr.io/nanoframework/dev-container-ti:<tag>`.
+3. Check the matching [All](https://github.com/nanoframework/nf-interpreter/blob/main/.github/workflows/devcontainer-all.yaml) and [TI](https://github.com/nanoframework/nf-interpreter/blob/main/.github/workflows/devcontainer-ti.yaml) workflows. They read the version from the consumer Dockerfile and publish the source image under the repository owner's GHCR namespace; do not edit a hard-coded workflow version.
+4. Confirm the workflow trigger includes your change or run the approved manual workflow, verify the published tag, and rebuild the affected dev container.
 
 ## Publishing a new package
 
-Buy default a new package has a private visibility. You will need to adjust the visibility of the potential new dev containers by:
+A newly published package may be private. For a container package that is intended for public use, follow these steps after its first successful publication:
 
-1. Go to <https://github.com/orgs/nanoframework/packages>
-1. Select the package
-1. Click `Connect Repository`
-1. Select `nf-interpreter`
-1. Click `View all tagged versions`
-1. Click `Options`
-1. Adjust the visibility to public
-1. Check as well `Inherit access from source repository`
+1. Open the [organization's packages](https://github.com/orgs/nanoframework/packages) and select the new package.
+1. On the package page, open **Package settings**.
+1. If the package is built from `nf-interpreter`, connect it to that repository using **Connect repository**. This associates the package with its source; it does not make the package public.
+1. Under **Manage access** or **Inherited access**, decide whether to enable **Inherit access from repository**. Inheritance affects package permissions, not visibility. If you connect a package after publishing, it does not inherit repository permissions unless you explicitly enable this option. Changing inheritance can overwrite existing package permissions, so check the current access settings first.
+1. Only if the project's publication policy calls for a public package, scroll to **Danger Zone**, select **Change visibility**, choose **Public**, and confirm by entering the package name. **Making a package public cannot be undone**; confirm the package and policy before proceeding. Public GitHub Container Registry packages can be pulled anonymously.
+1. Return to the package page and verify its visibility, repository association and published tags. If it should be public, test that the intended image tag can be pulled without authentication.
+
+Follow [GitHub's package access and visibility instructions](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility) and the project's publication policy. If the package should remain private or organization-only, do not change its visibility to public.

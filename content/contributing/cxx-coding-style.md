@@ -1,6 +1,6 @@
 # C/C++ Coding Style
 
-For C/C++ files (*.c,*.cpp and *.h), we use clang-format (check the current used version in the [AZDO yaml file](https://github.com/nanoframework/nf-interpreter/blob/3769da888d6af9138f9d03ae595ed7c015700653/azure-pipelines-templates/download-install-llvm.yml#L24)) to ensure code styling.
+For C/C++ files (*.c,*.cpp and *.h), use the clang-format major version specified by the [current CI installation template](https://github.com/nanoframework/nf-interpreter/blob/main/azure-pipelines-templates/download-install-llvm.yml) to ensure consistent code styling.
 The rules and config files are included in the nf-interpreter repository.
 
 ## Using Visual Studio Code
@@ -11,7 +11,7 @@ To have this extension working you need to have the clang-format.exe installed o
 LLVM.org doesn't provide a separate installer for this tool so follows a quick and dirty way of getting it.
 
 1. Install the Clang-Format extension.
-1. Install the LLVM package from the [LLVM releases page](https://github.com/llvm/llvm-project/releases/).
+1. Install a matching LLVM release from the [LLVM releases page](https://github.com/llvm/llvm-project/releases/), checking the CI template for the version used by the target branch.
 1. Take note of the path where you choose to install it.
 1. Back in VS Code, open the settings and adjust the entry for `clang-format.executable` with the path to the executable. The new setting file will have a new entry with something similar to the following:
 
@@ -32,17 +32,17 @@ When you have the extension installed, you can request VS Code to automatically 
 }
 ```
 
->**WARNING**: you'll need to avoid automatic formating on 3rd party files (both .h and .c and .cpp) as the formatting can introduce many changes that add no value and make it very difficult to subsequintly compare the file with the orginal or with a template file when the external 3rd party software is updated.
+>**WARNING**: Avoid automatic formatting on third-party files (.h, .c and .cpp). Formatting can introduce many changes that add no value and make it difficult to compare the file with the original or a template when the third-party software is updated.
 
-You can turn clang auto format 'off' and 'on' around code you don't what reformatted.
+You can turn clang auto format off and on around code you don't want reformatted.
 
-Typically at the top of the file below the Copright notice turn off clang-formating with:
+Typically, turn off clang formatting at the top of the file, below the copyright notice, with:
 
 ```c
 // clang-format off
 ```
 
-and  at the end of the file remember to turn it back on with:
+At the end of the file, remember to turn it back on with:
 
 ```c
 // clang-format on
@@ -50,4 +50,4 @@ and  at the end of the file remember to turn it back on with:
 
 ## Using Visual Studio
 
-If you are using Visual Studio we suggest that you install the [ClangFormat extension](https://marketplace.visualstudio.com/items?itemName=LLVMExtensions.ClangFormat).
+If you are using Visual Studio, configure its formatting integration to use the clang-format version required by the target repository. Extension availability and built-in support vary by Visual Studio version.

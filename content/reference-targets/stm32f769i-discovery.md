@@ -19,18 +19,15 @@ Download the appropriate [STM32 Cube Programmer](https://www.st.com/en/developme
 
 Before you can code in C#, nanoFramework runtime has to be flashed in. This is done by `nanoff` utility, which you installed in the Getting Started guide. Run this command in the Command Prompt:
 
-`nanoff --target ST_STM32F769I_DISCOVERY --update`
+`nanoff --target ST_STM32F769I_DISCOVERY --update --jtag`
 
-This command will download the latest stable FW revision, detect the the board and flash it.
+This downloads the stable firmware and attempts to flash the connected board using its ST-LINK. See the [nanoff STM32 examples](https://github.com/nanoframework/nanoFirmwareFlasher#stm32-usage-examples); verify the options supported by your installed nanoff version.
 
-If it complains like this, disregard it:
-![image](https://user-images.githubusercontent.com/71982803/132205447-64ad0120-7477-4a49-8a03-feefce789a57.png)
-
-You are now ready to upload C# programs.
+Do not assume flashing succeeded if the tool reports an error. Record the full error text and check the connection, target, tool version and probe drivers. After a successful flash and reset, confirm the board appears in Device Explorer before deploying a C# program.
 
 ## User LEDs and buttons
 
-The are four LEDs available for the user, marked LD1-LD4, and also a button USER. Their pins are:
+The board has LEDs LD1-LD4 and a USER button. Some LED pins are shared with other board functions; they are not four interchangeable user outputs:
 
 | Marking | MCU port&pin | nF pin number |
 | ------- | ------------ | ------------- |
@@ -43,6 +40,8 @@ The are four LEDs available for the user, marked LD1-LD4, and also a button USER
 **Note**: LD4 levels are inverted compared to LD1-LD3.
 
 **Note**: LD3 is also tied to the Arduino header pin D13.
+
+**Note**: LD4 is associated with USB OTG overcurrent. Consult the [board user manual](https://www.st.com/resource/en/user_manual/um2033-discovery-kit-with-stm32f769ni-mcu-stmicroelectronics.pdf) before repurposing it, especially when using USB OTG.
 
 If you want to know, how MCU pin name is converted to nF pin number, [see the FAQ here](https://docs.nanoframework.net/content/faq/working-with-stm32-targets.html).
 
@@ -68,9 +67,11 @@ CN14 (analog functions):
 | A0      | PA6          | 6             | Analog channel 0     |
 | A1      | PA4          | 4             | Analog channel 1     |
 | A2      | PC2          | 34            | Analog channel 2     |
-| A3      | PF10         | 90            | -                    |
+| A3      | PF10         | 90            | Analog channel 3 (ADC3 IN8) |
 | A4      | PF8          | 88            | Analog channel 4     |
-| A5      | PF9          | 89            | -                    |
+| A5      | PF9          | 89            | Not in target ADC configuration |
+
+Analog channel numbers in this table are managed indexes in the [target ADC configuration](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/ST_STM32F769I_DISCOVERY/target_system_device_adc_config.cpp), not STM32 hardware input numbers.
 
 CN9 (digital functions):
 

@@ -25,15 +25,15 @@ You'll need:
 - Visual Studio Code Extensions
   . [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools) - C/C++ IntelliSense, debugging, and code browsing (by Microsoft)
   . [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools) - Extended CMake support in Visual Studio Code (by Microsoft)
-- [CMake](https://cmake.org/download/) (Minimum required version is 3.21)
+- [CMake](https://cmake.org/download/) (minimum version 3.30 for the current interpreter)
 - A build system for CMake to generate the build files to. We recommend [Ninja](https://github.com/ninja-build/ninja/releases).
-- [Python 3.8](https://www.python.org/downloads/) or later. Required for the Kconfig target configuration system and various build scripts.
+- [Python 3.8](https://www.python.org/downloads/) or later. Required for the Kconfig target configuration system and various build scripts; choose a supported release compatible with the tools used for your target.
   - Install kconfiglib: `pip install kconfiglib`
 - [GNU ARM Embedded Toolchain](https://developer.arm.com/open-source/gnu-toolchain/gnu-rm/downloads)
 - OpenOCD. We suggest [Microsoft build](https://github.com/microsoft/openocd) which provides a Windows distribution including convenient fixes for working with Azure RTOS.
 - [ChibiOS](https://www.chibios.org/dokuwiki/doku.php) - Technically you do not need to download this, the build scripts will do this automatically if you do not specify a path to ChibiOS in the `CHIBIOS_SOURCE_FOLDER` build option (more info in the [Set up Visual Studio Code section](#set-up-visual-studio-code)).
 
-All the the above can be installed by the Power Shell script `.\install-nf-tools.ps1 -TargetSeries STM32` from the `install-scripts` folder within the [`nf-interpreter`](https://github.com/nanoFramework/nf-interpreter) project (cloned or downloaded). If you prefer you can do it manually (NOT RECOMMENDED for obvious reasons).
+All of the above can be installed by the PowerShell script `.\install-nf-tools.ps1 -TargetSeries STM32` from the `install-scripts` folder within the [`nf-interpreter`](https://github.com/nanoFramework/nf-interpreter) project (cloned or downloaded). If you prefer, you can do it manually (NOT RECOMMENDED for obvious reasons).
 
 ## Overview
 
@@ -87,10 +87,10 @@ Example Power Shell command line:
 
 You can force the environment variables to be updated by adding `-Force` to the command line.
 
-The script will create the following sub-folders (see manual install below):
+The script creates tool sub-folders, for example:
 
 - `C:\nftools`
-- `C:\nftools\GNU_Tools_ARM_Embedded\8-2019-q3-update`
+- An Arm toolchain directory under `C:\nftools\GNU_Tools_ARM_Embedded` (the version depends on the installer)
 - `C:\nftools\ninja`  
 - `C:\nftools\hex2dfu`  
 - `C:\nftools\openocd`  
@@ -98,7 +98,7 @@ The script will create the following sub-folders (see manual install below):
 The following Environment Variables will be created for the current Windows User.
 
 - `NF_TOOLS_PATH = C:\nftools`
-- `GNU_GCC_TOOLCHAIN_PATH = C:\nftools\GNU_Tools_ARM_Embedded\8-2019-q3-update`
+- `GNU_GCC_TOOLCHAIN_PATH` points to the installed Arm toolchain directory.
 - `HEX2DFU_PATH = C:\nftools\hex2dfu`
 - `NINJA_PATH = C:\nftools\ninja`
 
@@ -168,7 +168,7 @@ There are two options to flash the nanoBooter & nanoCLR images to a target. The 
 4. Stop the debug session.
 5. Choose the launch configuration for nanoCLR corresponding to your target.
 6. Click on the `Start Debugging` (green arrow).
-  (this will flash the nanoBooter into the target's flash memory)
+  (this will flash the nanoCLR into the target's flash memory)
 7. Stop the debug session.
 
 >Note: You don't have to re-flash nanoBooter every time you flash nanoCLR as it won't be erased.

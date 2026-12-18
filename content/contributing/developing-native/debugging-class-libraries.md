@@ -5,6 +5,10 @@
 This document provides guidelines useful when debugging class libraries native code.
 It doesn't care if the developer is using VS Code or other IDE.
 
+Use managed libraries, firmware and tools from compatible generations. For generics, follow the [public preview prerequisites](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md). If an assembly fails to load, check the selected toolchain's native-version and checksum diagnostics as described in [package, assembly and native versions](../../architecture/guide-version-checksums.md).
+
+The current startup sequence is in [`CLRStartup.cpp`](https://github.com/nanoframework/nf-interpreter/blob/main/src/CLR/Startup/CLRStartup.cpp); the execution engine is implemented in [`Execution.cpp`](https://github.com/nanoframework/nf-interpreter/blob/main/src/CLR/Core/Execution.cpp). Follow the source revision used by your firmware when setting breakpoints.
+
 ## How does an assembly load successfully
 
 The assemblies with the class libraries and the managed application are loaded at startup from the deployment area in the FLASH memory.
@@ -18,7 +22,7 @@ Next comes the `g_CLR_RT_TypeSystem.PrepareForExecution()` which is only called 
 
 The managed application actually starts to be executed with a call to `g_CLR_RT_ExecutionEngine.Execute()`.
 As long the managed code is being executed this will never exit.
-When the execution ends, because of a serious exception or because there is no managed application to execute the code flow hits the `CLR_EE_DBG_IS( RebootPending )` line (bellow the the call to the execution engine call).
+When execution ends because of a serious exception or because there is no managed application to execute, the code flow reaches the `CLR_EE_DBG_IS( RebootPending )` line below the call to the execution engine.
 
 ## Summarizing
 

@@ -2,7 +2,11 @@
 
 ## About this document
 
-This document provides examples of numeric formatting in the **nanoFramework** CLR. The examples are part of the Unit Test Framework and can be found in the [CoreLibrary repository](https://github.com/nanoframework/CoreLibrary) as part of the [Arithmetic unit tests](https://github.com/nanoframework/CoreLibrary/blob/main/Tests/NFUnitTestArithmetic/UnitTestFormat.cs).  When running the unit test for a specifier the example data is gathered and displayed in the Test Output after a successful test run. Each format specifier is attempted for the signed integers (SByte, Int16, Int32, Int64), unsigned integers (Byte, UInt16, UInt32, UInt64) and floating-point (Single/Double) number types.  Negative numbers are not attempted for unsigned integer types (n/a will appear), and the value must be within the range of the integer type (i.e. must be between -128 and +128 for SByte) otherwise n/a will appear.  The Decimal and Hexadecimal types ONLY support integer number types.  For all of the examples both upper and lower case versions of the specifier are tested, however only lower case g and x have any effect on the output.
+This document provides examples of numeric formatting in the **nanoFramework** CLR. The examples come from the [arithmetic unit tests](https://github.com/nanoframework/CoreLibrary/blob/main/Tests/NFUnitTestArithmetic/UnitTestFormat.cs) in the [CoreLibrary repository](https://github.com/nanoframework/CoreLibrary). After a successful test run, the example data appears in the test output.
+
+Each format specifier is tested with signed integers (SByte, Int16, Int32, Int64), unsigned integers (Byte, UInt16, UInt32, UInt64), and floating-point types (Single and Double). Negative values are not tested with unsigned types, and values outside an integer type's range are not tested with that type; these cases appear as `n/a`. For example, the SByte range is -128 to +127. The decimal and hexadecimal format specifiers support only integer types. Both uppercase and lowercase specifiers are tested; in these examples, only lowercase `g` and `x` change the output.
+
+These tables are recorded test output; their runtime version and configuration were not recorded. Run the tests on the intended firmware to verify current output.
 
 ## D-Decimal
 

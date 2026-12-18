@@ -25,8 +25,8 @@ You'll need:
 - Visual Studio Code Extensions
   . [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools) - C/C++ IntelliSense, debugging, and code browsing (by Microsoft)
   . [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools) - Extended CMake support in Visual Studio Code (by Microsoft)
-- [CMake](https://cmake.org/download/) (Minimum required version is 3.21)
-- [Python 3.8](https://www.python.org/downloads/release/python-368) Required for uploading the nanoCLR to the ESP32 and for the Kconfig target configuration system.
+- [CMake](https://cmake.org/download/) (minimum version 3.30 for the current interpreter)
+- [Python](https://www.python.org/downloads/), compatible with the selected ESP-IDF release, for ESP-IDF tools and the Kconfig target configuration system. See also [Kconfig prerequisites](kconfig-options.md#prerequisites).
   - Ensure the Windows default app to open `.py` files is Python.
   - Install kconfiglib: `pip install kconfiglib`
 - A build system for CMake to generate the build files to. We recommend [Ninja](https://github.com/ninja-build/ninja/releases).
@@ -70,7 +70,7 @@ After cloning the repo, you need to setup the build environment. You can use the
 
 (If you already have installed ESP-IDF Tools you can skip this step.)
 
--**Step 1**: Install ESP-IDF Tools by using the installer provided by Espressif [here](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/windows-setup.html#esp-idf-tools-installer). The installer includes all the pre-requisites. Recomendation is to use the version of the offline installer matching the IDF version supported in the nf-interpreter. You can check the version in the azure-pipelines.yml. Search for `IDF_TAG`.
+-**Step 1**: Install ESP-IDF Tools using the installer provided by Espressif [here](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/get-started/windows-setup.html#esp-idf-tools-installer). The installer includes the prerequisites. Use the offline installer matching the IDF version supported by nf-interpreter. You can check the version in azure-pipelines.yml by searching for `IDF_TAG`.
 
 -**Step 2**: After launching the installer you have to follow the wizard and follow the instruction there. Follows some aspects worth mentioning.
 
@@ -82,7 +82,7 @@ After cloning the repo, you need to setup the build environment. You can use the
 
 ![idf tools location](../../images/building/esp32/install-esp-idf-tools-location.png)
 
--**Step 5**: At the options screen, know that you don't have to install all the tools there. Follow the recommended option to be able to build .NET nanoFramework. Also note that you may want to install the toolchains only for the chip serie(s) that you're planning to build for.
+-**Step 5**: At the options screen, you don't have to install every tool. Follow the recommended option to build .NET nanoFramework. You can install toolchains only for the chip series you plan to build for.
 
 ![options](../../images/building/esp32/install-esp-idf-tools-options.png)
 
@@ -90,13 +90,13 @@ After cloning the repo, you need to setup the build environment. You can use the
 
 -**Step 7**: After the installer completes, open a command prompt at the IDF repository location with elevated permission and execute the script `install`. This will _hopefully_ install all the requirements and prerequisites.
 
--**Step 8**: Now execute the script `export`. This will _hopefully_ update the path environment variable of your machine. You can check the success of the operation by opening another cmd prompt and print the content of the path variable.
+-**Step 8**: Run `export.bat` from the ESP-IDF directory in the command prompt where you will build. It configures that prompt's environment; it does not change other or future prompts. Check `PATH` in the same prompt and launch VS Code from it with `code`.
 
--**Step 9**: Calling the above scripts it's not 100% guaranteed to effectively install everything and updates the path. This can happen for a number of reasons, like permission issues, updating the path variable and others. Here's the image of the path on a machine where the update was successful so you can compare it. Mind that the versions will be different and the root paths too.
+-**Step 9**: If setup fails, check the script's output for errors and review the ESP-IDF installation instructions. Here's an example of a configured path; versions and root paths will differ.
 
 ![updated path](../../images/building/esp32/install-esp-idf-tools-path.png)
 
--**Step 10**: Also worth checking if the following environment variables have also been setup:
+-**Step 10**: Check the following environment variables in the configured prompt:
 
 - `IDF_PATH`: must point to the location where the ESP-IDF repo was cloned (see step 3. above).
 - `IDF_PYTHON_ENV_PATH`: must point to Python install location. Something similar to `E:\nftools\.espressif\python_env\idf5.4_py3.12_env`.
@@ -141,10 +141,17 @@ Next time VS Code open it should load the workspace automatically.
 -**Step 5**: In the `build` folder you'll find several files:
     - `nanoCLR.bin`
     - `nanoCLR.elf`
-    - `partitions_4mb.elf`
+    - other target-specific build outputs
     - ...
 
->> Note: If there are errors during the build process it is possible to end up with a partial build in the `build` folder, and the `CMake/Ninja` build process declaring a successful build despite the `.bin` targets not being created, and a `CMake clean` not helping.
+The firmware pipeline generates partition binaries separately from the build. For example, for the `ESP32_PSRAM_REV0` preset and a 4 MB ESP32 flash layout, run this from the repository root in the configured ESP-IDF command prompt:
+
+    python "%IDF_PATH%\components\partition_table\gen_esp32part.py" --verify targets\ESP32\_IDF\esp32\partitions_nanoclr_4mb.csv build\partitions_4mb.bin
+
+The [ESP32 build pipeline](https://github.com/nanoframework/nf-interpreter/blob/main/azure-pipelines-templates/build-espressif-esp32-targets.yml) selects other CSV files and output names by target and flash size. Verify the partition binary and flash offsets for the selected board before using the examples below; do not assume one layout applies to every ESP32 variant.
+
+>> Note:
+If there are errors during the build process it is possible to end up with a partial build in the `build` folder, and the `CMake/Ninja` build process declaring a successful build despite the `.bin` targets not being created, and a `CMake clean` not helping.
 In this case deleting the contents of the `build` folder should allow the build to complete once you resolve the issues that cause the original failure.
 
 ### Common Build Issues
@@ -203,7 +210,7 @@ A good remedy for most of the build issues is to manually clean the build folder
 
 ## Start with a 'Hello World' C# application
 
-Watch the video tutorial [here](https://youtu.be/iZdN2GmefXI) and follow the step that should be done in Visual Studio 2017 Community Edition. Skip the steps that describing uploading the nanoCLR into the STM32 Nucleo board.
+Follow the [managed getting-started guide](../getting-started-guides/getting-started-managed.md) to create and deploy an application. The older [video tutorial](https://youtu.be/iZdN2GmefXI) uses Visual Studio 2017 and an STM32 board and is retained for historical context.
 
 ## Debugging nanoCLR
 

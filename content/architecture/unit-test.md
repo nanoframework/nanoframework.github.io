@@ -8,32 +8,35 @@ nanoFramework test platform is relaying on Visual Studio test platform (vstest) 
 
 In short, vstest offers extensibility for an integration into Visual Studio but as well as in command line for capacity to run on pipelines. We've been building a specific component, `nanoFramework.TestAdapter` for this purpose. It does implement the 2 interfaces described into the detailed information and a third one to use specific parameters like time out, if the tests has to run on real hardware or in the Win32 nanoCLR. The architecture is the exact same if the tests are on the Win32 nanoCLR or done on real hardware. The only difference is the output console which in the case of a real hardware is pulled from the serial debug port.
 
-One of the interface is called `ITestDiscoverer` which is used by the Visual Studio to gather the possible tests. vstest will call the adapter for any build that is triggered and pass the dll or exe generated matching specific build condition (as so far we don't have TFM, we're using a hack and target Framework40). Our nanoFramework TestAdapter is then parsing the directories to find the nfproj, parsing the cs files looking at the specific Test attributes defined for nanoFramework. A list is built out of this and passed back.
+One interface is `ITestDiscoverer`, which Visual Studio uses to gather tests. The adapter finds the `.nfproj` and parses C# files for nanoFramework test attributes, then returns the discovered tests.
 
-This hack is done thru a file called with the extension `.runsettings` and the minium elements you need are (not: IsRealHardware to false to run on Win32 nanoCLR, true for a real hardware):
+Start with the runsettings supplied by the selected TestFramework package. The [v3.0.87 template](https://github.com/nanoframework/nanoFramework.TestFramework/blob/v3.0.87/source/runsettings/nano.runsettings) uses `net48` and `x64` for the host runner; those values are not firmware targets. See [running tests](../unit-test/running-tests.md) for Visual Studio settings selection and device configuration.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
    <!-- Configurations that affect the Test Framework -->
    <RunConfiguration>
-       <MaxCpuCount>1</MaxCpuCount>
        <ResultsDirectory>.\TestResults</ResultsDirectory><!-- Path relative to solution directory -->
        <TestSessionTimeout>120000</TestSessionTimeout><!-- Milliseconds -->
-       <TargetFrameworkVersion>Framework40</TargetFrameworkVersion>
+       <TargetFrameworkVersion>net48</TargetFrameworkVersion>
+       <TargetPlatform>x64</TargetPlatform>
    </RunConfiguration>
    <nanoFrameworkAdapter>
     <Logging>None</Logging>
-    <IsRealHardware>True</IsRealHardware>
+    <IsRealHardware>False</IsRealHardware>
+    <RealHardwarePort>COM3</RealHardwarePort>
+    <CLRVersion></CLRVersion>
+    <PathToLocalCLRInstance></PathToLocalCLRInstance>
    </nanoFrameworkAdapter>
 </RunSettings>
 ```
 
 Visual Studio will then display them. In this case, they are still not run once discovered except if you've selected this option.
 
-When you start building them, another interface is triggered `ITestExecutor`. In the case you're running in the context of Visual Studio, the list of test (individual or full list) is passed and this is where the `nanoFramework.nanoCLR.Win32.exe` is launched as a process passing the `nanoFramework.UnitTestLauncher.pe`, `mscorlib.pe`, `nanoFramework.TestFramework.pe` and of course you own testlibrary to the executable. The nanoFramework Unit Test launcher will then use reflection to load the test assembly and execute the tests with first the `Setup` ones, then the `TestMethod` and finally the `Cleanup` ones.
+When tests are run, `ITestExecutor` invokes the configured nanoCLR or deploys assemblies to hardware. The launcher uses reflection to load the test assembly and execute setup, tests and cleanup. The available executable and its distribution depend on the adapter version; see the [released adapter](https://github.com/nanoframework/nanoFramework.TestFramework/blob/v3.0.87/source/TestAdapter/Executor.cs) and its settings.
 
-The output of this process is redirected to the TestAdapter which then parse it. Important note: the `UnitTestLauncher` **must** be build and deploy in debug! If not, it will never be able to output anything in the console. To run the test on a real hardware, it's just about adding an entry line into the runsettings file like above.
+The adapter parses the launcher output. For hardware, enable `IsRealHardware` and set `RealHardwarePort` to the connected device's port, or leave it empty to use device detection.
 
 Once the tests finishes to run, the status is returned. Simple string output with the status of the test, the name of the method and the time it run or the exception. `Test passed: MethodName, 1234` or `Test failed: MethodName, Detailed exception`.
 
@@ -43,10 +46,10 @@ If the vstest.console.exe is used, the executor will be just a list of dll and e
 
 ## Distributing everything in a transparent way
 
-NuGet is our best friend! We've package all what you need in there! The Win32 nanoCLR executable, the mscorelib and of course the Unit Test launcher and the test Framework. If you add it to your project, you'll just need to add a `.runsettings` file into your project directory with the elements described in the previous section.
+The `nanoFramework.TestFramework` NuGet package supplies the framework, launcher and Visual Studio adapter. The adapter's nanoCLR setup depends on its version and settings; consult the package and [running-tests guide](../unit-test/running-tests.md). Select the settings file in Visual Studio rather than assuming a file in the project directory is automatically active.
 
-We've been building a Unit Test nanoFramewok project as well in Visual Studio, that's the easiest way! It will add automatically the NuGet and the .runsettings to the project.
+The Visual Studio nanoFramework unit test project template is another way to get started. It adds the NuGet package and a runsettings file to the project.
 
 ## Where to look next
 
-The current status and information about usage is available under [Unit Test](./index.md) main menu entry.
+The current status and information about usage is available under [Unit Test](../unit-test/index.md).

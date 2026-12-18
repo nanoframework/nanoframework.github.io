@@ -2,13 +2,13 @@
 
 ## About this document
 
-This document describes how to debug .NET **nanoFramework** native code using VS Code.
+This document describes a target-specific ARM/OpenOCD example for debugging .NET **nanoFramework** native code using VS Code. Other MCU families and probes require their own toolchains and debug servers.
 
 ## Prerequisites
 
 You'll need:
 
-- [GNU ARM Embedded Toolchain](https://developer.arm.com/open-source/gnu-toolchain/gnu-rm/downloads)
+- The target's ARM toolchain from the current [build instructions](../../building/build-instructions.md)
 - [Visual Studio Code](https://code.visualstudio.com/)
 - [C/C++ extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
 - OpenOCD. Suggest the [xPack OpenOCD](https://github.com/xpack-dev-tools/openocd-xpack/releases) that kindly maintains a Windows distribution.
@@ -32,8 +32,7 @@ Here's what you need to change in order to adapt the template file to your setup
 - debugServerPath: full path to the OpenOCD executable
 - debugServerArgs: full path to the scripts directory on the OpenOCD installation AND the appropriate .cfg files for the interface and the board.
 
-> Note 1: VS Code parser seems to have trouble parsing and replacing the ${workspaceRoot} for some OpenOCD commands. That's the reason why you see there the ${workspaceRoot} variable and in other places the full path were that variable would make sense to be at. Just use what's there to keep OpenOCD happy.
-> Note 2: Always mind the forward slash in the paths above, otherwise you'll get into troubles with strange and unclear errors from OpenOCD.
+> Use `${workspaceFolder}` for VS Code workspace paths where supported. Some older OpenOCD launch templates use literal paths; check the chosen debug adapter's substitution and path syntax rather than assuming a general VS Code limitation. OpenOCD may require forward slashes in its command arguments.
 
 ### Templates
 
@@ -53,7 +52,7 @@ To make your life easier, we provide templates with pre-configured launch.json f
 
 ## Launch the debug session
 
-Using VS Code menu View > Debug, clicking on the debug icon on the left hand toolbar or hitting the CTRL+SHIT+D shortcut you'll reach the debug view. There you'll find the launch configurations for debug that we've setup above (see the drop down at the top) and the familiar green play button (or F5 if you prefer).
+Using VS Code menu View > Debug, clicking on the debug icon on the left hand toolbar or hitting the Ctrl+Shift+D shortcut you'll reach the debug view. There you'll find the launch configurations for debug that we've setup above (see the drop down at the top) and the familiar green play button (or F5 if you prefer).
 
 When a debug session is active you can find a lot of familiar stuff:
 

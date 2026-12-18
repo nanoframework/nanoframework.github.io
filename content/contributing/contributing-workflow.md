@@ -65,7 +65,7 @@ The project requires that the name used is your real name. Neither anonymous con
 ### Why a CLA
 
 The Contributor License Agreement helps ensure everyone that .NET **nanoFramework** is here to stay.
-Specifically, our Contributor License Agreements (CLAs) grant the contributor and .NET **nanoFramework** joint copyright interest in contributed code. Further, it provides assurance from the contributor that contributions are original work that does not violate any third-party license agreement. The agreement between contributors and project is explicit, so developers and users can be confident in the legal status of the source code and their right to use it.
+The [.NET Foundation CLA](https://github.com/dotnet-foundation/.github/blob/main/CLA/dotnetfoundation.yml) grants copyright and patent licenses under its terms and includes contributor representations about the contribution. Consult the agreement itself for the authoritative terms; it does not transfer joint copyright ownership.
 
 ### Our CLA's
 
@@ -103,7 +103,7 @@ We use and recommend the following workflow:
     - If your change adds a new API, follow the [API Review Process](api-review-process.md).
     - Clearly state that you are going to take on implementing it, if that's the case. You can request that the issue be assigned to you. Note: The issue filer and the implementer don't have to be the same person.
 
-2. Create a personal fork of the repository on GitHub (if you already have one you can jump straight to step 5 bellow).
+2. Create a personal fork of the repository on GitHub (if you already have one, you can jump straight to step 5 below).
 
       Forking the repository is a simple click on the "Fork" button (at the top right corner) on the repositories page in GitHub.
 
@@ -112,11 +112,11 @@ We use and recommend the following workflow:
     This operation depends heavily on what local client you are going to use in order to manage your local clone. There are a number of clients, from Git command line to more sophisticated and GUI clients.
 
     - GitHub has it's own [desktop client](https://desktop.github.com/).
-    - There is an extension for [Visual Studio](https://marketplace.visualstudio.com/items?itemName=GitHub.GitHubExtensionforVisualStudio).
+    - Visual Studio 2022 and later include Git integration.
     - Visual Studio Code has it's owned Git client baked in.
     - There is also the popular [Fork](https://www.fork.dev/) and many others.
 
-    If you are using a GUI client don't bother with the the git command lines shown bellow.
+    If you are using a GUI client, you can ignore the Git commands shown below.
 
     Cloning locally is a simple click on the green "Clone or Download" button (at the top right corner) that shows on your personal fork in GitHub.
 
@@ -128,15 +128,15 @@ We use and recommend the following workflow:
 
     `git remote add upstream https://github.com/nanoframework/<nf-repo-name-here>.git`
 
-5. Make sure that your main branch is in sync with the upstream  **main** branch.
+5. Identify the target repository's contribution branch (for example `main`, `develop`, or this documentation repository's `pages-source`) and synchronize your local copy. Substitute its name for `<base-branch>` below.
 
-    `git checkout main`
+    `git checkout <base-branch>`
 
-    `git pull upstream main`
+    `git pull upstream <base-branch>`
 
-6. Create a branch off of **main** branch.
+6. Create a branch from the selected contribution branch.
 
-    `git checkout -b <branch-name-here> main`
+    `git checkout -b <branch-name-here> <base-branch>`
   
     We suggest that you name the branch so that it clearly communicates your intentions, such as _issue-123_ or _githubhandle-issue_.
     Don't use a branch name starting with _develop_ because that may be mistaken with the _develop_ branches on the upstream repository.
@@ -153,22 +153,24 @@ We use and recommend the following workflow:
       - Make sure that the builds are clean.
       - Make sure that the tests are all passing, including any new tests that you've added.
 
-10. If you've been working in this branch and changes have been made in upstream main, you should rebase the working branch on the upstream main branch so that your work shows on top of any other changes. If you have just created your working branch you can skip this step.
+10. If upstream has changed, fetch it and rebase your working branch on the selected base branch. Coordinate before rewriting a shared branch.
 
-    `git rebase upstream/main`
+    `git fetch upstream`
+
+    `git rebase upstream/<base-branch>`
 
 11. Push your changes to your fork on GitHub (if you haven't already).
 
     `git push origin <branch-name-here>`
 
-12. Create a pull request (PR) against the upstream repository's **main** branch.
+12. Create a pull request (PR) against the upstream repository's contribution branch.
 
     Creating a PR is a simple click on the "Pull Request" button that shows on your personal fork in GitHub.
 
     There is a template for the PR message. We ask you to follow it. It has the required topics and placeholders for what is required to make it clear. Also acts as a check list for you as the submitter.
 
     When starting a PR GitHub will show you if you repo is up to date with the master one and if a merge is OK. If there are differences showing you have to go back to you local clone and merge those into your local clone. After doing that it's advisable to re-run the build and tests because there could have been changed brought in that affected your code.
-    After the above succeeds you have to push the changes up to origin repeating step 10 above.
+    After the above succeeds, push the updated branch to origin as in step 11. If you rebased a branch already pushed to your fork, use a safe force-push such as `git push --force-with-lease` after checking that nobody else's work will be overwritten.
 
 Note 1: It is OK for your PR to include a large number of commits. If that's the case, once your change is accepted, you can be asked to squash your commits into one or some appropriately small number of commits before your PR is merged.
 

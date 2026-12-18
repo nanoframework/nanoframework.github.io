@@ -19,7 +19,7 @@ The general rule we follow is "use Visual Studio defaults". For details check th
 9. Avoid spurious free spaces.
    For example avoid `if (someVar == 0)...`, where the dots mark the spurious free spaces.
    Consider enabling "View White Space (Ctrl+E, S)" if using Visual Studio, to aid detection.
-   Tip: use `clrl+k+d` in Visual Studio to clean the indentations, extra spaces
+   Tip: use `Ctrl+K, Ctrl+D` in Visual Studio to clean up indentation and extra spaces.
 10. If a file happens to differ in style from these guidelines (e.g. private members are named `m_member`
    rather than `_member`), the existing style in that file takes precedence.
 11. We only use `var` when it's obvious what the variable type is (i.e. `var stream = new FileStream(...)` not `var stream = OpenStandardInput()`).
@@ -30,98 +30,49 @@ The general rule we follow is "use Visual Studio defaults". For details check th
 16. Always add intellisense (the /// comments) on all the public elements, including the return type, the params.
 17. Use the *exception* to describe exceptions in the intellisense comment and **avoid** adding text to the exception you raise. This will save space on the PE code. But **do** use them is contributing to the one of the tool like nanoff.
 18. Don't forget the header, the 2 lines simplified version can be used.
-19. Try to avoid abbreviation, always use longer names when possible and where it does make sense. It is acceptable for very known ones to use them like HTTP for example. Also, if using abbreviations, the names should follow the the pattern. For example, if you are using `HTTP` in a name of a function called `Something`, it will then be `HttpSomething`. This goes as well for namespaces, classes, properties, variable names.
+19. Try to avoid abbreviations and use longer names where it makes sense. Well-known abbreviations such as HTTP are acceptable. When using abbreviations, follow the naming pattern: for example, use `HttpSomething` for a function named `Something` that uses `HTTP`. This also applies to namespaces, classes, properties and variable names.
 
 We have provided an EditorConfig file `.editorconfig` at the root of each repository that contains the code style rules. If a repository does not yet have the `.editorconfig` file, it should be copied from the [project source template directory](https://github.com/nanoframework/.github/blob/main/VS%20templates%2Bconfig/.editorconfig). Which should be kept up to date. Note that there is also a spelling exclusion file along with it: spelling_exclusion.dic.
 
-The EditorConfig also configures the Visual Studio spell checker. The spell checker is not enabled by default; it can be turned on/off by a button on the toolbar (the button with text *abc* and a green checkmark) or via the menu *Edit | Advanced | Toggle Spell Checker*. At the moment it can analyse the C#, C++ and markdown files that are open in he IDE. Code files typically contain jargon that is not recognised, e.g., the name of a communication protocol. If the spell checker flags such a word, choose to ignore it. The word will be added to the `spelling_exclusion.dic` file at the root of the repository.
+The EditorConfig also configures the Visual Studio spell checker. The spell checker is not enabled by default; it can be turned on or off by a button on the toolbar (the button with text *abc* and a green checkmark) or via the menu *Edit | Advanced | Toggle Spell Checker*. At the moment it can analyse the C#, C++ and Markdown files that are open in the IDE. Code files typically contain jargon that is not recognised, e.g., the name of a communication protocol. If the spell checker flags such a word, choose to ignore it. The word will be added to the `spelling_exclusion.dic` file at the root of the repository.
 
 ## Example File
 
-``ObservableLinkedList`1.cs:``
+This small example illustrates naming, visibility, documentation and braces without relying on generics or desktop-only APIs.
 
 ```C#
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Diagnostics;
-using Microsoft.Win32;
-
-namespace System.Collections.Generic
+namespace Example
 {
     /// <summary>
-    /// A clear description of whatthis is.
+    /// Counts accepted items.
     /// </summary>
-    /// <typeparam name="T">A description as well of this generic parameter.</typeparam>
-    public partial class ObservableLinkedList<T> : INotifyCollectionChanged, INotifyPropertyChanged
+    public class ItemCounter
     {
-        // All constants, public or private goes first
-        private const int CountDefualt = 42;
-        // All variable declarations goes on top
-        // Starting with anything static
-        private ObservableLinkedListNode<T> _head;
         private int _count;
 
         /// <summary>
-        /// Instanciate an ObservableLinkedList class. 
+        /// Gets the number of accepted items.
         /// </summary>
-        /// <param name="items">An enumerable of items.</param>
-        /// <exception cref="ArgumentNullException">The items parameter can't be null.</exception>
-        public ObservableLinkedList(IEnumerable<T> items)
-        {
-            if (items == null)
-            {
-                throw new ArgumentNullException(nameof(items));
-            }
-
-            foreach (T item in items)
-            {
-                AddLast(item);
-            }
-        }
+        public int Count => _count;
 
         /// <summary>
-        /// A collection change event
+        /// Counts a non-null item.
         /// </summary>
-        public event NotifyCollectionChangedEventHandler CollectionChanged;
-
-        /// <summary>
-        /// Gets the counts.
-        /// </summary>
-        public int Count => _count;        
-
-        /// <summary>
-        /// Another good description here. All sentences should finish with a dot.
-        /// </summary>
-        /// <param name="value">A good description of the variable here as well.</param>
-        /// <returns>And of course the return type as well!</returns>
-        public ObservableLinkedListNode AddLast(T value)
+        /// <param name="item">The item to count.</param>
+        /// <exception cref="ArgumentNullException">The item is null.</exception>
+        public void Add(object item)
         {
-            var newNode = new LinkedListNode<T>(this, value);
-
-            InsertNodeBefore(_head, node);
-        }
-
-        protected virtual void OnCollectionChanged(NotifyCollectionChangedEventArgs e)
-        {
-            NotifyCollectionChangedEventHandler handler = CollectionChanged;
-            if (handler != null)
+            if (item == null)
             {
-                handler(this, e);
+                throw new ArgumentNullException();
             }
-        }
 
-        private void InsertNodeBefore(LinkedListNode<T> node, LinkedListNode<T> newNode)
-        {
-            ...
+            _count++;
         }
-
-        ...
     }
 }
 ```

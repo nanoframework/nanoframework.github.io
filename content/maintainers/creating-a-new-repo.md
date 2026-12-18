@@ -20,8 +20,7 @@ If in doubt please ask one of the senior team members.
 
 1. Go to the repository **Settings** and move into **Options**.
 1. In the**Features** section disable Wikis, Issues and Projects.
-1. On the **Pull Requests** section disable Allow merge commits. We prefer to have tidy merges on PRs without having to bother contributors to squash commits.
-1. Also there, disable merge commits. We prefer a straight history line.
+1. Configure merge methods to match the repository's automation. Ordinary updates can use squash merging, but the release-candidate bot uses a merge commit; do not disable merge commits if that workflow is enabled. Check branch protection and the [bot implementation](https://github.com/nanoframework/nf-tools/blob/main/github-nfbot/GitHub-nfbot/GitHub_nfbot.cs).
 1. Another tweak there: at allow squash merging, set the default message to `Pull request title`.
 1. Move into **Branches** and set `main` as the default branch.
 
@@ -55,25 +54,29 @@ For class libraries projects a Sonarcloud project has to be setup in order to ru
 1. Click the "Save" button on the Variables pop-up (it will take you back to the pipeline yaml).
 1. Cline the "Save" button at the top right and go through the commit message.
 1. Navigate back to the Pipeline, select it and click "Edit" (at the top right). Then click on the 3 vertical dots (again at the top right) and then "Triggers".
-1. Make sure that the option to override YAML is **not** checked for "Continuous integration". Uncheck the same option for "Pull request validation" and check the "Make secrets available to builds of forks".
-1. Unckeck "Shallow fetch" in YAML tab.
+1. Make sure that the option to override YAML is **not** checked for "Continuous integration". Uncheck the same option for "Pull request validation".
+1. For pull requests from forks, leave **Make secrets available to builds of forks** and **Make fork builds have the same permissions as regular builds** disabled. Enable fork validation only where needed; run it without secrets or privileged service connections, preferably on Microsoft-hosted agents. Consider requiring a maintainer comment before running fork builds. See [Microsoft's fork-build security guidance](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops#restrict-project-repository-and-service-connection-access).
+1. Keep signing, publishing and other credentialed operations in trusted pipelines or stages for protected, reviewed branches. Restrict variable groups, secure files and service connections with pipeline permissions and resource checks; do not rely solely on conditions in PR-editable YAML. Verify that fork validation works without these resources before requiring its status check.
+1. Uncheck "Shallow fetch" in the YAML tab.
 1. Click "Save" in the toolbar (NOT "Save & Queue").
 1. Go to the `General Project` project and navigate to Project Settings - Service Connections.
-1. Open each of the service connections there, click on the 3 vertical dots (again at the top right) and then "Security". Scroll down to "Project permissions", click on the + icon at the right hand side and select the newlly created project. This will add a permission to use this shared service connection.
+1. Grant the new project access only to the shared service connections it needs. In each required connection's **Security** settings, add the project under **Project permissions**, and restrict pipeline access and resource checks so untrusted fork validation cannot use privileged connections.
 1. Navigate to the `Library` section (under `Pipelines`) and click on the plus sign to add a new `Variable group` named `sign-client-credentials`.
-1. Add the following variables, all set to secret, with the values comming from the .NET Foundation signing service. Variables are `SignClientId`, `SignClientSecret`, `SignKeyVaultCertificate`, `SignKeyVaultUrl` and `SignTenantId`. **Make sure** that all the variables are set to `secret` by clicking on the appropriate option.
+1. Add the following variables, all set to secret, with the values coming from the .NET Foundation signing service. Variables are `SignClientId`, `SignClientSecret`, `SignKeyVaultCertificate`, `SignKeyVaultUrl` and `SignTenantId`. Restrict this group to trusted signing pipelines or stages; do not expose it to fork validation.
 1. Go back to the pipelines view and with the current pipeline selected, click on the ellipsis icon and then on "Status badge". Copy the markdown code that shows on the pop-up. This will be required to add the correct build badges in the repo readme in a moment.
 
 ### Bootstrap pipeline
 
+Some class libraries need tests that run on physical nanoFramework devices. Their bootstrap pipeline triggers a separate Azure DevOps build-and-test pipeline that uses the configured hardware test pool; it is not a replacement for the regular build and package pipeline. Confirm with the maintainers whether the new library needs hardware testing and a bootstrap pipeline. If it does, use the approved `azure-bootstrap.yml` and configure it for the correct Azure DevOps project, pipeline and test pool.
+
 1. Go to the project pipelines page and click "New Pipeline".
-1. Choose GitHub, select the repository, in configuration step select the option "Existing Azure Pipelines YAML file" and in the path, the azure-bootstrap.yml.
-1. Click on "Variables" and add the following.
-1. Add `AZURE_DEVOPS_PAT` with the PAT for ADO access. **Make sure** that the variable is set to `secret` by clicking on the appropriate option.
+1. Choose GitHub, select the repository, then select "Existing Azure Pipelines YAML file" and choose `azure-bootstrap.yml`.
+1. Click "Variables" and add `AZURE_DEVOPS_PAT` with the approved credential required to queue and check the hardware-test pipeline. Use only the permissions required by that pipeline, and set the variable to `secret`.
+1. Do not make this secret available to builds from forks or other untrusted pull requests. Confirm the pipeline's trigger and fork-build settings with the maintainers; run untrusted validation without the credential and without access to hardware resources.
 1. Click the "Save" button on the Variables pop-up (it will take you back to the pipeline yaml).
-1. Cline the "Save" button at the top right and go through the commit message.
+1. Click the "Save" button at the top right and go through the commit message.
 1. Navigate back to the Pipeline, select it and click "Edit" (at the top right). Then click on the 3 vertical dots (again at the top right) and then "Triggers".
-1. Rename the pipeline to match the project name ending in bootstap (like in "nanoFramework.Json bootstrap").
+1. Rename the pipeline to match the project name and identify it as a hardware-test bootstrap (for example, "nanoFramework.Json hardware test bootstrap").
 1. Click "Save" in the toolbar (NOT "Save & Queue").
 
 ## Prepare the initial commit
@@ -82,18 +85,14 @@ For class libraries projects a Sonarcloud project has to be setup in order to ru
 1. The best option is to copy/paste from an existing repo, so you're more efficient doing just that. Mind the name changes tough! Grab the following files:
     - .gitignore **(no changes required)**
     - azure-pipelines.yml
+    - azure-bootstrap.yml **if a hardware-test bootstrap pipeline is required**
     - LICENSE.md **(no changes required)**
     - README.md
     - version.json
     - NuGet.Config
     - assets\readme.txt
     - assets\nf-logo.png
-1. Open "azure-pipelines.yml"
-    1. Rename the `nugetPackageName` variable with the new name (mind the nanoframework prefix).
-    1. Rename the `repoName` variable with the repo name.
-    1. Rename the `sourceFileName` parameter with the equivalent name. It's probably wise to wait for the first successful build of the class library and then get back here with the correct name for the assembly declaration source file.
-    1. Rename the `sonarCloudProject` variable with the project key from the Sonarcloud project.
-    1. If there are class libraries that depend on this one, copy the "update dependencies" job from CorLib "azure-pipelines.yml". If there aren't just skip this step.
+1. Adapt [CoreLibrary's current pipeline](https://github.com/nanoframework/CoreLibrary/blob/main/azure-pipelines.yml) or a comparable library's pipeline, including its shared build, package and publish template parameters, solution, package, SonarCloud and dependent-repository settings. Do not assume older flat variables or `sourceFileName` are required by every template version. Review credentials and trusted-stage restrictions before enabling publishing.
 1. Open "version.json" and set the **version** to the appropriate one. Make sure to follow our version number guidelines. In doubt please ask one of the senior team members.
 1. Open "README.md"
     1. Rename the class library name occurrences with the new name.

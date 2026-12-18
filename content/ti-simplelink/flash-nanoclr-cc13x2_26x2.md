@@ -1,12 +1,12 @@
-# Flash a nanoCLR image in TI CC13x2/CC6x2 boards
+# Flash a nanoCLR image in TI CC13x2/CC26x2 boards
 
 ## How To guide
 
-To flash nanoCLR image in TI CC13x2/CC6x2 boards [Uniflash](https://www.ti.com/tool/uniflash) tool from TI is required.
+This guide uses TI [UniFlash](https://www.ti.com/tool/uniflash) to flash a nanoCLR image on a TI CC13x2/CC26x2 board.
 
 Assuming that Uniflash tool and the USB drivers are properly installed, follows the recommend procedure for a CC1352R1 LaunchPad board.
 
-1. Download the image from .NET **nanoFramework** repository.
+1. Download the correct stable [CC1352R1 firmware package](https://github.com/nanoframework/Home#ti-boards), choosing the region matching the board and radio configuration. Extract it and verify the binary's load address using the package and target's memory map before configuring UniFlash. Alternatively, see [nanoff's TI examples](https://github.com/nanoframework/nanoFirmwareFlasher#ti-cc13x2-usage-examples).
 1. Connect the board using the USB cable.
 1. Start Uniflash. The board should be detected and listed, unless the configuration is set to manual detection.
 ![uniflash-start-screen](../../images/ti/ti-uniflash-start-screen-cc1352r1.png)

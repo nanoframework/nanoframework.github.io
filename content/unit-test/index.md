@@ -1,14 +1,14 @@
-# .NET **nanoFramework** Unit Tests platform
+# .NET **nanoFramework** unit testing
 
-nanoFramework offers a complete Unit Tests platform called `nanoFramework.TestPlatform`
+nanoFramework provides the `nanoFramework.TestFramework` unit test package.
 
-## What is nanoFramework.TestPlatform
+## What is nanoFramework.TestFramework
 
-nanoFramework.TestPlatform is a Unit Test platform dedicated to .NET **nanoFramework**! It has all the benefits of what you're used to when using Microsoft Test platform for .NET or XUnit or any other!
+`nanoFramework.TestFramework` provides attributes and assertions for .NET **nanoFramework** tests.
 
 The framework includes multiple elements that are including in a single NuGet!
 
-- `nanoFramework.TestPlatform` which contains the attributes to decorate your code and the `Assert` classes to check that you're code is properly doing what's expected.
+- `nanoFramework.TestFramework` which contains the test attributes and `Assert` classes.
 - `nanoFramework.UnitTestLauncher` which is the engine launching and managing the Unit Tests.
 - `nanoFramework.TestAdapter` which is the Visual Studio Test platform adapter, allowing to have the test integration in Visual Studio.
 
@@ -20,9 +20,9 @@ And the integration will point you up to your code for successful or failed test
 
 ![test integration failed](../../images/test-integration-vs-failed.jpg)
 
-## Usage of nanoFramework.TestPlatform
+## Using nanoFramework.TestFramework
 
-Simply add the `nanoFramework.TestPlatform` NuGet to your project and you're good to go!
+Add the [`nanoFramework.TestFramework`](https://www.nuget.org/packages/nanoFramework.TestFramework) NuGet package to your nanoFramework test project. Use compatible test tooling, libraries and firmware; see [running tests](running-tests.md) and [constraints](constraints-limitations.md).
 
 ![test NuGet](../../images/test-nuget-test-framework.jpg)
 
@@ -43,6 +43,10 @@ Some tests may be skipped, they will appear like this:
 You can as well simply create a new Visual Studio NFUnitTest project that will already contains all the needed elements.
 
 ![test VS project](../../images/test-project-template.png)
+
+## Running tests in VS Code
+
+The nanoFramework VS Code extension also provides Test Explorer profiles for the emulator and connected devices. Follow the [VS Code testing guide](https://github.com/nanoframework/nf-VSCodeExtension/blob/main/docs/testing.md) for its prerequisites, discovery and run settings; its integration differs from the Visual Studio adapter shown above.
 
 ## Detailed usage
 

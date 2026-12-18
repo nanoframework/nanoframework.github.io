@@ -1,22 +1,27 @@
 # Developer Guidelines
 
-We're working on it! Stay tuned! Raise PR and that will help us finding good recommendations.
+This guide covers responsible use of AI assistants and practical tips for managed-to-native development. It is not a complete reference; check the target and tool versions linked below when applying its examples.
 
-Until then, here follows some unsorted tips.
-These are not a full reference, but they give some clues on where to look next.
+## Using AI assistants
+
+You are welcome to use AI assistants or agents when working on .NET **nanoFramework** contributions. AI can help you explore, write and review code, but you remain responsible for everything you submit, including tests and documentation.
+
+Before publishing a contribution:
+
+- **Understand and own the change.** Be prepared to explain what it does, why it is needed, how it works and its trade-offs when asked. Be ready to address review feedback.
+- **Review it yourself.** Read the entire change, including generated code, tests, configuration and documentation. Check correctness, security, error handling, compatibility and consistency with the project's conventions. Do not rely solely on an AI-generated review.
+- **Verify it.** Run relevant builds and tests, including target-specific or hardware tests where appropriate and available. Check behavior and resource use on constrained devices when relevant. Report what you tested and any limitations or tests you could not run.
+- **Protect data and respect licenses.** Do not share secrets, private code or other restricted information with an AI service unless you are authorized to do so. Check that you have the right to contribute the resulting material and that it meets the project's licensing and [Contributor License Agreement](cla.md) requirements.
+
+AI output can be plausible but incorrect, outdated or unsuitable for embedded devices. Verify its claims and dependencies against reliable sources. The usual [contribution workflow](contributing-workflow.md), including human review, applies to AI-assisted changes.
 
 ## Quick note about compatibility between managed and native parts
 
-There is an interface mechanism between the managed libraries and the firmware. This interface is structured around the methods decorated with the `MethodImpl(MethodImplOptions.InternalCall)` attribute and around the fields of the classes and structs, because native code accesses these by index. During the build of a managed library the metadata processor generates a *native contract hash* that characterizes that interface: the native methods (name, parameters and return types) and the field layout of the classes and structs. The hash is stored in the stub files and in the PE file.
-Changes can happen at both ends without any compatibility issues, as long as the interface does not change. Adding or changing managed methods, or the body of any method, does not change the hash.
+Managed libraries call native methods declared with `MethodImpl(MethodImplOptions.InternalCall)`. Native code can also access managed fields by index, so changes on either side need compatibility review.
 
-There is no native version to bump. When the interface changes the hash changes by itself and the native declaration has to be updated with the new hash, along with the rest of the stubs.
+Use matching library, firmware and metadata-processor generations. Stable libraries use a native methods checksum and an `AssemblyNativeVersion`; follow the library's release process for updating its native version and generated declarations. The generics-enabled toolchain is a separate [public preview](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) with its own prerequisites. The newer v2 development implementation uses a generated [native contract hash](../architecture/pe-file/NativeContractHash.md) and dense native slots; verify that the selected preview components use matching implementations.
 
-The native code can't break the contract that the managed code was built for: bug fixes and improvements are fine, breaking changes are not. The hash doesn't see what a native method does, so changing the behavior of an existing native method would go unnoticed. If a breaking change is needed, start from the C# API call: add a new method to the C# library (with its own `extern` declaration if it needs native code), keep the existing one working and bump the version of the library if the managed API breaks. See the [versioning policy](versioning-policy.md).
-
-More details about the hash can be found in [Native Contract Hash](../architecture/pe-file/NativeContractHash.md) and in [Package and assembly versions and the native contract hash](../architecture/guide-version-checksums.md).
-
-The versioning of the previous generation of the framework (native methods checksum and native version) is described in the [NuGet, assembly and native versions](https://www.nanoframework.net/nuget-assembly-and-native-versions/?ref=docs) blog post.
+The checksum alone does not verify native behavior or all field-layout dependencies. Keep existing managed callers compatible, review changes to native behavior and test the matched firmware and library. See [package, assembly and native versions](../architecture/guide-version-checksums.md) and the [versioning policy](versioning-policy.md).
 
 ## How to call native code from managed code
 
@@ -41,7 +46,7 @@ Assuming you want to call from nanoframework's mscorlib (source can be found in 
    ```
 
 1. Add code which calls the function above as you wish.
-1. There's no native version to change when you add or modify an ```extern``` function (or the fields of a class): the build generates the new native contract hash. If the change also breaks the public C# API of the library, that is a managed breaking change and the version of the library has to be bumped, see the [versioning policy](versioning-policy.md).
+1. For a stable library, review whether the native interface change requires an `AssemblyNativeVersion` update under that library's release process. Review managed API compatibility separately; see the [versioning policy](versioning-policy.md).
 1. Build the solution.
 1. Compare the ```nanoFramework.CoreLibrary\bin\Debug\Stubs``` folder's actual state with the saved one. The files which should have changed:
    - ```corlib_native.cpp```
@@ -57,7 +62,7 @@ Assuming you want to call from nanoframework's mscorlib (source can be found in 
    - changes from the ```nanoFramework.CoreLibrary\bin\Debug\Stubs``` are going inside the ```#if CONFIG_NF_FEATURE_SUPPORT_REFLECTION``` blocks
    - changes from the ```nanoFramework.CoreLibrary.NoReflection\bin\Debug\Stubs``` are going inside the ```#elif !CONFIG_NF_FEATURE_SUPPORT_REFLECTION``` blocks.
 
-   In ```corlib_native.cpp``` also copy the methods lookup table (it has one entry per native method, in the order generated by the build, so replace the whole table instead of adding the new entry by hand) and the **native contract hash** in the declaration at the end of the file. Each variant has its own hash.
+   In ```corlib_native.cpp``` also update the generated methods lookup table and native assembly declaration. Stable declarations include the checksum and native version; the newer v2 declaration uses the contract hash and dense slot count. Preserve the generated order and any placeholders required by the selected generation; each variant can have different generated values.
 1. You will find that a stub for the function you declared above will be generated with this signature:
 
    ```cpp
@@ -69,7 +74,7 @@ Assuming you want to call from nanoframework's mscorlib (source can be found in 
 
 ## How to handle the C++ parameter values received from a C# call
 
-Lets see the example method discussed in the (#How-to-call-native-code-from-managed-code) tip. The generated (by lib-CoreLibrary solution build, where you declared your needs as an ```extern``` function) C++ stub will have a ```CLR_RT_StackFrame &stack``` parameter.
+Lets see the example method discussed in [How to call native code from managed code](#how-to-call-native-code-from-managed-code). The generated (by lib-CoreLibrary solution build, where you declared your needs as an ```extern``` function) C++ stub will have a ```CLR_RT_StackFrame &stack``` parameter.
 The values can be accessed as follows:
 
 ### ```object value```
@@ -114,13 +119,19 @@ format = (char *)stack.Arg2().RecoverString();
 CLR_RT_HeapBlock_Array *numberGroupSizes;
 numberGroupSizes = stack.Arg6().DereferenceArray();
 
+// Check for a null array and at least six elements before dereferencing.
+if (numberGroupSizes == NULL || numberGroupSizes->m_numOfElements <= 5)
+{
+    NANOCLR_SET_AND_LEAVE(CLR_E_FAIL);
+}
+
 // get number of elements
 CLR_UINT32 numOfElements = numberGroupSizes->m_numOfElements;
 
-// get the 5th element
+// get the sixth element (index 5)
 // cast necessary, because GetElement declared as CLR_INT8*, 
 // but the C# code call placed items of Int32 type into array.
-int the5thEelement = *((CLR_INT32 *)numberGroupSizes->GetElement(5));
+int sixthElement = *((CLR_INT32 *)numberGroupSizes->GetElement(5));
 ```
 
 ## Returning from C++ function for C# code
@@ -166,9 +177,9 @@ So two builds, two downloads required and two development environments involved.
 Below you can find a suggestion which can be used in cases when the physical device's capabilities (lik GPIO ports, etc.) not affected by the development, only it's execution of the nanoCLR (like the number ToString() implementation) required.
 It saved me a lot of time.
 
-1. Write you managed code which requires native code support (see (#How-to-call-native-code-from-managed-code)) but DO NOT declare native part as an ```extern``` method. Just declare it as a "normal" private method. Add some simple implementation what supports the actual development state of your managed code, like return a constant what the currently implemented managed feature would expect from native call. Finish your managed coding agains this stub. You can either write tests for your code too because you have an "emulated" native behaviour. No need to leave the managed code development environment meanwhile.
-2. Replace the stub with the correct ```extern``` declaration. Rebuild solution to get the appropriate corlib changes as described in (#How-to-call-native-code-from-managed-code).
+1. Write your managed code that requires native code support (see [How to call native code from managed code](#how-to-call-native-code-from-managed-code)), but DO NOT declare the native part as an ```extern``` method. Declare it as a "normal" private method instead. Add a simple implementation that supports the current state of your managed code, such as returning a constant that the managed feature expects from the native call. Finish the managed code against this stub. You can also write tests for your code using this "emulated" native behaviour, without leaving the managed code development environment.
+2. Replace the stub with the correct ```extern``` declaration. Rebuild solution to get the appropriate corlib changes as described in [How to call native code from managed code](#how-to-call-native-code-from-managed-code).
 3. Switch to native code development environment.
-4. Add minimal implementation to the ```extern``` counterpart C++ function: just extract parameters from their CLR form to C++ form (see (#How to handle in C++ parameter values received from C# call)). The goal is: convert the managed-call-specific things into native C++. Forward call with the extracted parameters to a private func with same logical signature. Now you have a "clean" C++ function without any CLR specific parameter handling logic.
-5. [Debug once](../building/build-esp32.md#debugging-nanoclr-without-special-hardware). Check that your "clean" C++ func receives all the parameters appropriatelly from managed call.
+4. Add minimal implementation to the ```extern``` counterpart C++ function: just extract parameters from their CLR form to C++ form (see [How to handle the C++ parameter values received from a C# call](#how-to-handle-the-c-parameter-values-received-from-a-c-call)). The goal is: convert the managed-call-specific things into native C++. Forward call with the extracted parameters to a private func with same logical signature. Now you have a "clean" C++ function without any CLR specific parameter handling logic.
+5. [Debug once](../building/build-esp32.md#debugging-nanoclr-without-special-hardware). Check that your "clean" C++ function receives all the parameters correctly from the managed call.
 6. Implement the body of "clean" C++ function. At this moment you are not depending on managed call so you can write anywhere and with any development method, using tests to call your function without any need to setup extensive CLR objects just to test the code you are just developing. E.g. you can write and debug your code on <https://www.onlinegdb.com/>.

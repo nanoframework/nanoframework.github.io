@@ -44,7 +44,7 @@ Once you plug the device, you'l get the port details:
 
 We'll use the tty one, so `/dev/tty.usbserial-531F00209021`. The naming can be very different depending on the device you are using. In all the cases, make sure the latest drivers are installed.
 
-In case you won't find your device, it's recommended to install `lsusb`. For linux, depending on the version, just use `apt-get install lsusb` and for MacOS `brew install lsusb` (you may have to use higher privileges using `sudo`).
+In case you won't find your device, it's recommended to install `lsusb`. On Debian/Ubuntu, use `sudo apt-get install usbutils`; on macOS, `brew install lsusb` is an option.
 
 Then similar to using the nanoff command, unplug your device and run `lsusb` to list the connected devices. Run it a second time with the device connected to figure out what it is and which drivers are required. The result will looks like this:
 
@@ -70,7 +70,7 @@ ESP32 devices at boot time will output quite a lot of things. For this, you need
 
 ![putty config](../../images/getting-started-guides/trb-config-putty.png)
 
-And when you connect **and** reset the device by pressing the little EN or BOOT or equivalent button of your ESP32, you'll get a result like this:
+Connect and reset the device using its EN or RESET button, as described by its board documentation. BOOT selects download mode on many boards and is not interchangeable with reset. You'll get a result like this:
 
 ![putty ESP32 outcome](../../images/getting-started-guides/trb-esp32-boot.png)
 
@@ -84,18 +84,18 @@ To know if your device boots properly, use putty or equivalent and open the seri
 
 ![putty config](../../images/getting-started-guides/trb-putty-921600.png)
 
-Regardless of your device, once you connect it, you will see the message `NFPKTV1` appearing. This means that .NET nanoFramework is properly loaded and working. To see it, you may have to reboot your device by pressing buttons like EN, RST, BOOT or equivalent.
+On a serial wire-protocol connection, you may see `NFPKTV1` when the firmware communicates. This indicates protocol activity, not that managed deployment or application startup succeeded. The port and baud rate depend on the target and firmware. To restart the device, use its EN or RESET button; consult the board instructions for entering download mode.
 
 ![putty config](../../images/getting-started-guides/trb-nano-booted.png)
 
 Don't worry about the possible scramble characters before, they are the ones from the boot of the device itself. Some devices like ESP32 are quite chatty (see previous section), some devices like STM32 are very quite!
 
-From that point, seeing this message means the device is properly working, so look again at [this troubleshooting guide](./trouble-shooting-guide.md).
+Close PuTTY or the other serial terminal before using Device Explorer or deploying, so it releases the port. Then check discovery and deployment using [this troubleshooting guide](./trouble-shooting-guide.md).
 
 ### Devices with multiple serial ports
 
-Some devices like the ESP32 S3 may come with multiple serial ports. They usually have one named USB, the other one named UART. In those cases, one port is used to flash the device with nanoff and the other one to be seen by Visual Studio.
+Some devices, such as certain ESP32-S3 boards, expose both USB and UART interfaces. The interface used for flashing and debugging depends on the board and firmware; consult the board documentation.
 
 If you are not sure which port to use, plug one, try to flash on it, if it doesn't work, use the other one.
 
-In most cases, you **cannot** connect both serial ports to your machine, as this interferes with the flash process and does not allow the device to go into boot mode.
+If flashing or discovery fails with both interfaces connected, check the board's boot-mode and port instructions and disconnect any interface that interferes with your setup.

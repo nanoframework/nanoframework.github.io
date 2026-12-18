@@ -38,5 +38,5 @@ When defining the size you need to take into account several factors:
 - if there are initialized variables assigned to this region how much space they are taking
 - if the CRT heap is located in this region and the size left for it is enough
 
-The linker is only able to determine whether there is enough room for all of these factors and it will only complain if there isn't. However it can not determine if the CRT heap (just like the CRT heap) is large enough for the running requirements. That is up to the target board developer.
+The linker can check whether the allocated sections fit in their RAM regions, but it cannot determine whether the CRT heap or the CLR managed heap is large enough for the application's runtime allocation needs. The target board developer must assess both heaps for the intended workload.
 For a detailed overview on the final memory map you may want to check the _nanoCLR.map_ that will be located in the build folder after a successful build. Look for the regions called `.heap` and `.clr_managed_heap` to see the final addresses where those were placed.

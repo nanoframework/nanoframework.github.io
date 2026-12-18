@@ -4,6 +4,8 @@
 
 This document describes how your application and the .NET **nanoFramework** components required for your application are packaged and deployed to a hardware device. It also describes the versioning system used to relate the packages.
 
+Use a consistent generation of firmware, managed libraries and build/deployment tools. The generics-enabled v2 firmware and libraries are a **public preview**, not an automatic upgrade for stable projects. The [preview prerequisites](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) describe the compatible firmware, Visual Studio extension and NuGet packages; see the [VS Code extension documentation](https://github.com/nanoframework/nf-VSCodeExtension) for its project-family support.
+
 ## Components
 
 For the purpose of this description, the general [architecture](index.md) of a .NET **nanoFramework** application is presented in a different way.
@@ -60,7 +62,7 @@ The last stage is the deployment of the final application. As part of the build 
 
 The *nanoff* tool supports the deployment of the runtime/target and application in one go or in separate operations. Separate operations are required for testing and debugging: the test platform and debugger only deploy an application, the runtime and additional files should already be present on the device.
 
-None of the .NET **nanoFramework** tools try to "reuse" what might be already deployed on the device. All the PE/.bin files are always deployed. This has the advantage of not requiring the extra steps of reading back what's in the device, checking the exact versions and deciding if a certain PE file will fit on a flash block. The downside is that sometimes this causes unnecessary flash erase and write cycles. Considering that a typical modern SoC flash endurance limit is in the range of 100k to 1M cycles this is negligible and acceptable for a device used for development purposes.
+Deployment can involve flash erase and write cycles. Endurance depends on the device and flash region; consult the target's documentation and consider the expected number of development and production updates.
 
 ## Component versioning and consistency checks
 
@@ -70,24 +72,9 @@ The various elements are selected and incorporated at different moments in the b
 
 ![Version-based references between components](../../images/architecture-deployment-versioning.png)
 
-Each native implementation of a component has a [native contract hash](guide-version-checksums.md). .NET **nanoFramework** tools can obtain a list of native components and their native contract hash from the runtime once it is deployed on a device.
+Managed assemblies have versions and, when they call native code, depend on a matching native implementation in the firmware. Stable tooling uses native-version and checksum information. The newer v2 development implementation uses a [native contract hash](pe-file/NativeContractHash.md), but not every preview build necessarily uses that implementation. See [package, assembly and native versions](guide-version-checksums.md).
 
-Each managed implementation of a component has a version as is common for .NET assemblies. If the component also has a native implementation, the .NET assembly (the PE file) carries the [native contract hash](pe-file/NativeContractHash.md) that it was built against. There is no separate native version to maintain. .NET **nanoFramework** tools can read the hash from the header of the PE file.
-
-The consistency of references from one .NET assembly to another is done by the regular .NET tooling like Visual Studio, MS Build and the (NuGet) package manager. Version conflicts are detected in the build process and have to be resolved before an *application.bin* or *.pe*-file can be created for deployment to a device. A reference is satisfied by an assembly with the same name and the same major and minor version numbers.
-
-The consistency of the deployment with the runtime on the device is verified by .NET **nanoFramework** tools and components:
-
-- Before the *.pe*-files of an application are deployed to a device (to run, debug or test), the Visual Studio extension, the Visual Studio Code extension and the test platform (when it runs on a real device) check, with the information that the runtime reports:
-  - that each PE file has the format that the firmware loads (the v2 format for nanoCLR 2.x and later) and that the PE files are not a mix of formats;
-  - that every assembly with native methods has a native counterpart in the runtime with the same native contract hash;
-  - that every assembly reference can be resolved with the assemblies being deployed.
-
-  The application is not deployed if a native component is missing, if the *native contract hash* is different from the one of the native component present in the runtime, or if a reference can't be resolved. The message tells which assemblies are the problem and what to check.
-
-- The runtime repeats the checks when it starts: an assembly with native methods is not loaded if its native contract hash is different from the one of its native component, and an assembly reference that can't be resolved prevents the application from running.
-
-The *nanoff* tool deploys the files that it is given without these checks.
+Before deploying, select packages compatible with the target firmware and verify that the target includes every required native component. A mismatched generation, native version or assembly reference can prevent deployment or loading. The checks and messages available depend on the extension, test adapter and firmware versions; consult their output and the [troubleshooting guide](../getting-started-guides/trouble-shooting-guide.md). Do not assume that flashing an application binary with *nanoff* provides the same checks as an IDE deployment.
 
 ## Interdependency of tools and runtimes
 

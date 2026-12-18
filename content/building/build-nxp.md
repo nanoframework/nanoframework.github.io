@@ -25,10 +25,10 @@ You'll need:
 - Visual Studio Code Extensions
   . [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools) - C/C++ IntelliSense, debugging, and code browsing (by Microsoft)
   . [CMake Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools) - Extended CMake support in Visual Studio Code (by Microsoft)
-  . [Cortex Debug](https://github.com/Marus/cortex-debug)) - Debug tool made explicity for ARM Cortex-M cores (needed for J-Link), if you're using on board programmer you don't need it.
-- [CMake](https://cmake.org/download/) (Minimum required version is 3.21)
+  . [Cortex Debug](https://github.com/Marus/cortex-debug)) - Debug tool made explicitly for ARM Cortex-M cores (needed for J-Link); if you're using the onboard programmer, you don't need it.
+- [CMake](https://cmake.org/download/) (minimum version 3.30 for the current interpreter)
 - A build system for CMake to generate the build files to. We recommend [Ninja](https://github.com/ninja-build/ninja/releases).
-- [Python 3.8](https://www.python.org/downloads/) or later. Required for the Kconfig target configuration system and various build scripts.
+- [Python 3.8](https://www.python.org/downloads/) or later. Required for the Kconfig target configuration system and various build scripts; choose a supported release compatible with the tools used for your target.
   - Install kconfiglib: `pip install kconfiglib`
 - [GNU ARM Embedded Toolchain](https://developer.arm.com/open-source/gnu-toolchain/gnu-rm/downloads)
 - OpenOCD. Suggest the [xPack OpenOCD](https://github.com/xpack-dev-tools/openocd-xpack/releases) that kindly maintains a Windows distribution.
@@ -49,7 +49,7 @@ To simplify: this guide we will put all our tools and source in easily accessibl
 1. Clone [`nf-interpreter`](https://github.com/nanoframework/nf-interpreter) repository into `C:\nanoFramework\nf-interpreter`. See next section for more info.
 
 1. Run the PowerShell script that's on the `install-scripts` folder that will download and install all the required tools.
-  `.\install-stm32-tools.ps1 -Path 'C:\nftools'`
+  `.\install-nf-tools.ps1 -TargetSeries NXP -Path 'C:\nftools'`
    For best results, run in an elevated command prompt, otherwise setting system environment variables will fail.
 1. Review and adjust several JSON files to match your environment (as documented below)
 1. Restart Visual Studio Code (due to json changes)
@@ -114,10 +114,10 @@ Example Power Shell command line:
 
 You can force the environment variables to be updated by adding `-Force` to the command line.
 
-The script will create the following sub-folders (see manual install below):
+The script creates tool sub-folders, for example:
 
 - `C:\nftools`
-- `C:\nftools\GNU_Tools_ARM_Embedded\8-2019-q3-update`
+- An Arm toolchain directory under `C:\nftools\GNU_Tools_ARM_Embedded` (the version depends on the installer)
 - `C:\nftools\ninja`  
 - `C:\nftools\hex2dfu`  
 - `C:\nftools\openocd`  
@@ -125,7 +125,7 @@ The script will create the following sub-folders (see manual install below):
 The following Environment Variables will be created for the current Windows User.
 
 - `NF_TOOLS_PATH = C:\nftools`
-- `GNU_GCC_TOOLCHAIN_PATH = C:\nftools\GNU_Tools_ARM_Embedded\8-2019-q3-update`
+- `GNU_GCC_TOOLCHAIN_PATH` points to the installed Arm toolchain directory.
 - `NINJA_PATH = C:\nftools\ninja`
 
 ## Set up Visual Studio Code
@@ -150,7 +150,7 @@ The PowerShell relies on the environment variables described above to properly s
 
 ```json
 {
-    "cortex-debug.armToolchainPath": "c:/nftools/GNU_ARM_Toolchain/8 2019-q3-update/bin",
+    "cortex-debug.armToolchainPath": "c:/path/to/installed/arm-toolchain/bin",
     "cortex-debug.JLinkGDBServerPath": "c:/Program Files (x86)/SEGGER/JLink/JLinkGDBServerCL.exe"
 }
 ```
@@ -161,19 +161,15 @@ The PowerShell relies on the environment variables described above to properly s
 
 - **Step 1**: Launch Visual Studio Code from the repository folder, or load it from the **File** menu, select **Open Folder** and browse to the repo folder. VS Code could prompt you asking "Would you like to configure this project?". Ignore the prompt as you need to select the build variant first.
 
-- **Step 2**: Reopen VS Code. It should load the workspace automatically. In the status bar at the bottom left, click on the `No Kit Selected` and select `[Unspecified]`.
-
-- **Step 3**: In the status bar at the bottom left, click on the `CMake:Debug NXP_MIMXRT1060_EVK: Ready` and select `Debug`. Wait for it to finish Configuring the project (progress bar shown in right bottom corner). This can take a while the first time.
-
-- **Step 4:** Reopen VS Code. It should load the workspace automatically. In the status bar at the bottom left, click on the `No Configure Preset Selected` and select the target you want to build from the drop-down list that will open at the top. Possibly `NXP_MIMXRT1060_EVK`. The respective build preset will be automatically selected by VS Code.
+- **Step 2:** In the status bar, select `No Configure Preset Selected` and choose the target, for example `NXP_MIMXRT1060_EVK`. CMake Tools selects the corresponding build preset. Set the build type in the preset preferences rather than selecting a kit or variant.
 
 ![choose-preset](../../images/building/vs-code-bottom-tolbar-choose-preset.png)
 
-- **Step 5**: In the status bar click `Build` or hit F7.
+- **Step 3**: In the status bar click `Build` or hit F7.
 
-- **Step 6**: Wait for the build to finish with `Build finished with exit code 0` output message.
+- **Step 4**: Wait for the build to finish with `Build finished with exit code 0` output message.
 
-- **Step 7**: In the `build` folder you'll find several files:
+- **Step 5**: In the `build` folder you'll find several files:
   - `nanoBooter.bin`
   - `nanoBooter.elf`
   - `nanoBooter.hex`

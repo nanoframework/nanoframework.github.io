@@ -58,17 +58,24 @@ This file is git-ignored. Only symbols explicitly listed in the overlay are modi
 
 ### Interactive configuration with menuconfig
 
+Configure the preset first, then point Kconfig at that preset's binary-directory `.config`. This example assumes its binary directory is `build`; use the actual directory from the selected preset if different.
+
 ```bash
-# Load defconfig into .config
-python -m defconfig targets/ESP32/defconfig/ESP32_PSRAM_REV0_defconfig
+cmake --preset ESP32_PSRAM_REV0
+export KCONFIG_CONFIG=build/.config
 
-# Open menu-driven configuration
+# Open and save the selected configuration
 python -m menuconfig
+```
 
-# Build as usual
+Reconfigure after editing: CMake generates `nf_config.h` and maps symbols to CMake variables, so editing `.config` alone is not sufficient. The bridge regenerates `.config` from the board defconfig and optional overlay when it is missing or those inputs or Kconfig schema files are newer. To preserve local changes across regeneration or cleaning, copy the desired `CONFIG_` assignments from `.config` into `config/user-kconfig.conf`; alternatively save a reviewed board configuration as described below. Then reconfigure and build:
+
+```bash
 cmake --preset ESP32_PSRAM_REV0
 cmake --build --preset ESP32_PSRAM_REV0
 ```
+
+For PowerShell, set the variable with `$env:KCONFIG_CONFIG = "build/.config"` instead of `export`. Avoid copying the entire generated `.config` to a local overlay unless intentionally overriding all of its values.
 
 ### Creating a new target
 
@@ -76,8 +83,8 @@ cmake --build --preset ESP32_PSRAM_REV0
 # Start from closest existing defconfig
 cp targets/ESP32/defconfig/ESP32_PSRAM_REV0_defconfig targets/ESP32/defconfig/MY_BOARD_defconfig
 
-# Edit interactively
-export KCONFIG_CONFIG=build/.config
+# Edit interactively in a separate configuration file
+export KCONFIG_CONFIG=my-board.config
 python -m defconfig targets/ESP32/defconfig/MY_BOARD_defconfig
 python -m menuconfig
 
@@ -87,14 +94,13 @@ python -m savedefconfig --out targets/ESP32/defconfig/MY_BOARD_defconfig
 
 ### Modifying an existing target configuration
 
-```bash
-# Load and open for editing
-python -m defconfig targets/ChibiOS/ST_STM32F769I_DISCOVERY/defconfig
-python -m menuconfig
+First configure the target preset, set `KCONFIG_CONFIG` to its binary-directory `.config`, and run `python -m menuconfig` as above. To make the changes part of the shared board configuration instead of a local overlay, save and review a minimal defconfig:
 
-# Save back
+```bash
 python -m savedefconfig --out targets/ChibiOS/ST_STM32F769I_DISCOVERY/defconfig
 ```
+
+Any active local overlay is included in the interactive configuration; avoid unintentionally saving personal preferences into the board defconfig. Reconfigure the preset after saving, then build it.
 
 ## Directory Structure
 
@@ -281,8 +287,8 @@ Available when `ESP32_ETHERNET_SUPPORT` is enabled.
 
 | Kconfig Symbol | Type | Default | Description |
 |---|---|---|---|
-| `ESP32_ETHERNET_INTERFACE` | choice | — | Ethernet PHY: IP101, LAN8720, RTL8201 |
-| `ESP32_ETHERNET_PHY_ADDR` | int | 1 | Ethernet PHY address |
+| `ESP32_ETHERNET_INTERFACE` | string | LAN8720 | Selected interface: IP101, LAN8720, RTL8201 or SPI |
+| `ESP32_ETHERNET_PHY_ADDR` | int | 0 | Ethernet PHY address (not used for SPI) |
 | `ESP32_ETHERNET_MDC_GPIO` | int | 23 | MDC GPIO pin |
 | `ESP32_ETHERNET_MDIO_GPIO` | int | 18 | MDIO GPIO pin |
 | `ESP32_ETHERNET_RMII_CLK_OUT_GPIO` | int | -1 | RMII clock output GPIO pin (-1 = not used) |
@@ -354,14 +360,14 @@ CONFIG_API_NANOFRAMEWORK_SYSTEM_TEXT=y
 CONFIG_ESP32_RESERVE_SPIRAM_IDF_ALLOCATION_BYTES=262144
 ```
 
-Only non-default values appear in the defconfig. Kconfig fills in the rest.
+Defconfigs may also contain explicit default-valued settings. Kconfig fills in settings that are omitted.
 
 ## CMake Integration
 
 The Kconfig system integrates with CMake through `NF_Kconfig.cmake`. During configuration:
 
-1. `scripts/nf_merge_config.py` merges the board defconfig with the optional `config/user-kconfig.conf` overlay into `build/.config`.
-2. `genconfig` produces `build/.config` and `build/nf_config.h`.
+1. `scripts/nf_merge_config.py` merges the board defconfig with the optional `config/user-kconfig.conf` overlay into the selected binary directory's `.config`.
+2. `scripts/nf_genconfig.py` generates `nf_config.h`, including zero-valued definitions for disabled boolean symbols.
 3. `NF_Kconfig.cmake` parses `.config` into CMake cache variables.
 
 Kconfig symbol names are mapped to CMake variable names automatically:
