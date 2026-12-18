@@ -158,7 +158,7 @@ steps:
 
       git clone https://github.com/nanoframework/System.IO.FileSystem.git --depth 100 -b main libs/System.IO.FileSystem
 
-      git clone https://github.com/nanoframework/System.IO.Streams.git --depth 100 -b main libs/System.IO.Streams
+      git clone https://github.com/nanoframework/System.IO.Streams.git -b main libs/System.IO.Streams
 
       git clone https://github.com/nanoframework/System.Runtime.Serialization.git --depth 100 -b main libs/System.Runtime.Serialization
 
@@ -170,19 +170,13 @@ steps:
 
       git clone https://github.com/nanoframework/System.Device.WiFi.git -b main libs/System.Device.WiFi
 
-      git clone https://github.com/nanoframework/System.Device.UsbClient.git -b main System.Device.UsbClient
-
       git clone https://github.com/nanoframework/nanoFramework.Benchmark -b main libs/nanoFramework.Benchmark 
 
       git clone https://github.com/nanoframework/nanoFramework.Graphics -b main libs/nanoFramework.Graphics
 
-      git clone https://github.com/nanoframework/nanoFramework.GiantGecko.Adc -b main nanoFramework.GiantGecko.Adc
-
       git clone https://github.com/nanoframework/nanoFramework.Hardware.Esp32 -b main libs/nanoFramework.Hardware.Esp32
 
       git clone https://github.com/nanoframework/nanoFramework.Hardware.Esp32.Rmt -b main libs/nanoFramework.Hardware.Esp32.Rmt
-
-      git clone https://github.com/nanoframework/nanoFramework.Hardware.GiantGecko -b main nanoFramework.Hardware.GiantGecko
 
       git clone https://github.com/nanoframework/nanoFramework.Json -b main libs/nanoFramework.Json
 
@@ -244,6 +238,12 @@ steps:
 
       git clone https://github.com/nanoframework/nanoFramework.MessagePack.git -b main libs/nanoFramework.MessagePack
 
+      git clone https://github.com/nanoframework/System.Threading.git -b main libs/System.Threading
+
+      git clone https://github.com/nanoframework/nanoFramework.Bluetooth.Hid.git -b main libs/nanoFramework.Bluetooth.Hid
+
+      git clone https://github.com/nanoframework/nanoFramework.EspNow.git -b main libs/nanoFramework.EspNow
+
   displayName: Clone repos of class libs
   condition: >-
     or(
@@ -254,7 +254,7 @@ steps:
 
 # clone IoT bindings repo and Samples
 - powershell: |
-      git clone https://github.com/nanoframework/nanoFramework.IoT.Device.git -b develop nanoFramework.IoT.Device
+      git clone https://github.com/nanoframework/nanoFramework.IoT.Device.git -b main nanoFramework.IoT.Device
 
       git clone https://github.com/nanoframework/Samples.git -b main Samples
   displayName: Clone IoT binding repo and Samples
@@ -285,7 +285,19 @@ steps:
     script: |
       Remove-Item -Force libs\CoreLibrary\nanoFramework.TestFramework\nanoFramework.TestAdapter.sln
       Remove-Item -Force libs\nanoFramework.M2Mqtt\nanoFramework.Mqtt.TestApps.sln
-      Remove-Item -Recurse -Force libs\CoreLibrary\nanoFramework.CoreLibrary.Benchmarks
+      Remove-Item -Force libs\CoreLibrary\nanoFramework.CoreLibrary.Benchmarks.sln
+      Remove-Item -Force libs\CoreLibrary\nanoFramework.TestFramework\nf-debugger\nanoFramework.Tools.Debugger.sln
+      Remove-Item -Force "libs\CoreLibrary\nanoFramework.TestFramework\poc\NFUnit Test DemoByReference.sln"
+      Remove-Item -Force "libs\CoreLibrary\nanoFramework.TestFramework\poc\NFUnit Test Demo.sln"
+
+      # remove sample projects from the lib solutions so they don't get built or go into the docs
+      Get-ChildItem libs -Recurse -Include *.sln, *.slnx | ForEach-Object {
+          $slnFile = $_.FullName
+          $samples = dotnet sln $slnFile list | Where-Object { $_ -match '(^|[\\/])samples?[\\/]' }
+          foreach ($proj in $samples) {
+              dotnet sln $slnFile remove (Join-Path $_.DirectoryName $proj.Trim())
+          }
+      }
 
 # install docfx helper tools
 - powershell: |
@@ -327,7 +339,7 @@ steps:
   inputs:
     command: 'run'
     projects: 'nanoFramework.IoT.Device\src\GenerateDocFxStructure'
-    arguments: '-- -d $(System.DefaultWorkingDirectory)\devicesdetails -m $(System.DefaultWorkingDirectory)\devicesimages -s nanoFramework.IoT.Device/devices -v -r https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/develop/devices -i packages,tests,bin,obj'
+    arguments: '-- -d $(System.DefaultWorkingDirectory)\devicesdetails -m $(System.DefaultWorkingDirectory)\devicesimages -s nanoFramework.IoT.Device/devices -v -r https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices -i packages,tests,bin,obj'
 
 # build the TOC and adjust the README.md
 - powershell: |
@@ -553,7 +565,7 @@ steps:
   displayName: NuGet restore all class libs
   retryCountOnTaskFailure: 3
   inputs:
-    restoreSolution: 'libs/**/*.sln'
+    restoreSolution: 'libs/**/*.@(sln|slnx)'
     feedsToUse: 'select'
 
 # Build part
@@ -602,7 +614,7 @@ steps:
     )
   retryCountOnTaskFailure: 3
   inputs:
-    solution: 'libs/**/*.sln'
+    solution: 'libs/**/*.sln;libs/**/*.slnx'
     platform: '$(buildPlatform)'
     msbuildArgs: '/p:PublicRelease=true'
     configuration: '$(buildConfiguration)'
@@ -708,7 +720,7 @@ steps:
       
       # Set the source and target strings
       $sourceString = "https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/devicesdetails"
-      $targetString = "https://github.com/nanoframework/nanoframework.IoT.Device/blob/develop/devices"
+      $targetString = "https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices"
 
       # Set the root directory where you want to perform the search and replace
       $rootDirectory = "_site/devicesdetails"
