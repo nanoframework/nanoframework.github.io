@@ -30,12 +30,12 @@ Use Kconfig symbols from `Kconfig.apis`; do not pass `-DAPI_xxx=ON`. Symbol name
 | `nanoFramework.ResourceManager` | [Package](https://www.nuget.org/packages/nanoFramework.ResourceManager/) | `CONFIG_API_NANOFRAMEWORK_RESOURCEMANAGER` |
 | `nanoFramework.Runtime.Events` | [Package](https://www.nuget.org/packages/nanoFramework.Runtime.Events/) | Hidden; auto-selected by APIs that require it |
 | `nanoFramework.Runtime.Native` | [Package](https://www.nuget.org/packages/nanoFramework.Runtime.Native/) | Always included |
-| `nanoFramework.Networking.Sntp` | [Package](https://www.nuget.org/packages/nanoFramework.Networking.Sntp/) | Hidden; auto-selected when `System.Net` and `NF_NETWORKING_SNTP` are enabled |
+| `nanoFramework.Networking.Sntp` | [Package](https://www.nuget.org/packages/nanoFramework.Networking.Sntp/) | Included when networking is enabled; hidden and auto-selected when `System.Net` and `NF_NETWORKING_SNTP` are enabled |
 | `nanoFramework.TI.EasyLink` | [Package](https://www.nuget.org/packages/nanoFramework.TI.EasyLink/) | `CONFIG_API_NANOFRAMEWORK_TI_EASYLINK`; available with TI SimpleLink |
 | `System.Device.Adc` | [Package](https://www.nuget.org/packages/nanoFramework.System.Device.Adc/) | `CONFIG_API_SYSTEM_DEVICE_ADC` |
 | `System.Device.Dac` | [Package](https://www.nuget.org/packages/nanoFramework.System.Device.Dac/) | `CONFIG_API_SYSTEM_DEVICE_DAC` |
 | `System.Device.I2c` | [Package](https://www.nuget.org/packages/nanoFramework.System.Device.I2c/) | `CONFIG_API_SYSTEM_DEVICE_I2C` |
-| `System.Device.I2c.Slave` | Included with the I2c package | `CONFIG_API_SYSTEM_DEVICE_I2C_SLAVE`; requires `CONFIG_API_SYSTEM_DEVICE_I2C` |
+| `System.Device.I2c.Slave` | Separate [nanoFramework.System.Device.I2c.Slave package](https://www.nuget.org/packages/nanoFramework.System.Device.I2c.Slave/) | `CONFIG_API_SYSTEM_DEVICE_I2C_SLAVE`; requires `CONFIG_API_SYSTEM_DEVICE_I2C` |
 | `System.Device.I2s` | [Package](https://www.nuget.org/packages/nanoFramework.System.Device.I2s/) | `CONFIG_API_SYSTEM_DEVICE_I2S` |
 | `System.Device.Gpio` | [Package](https://www.nuget.org/packages/nanoFramework.System.Device.Gpio/) | `CONFIG_API_SYSTEM_DEVICE_GPIO`; enabled by default |
 | `System.IO.FileSystem` | [Package](https://www.nuget.org/packages/nanoFramework.System.IO.FileSystem/) | `CONFIG_API_SYSTEM_IO_FILESYSTEM`; requires an available storage backend |

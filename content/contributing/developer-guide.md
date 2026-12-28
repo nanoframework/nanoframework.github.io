@@ -121,6 +121,9 @@ format = (char *)stack.Arg2().RecoverString();
 ```cpp
 // get ref to value container
 CLR_RT_HeapBlock_Array *numberGroupSizes;
+CLR_UINT32 numOfElements;
+int sixthElement;
+
 numberGroupSizes = stack.Arg6().DereferenceArray();
 
 // Check for a null array and at least six elements before dereferencing.
@@ -130,12 +133,12 @@ if (numberGroupSizes == NULL || numberGroupSizes->m_numOfElements <= 5)
 }
 
 // get number of elements
-CLR_UINT32 numOfElements = numberGroupSizes->m_numOfElements;
+numOfElements = numberGroupSizes->m_numOfElements;
 
 // get the sixth element (index 5)
 // cast necessary, because GetElement declared as CLR_INT8*, 
 // but the C# code call placed items of Int32 type into array.
-int sixthElement = *((CLR_INT32 *)numberGroupSizes->GetElement(5));
+sixthElement = *((CLR_INT32 *)numberGroupSizes->GetElement(5));
 ```
 
 ## Returning from C++ function for C# code
