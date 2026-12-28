@@ -26,7 +26,7 @@ The general rule we follow is "use Visual Studio defaults". For details check th
 12. We use language keywords instead of BCL types (i.e. `int, string, float` instead of `Int32, String, Single`, etc) for both type references as well as method calls (i.e. `int.Parse` instead of `Int32.Parse`).
 13. We use PascalCasing to name all our constant local variables and fields. The only exception is for interop code where the constant value should exactly match the name and value of the code you are calling via interop.
 14. We use ```nameof(...)``` instead of ```"..."``` whenever possible and relevant.
-15. Fields should be specified at the top within type declarations.
+15. Fields should be specified at the top within type declarations. Constants come first, then fields, starting with static fields; constructors follow the fields. Keep member order clear and consistent.
 16. Always add intellisense (the /// comments) on all the public elements, including the return type, the params.
 17. Use the *exception* to describe exceptions in the intellisense comment and **avoid** adding text to the exception you raise. This will save space on the PE code. But **do** use them is contributing to the one of the tool like nanoff.
 18. Don't forget the header, the 2 lines simplified version can be used.
@@ -52,7 +52,22 @@ namespace Example
     /// </summary>
     public class ItemCounter
     {
+        private const int MaximumRetries = 3;
+
+        private static int s_instanceCount;
+
+        private readonly int _initialCount;
         private int _count;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ItemCounter"/> class.
+        /// </summary>
+        public ItemCounter(int initialCount)
+        {
+            _initialCount = initialCount;
+            _count = initialCount;
+            s_instanceCount++;
+        }
 
         /// <summary>
         /// Gets the number of accepted items.

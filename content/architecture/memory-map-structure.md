@@ -4,6 +4,14 @@ Firmware maps flash and RAM according to the board, boot arrangement and build c
 
 ## Common regions
 
+| Region | Typical purpose |
+| --- | --- |
+| Boot firmware | nanoBooter or platform-specific boot arrangement. |
+| nanoCLR | Native runtime, selected native assemblies and drivers. |
+| Managed deployment | Flash storage for deployed managed assemblies and application data. |
+| Configuration/files | Optional target configuration or filesystem regions. |
+| RAM | Native stacks, heaps, system data and the CLR managed heap. |
+
 - **Boot firmware:** Some targets reserve flash for nanoBooter; other platforms use a different boot arrangement.
 - **nanoCLR:** Native runtime, selected libraries and drivers. Its flash region and RAM requirements are target-specific.
 - **Managed deployment:** Storage for deployed managed assemblies, distinct from the native runtime image. See [packaging and deployment](deployment.md).

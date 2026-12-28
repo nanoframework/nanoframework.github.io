@@ -26,7 +26,7 @@ Because of the underlying complexity and memory usage, multidimensional arrays a
 
 ## String.Format and numeric.ToString Functions
 
-.Net **nanoFramework** supports a subset of the [Standard numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings) (D/F/G/N/X) and [Composite formatting](https://learn.microsoft.com/en-us/dotnet/standard/base-types/composite-formatting) (left and right alignment). It does NOT support any of the [Custom numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-numeric-format-strings). UTF-8 can encode Unicode; which characters are actually displayed also depends on the output device and its fonts. The following format specifiers are supported:
+.Net **nanoFramework** supports a subset of the [Standard numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings) (D/F/G/N/X) and [Composite formatting](https://learn.microsoft.com/en-us/dotnet/standard/base-types/composite-formatting) (left and right alignment). It does NOT support any of the [Custom numeric format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-numeric-format-strings). Strings in .NET **nanoFramework** are constrained to strictly UTF-8. UTF-8 can encode Unicode, but which characters the output device can display also depends on the device and its fonts. The following format specifiers are supported:
 
 | Specifier | Examples |
 | --------- | ------- |

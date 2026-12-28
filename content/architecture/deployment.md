@@ -72,9 +72,18 @@ The various elements are selected and incorporated at different moments in the b
 
 ![Version-based references between components](../../images/architecture-deployment-versioning.png)
 
-Managed assemblies have versions and, when they call native code, depend on a matching native implementation in the firmware. Stable tooling uses native-version and checksum information. The newer v2 development implementation uses a [native contract hash](pe-file/NativeContractHash.md), but not every preview build necessarily uses that implementation. See [package, assembly and native versions](guide-version-checksums.md).
+Before deploying, the managed and native implementations must match:
 
-Before deploying, select packages compatible with the target firmware and verify that the target includes every required native component. A mismatched generation, native version or assembly reference can prevent deployment or loading. The checks and messages available depend on the extension, test adapter and firmware versions; consult their output and the [troubleshooting guide](../getting-started-guides/trouble-shooting-guide.md). Do not assume that flashing an application binary with *nanoff* provides the same checks as an IDE deployment.
+| Element | Required match |
+| --- | --- |
+| Managed assemblies | The PE format must match the firmware generation. Do not mix PE formats. |
+| Assembly references | A reference is resolved by an assembly with the same name and the same major and minor version numbers. |
+| Native methods | An assembly with native methods must have a native counterpart in the runtime with the matching native version and checksum for v1, or the matching native contract hash for v2. |
+| Native components | The firmware must include every native component required by the application. |
+
+The Visual Studio extension preview and nf-debugger deployment compatibility code check the PE format, ensure the PE files are not a mix of formats, verify native counterparts and their hashes, and resolve assembly references before deployment. At load time, the runtime rejects a native assembly whose hash does not match the firmware declaration and prevents the application from running when an assembly reference cannot be resolved. The stable extension checks the native methods checksum against the value reported by the device.
+
+*nanoff* does not perform these deployment compatibility checks; it flashes the files it is given. Always select packages compatible with the target firmware and verify the runtime native components before flashing. A mismatch can prevent deployment or application loading.
 
 ## Interdependency of tools and runtimes
 

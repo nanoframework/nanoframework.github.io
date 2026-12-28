@@ -31,12 +31,15 @@ If there are any problems with the generated release notes document, resolve tho
 
 ## Production
 
-For repositories using the shared [release-preparation template](https://github.com/nanoframework/nf-tools/blob/main/azure-pipelines-templates/prepare-release.yml), the release workflow checks out `develop`, invokes `nbgv prepare-release`, and opens a release-candidate PR to `main`. Review the repository's actual configuration and resulting version changes before proceeding.
+For repositories using the shared [release-preparation template](https://github.com/nanoframework/nf-tools/blob/main/azure-pipelines-templates/prepare-release.yml), the pipeline checks out `develop`, runs `nbgv prepare-release`, and opens a release-candidate PR to `main`. The pipeline also updates the repository version configuration and creates or updates the release branch according to the template. Review the resulting version changes and generated release notes before approval.
 
-In the Home repository, edit the vNext milestone and change it to the version number of this release.
+1. Update the vNext milestone in the Home repository to the version number of this release.
+1. In the release-candidate PR, review every package/version change and verify the draft or generated release notes. The PR's label and milestone mapping determine the release-note categories.
+1. Merge the approved release PR using the repository merge policy. The shared workflow expects a merge commit for this PR, not a squash merge.
+1. The merge of the release PR triggers the base-branch build. Review that build and the generated draft GitHub release. A draft is not public until a maintainer publishes it.
+1. Publishing the GitHub release stamps the repository with the release tag. Depending on the repository pipeline, that event or the resulting tag build can start the publication pipeline. Publishing a GitHub release or creating a tag is therefore not a substitute for checking the pipeline outcome.
+1. The shared publish template pushes packages on its configured base branch (`main` by default), subject to conditions. PR builds and version-tag builds are excluded from those package pushes. Verify the pipeline output and package feed before announcing the release.
+1. After publication, the source/versioning configuration is bumped for the next development version, including the preview tag when the repository uses one. Inspect the branch and PR produced by NBGV rather than applying a universal manual bump.
+1. Merge the resulting development/version-bump PR according to repository policy, then create a new vNext milestone in the Home repository.
 
-The release-candidate bot uses a merge commit for an approved release PR. Confirm that repository settings permit that method, review the release notes and monitor the resulting base-branch build.
-
-The shared publish template pushes packages on its configured base branch (`main` by default), subject to its conditions; it excludes PR and version-tag builds from those pushes. Publishing a GitHub release or tag is not, by itself, the package-publication trigger in this template. Verify the pipeline outcome and feed before announcing a release. NBGV preparation already performs version changes; inspect the resulting branches rather than applying a universal manual version bump.
-
-To complete this step create a new vNext milestone in the Home repo.
+Publishing behavior varies by repository. Always inspect `azure-pipelines.yml`, `version.json`, and the shared template parameters for the repository being released.

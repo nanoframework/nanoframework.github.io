@@ -1,45 +1,81 @@
 # Package, assembly and native versions
 
-An application depends on managed assemblies and, for libraries with native code, on native implementations included in the device firmware. Package versions, managed assembly versions, native versions and firmware versions serve different purposes; matching version numbers alone does not establish compatibility.
+Much of .NET **nanoFramework** consists of C# classes that call methods in native C++ assemblies. The managed assembly and its native implementation must agree on their interface. This page describes v2 PE files (`NFMRK2`, nanoCLR 2.x and later), which use a generated native contract hash. The previous generation used a native methods checksum and `AssemblyNativeVersion`; see [v1 libraries and firmware](#v1-libraries-and-firmware) at the end.
 
 ## What has to match
 
-For a stable project, use a stable-compatible extension or other build tool, firmware and libraries. Generics support is a separate **public preview**: follow the [preview guide](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) to select compatible preview firmware, Visual Studio extension and NuGet packages. The [VS Code extension](https://github.com/nanoframework/nf-VSCodeExtension) also documents stable and preview project families. Do not mix pre-generics and generics-preview libraries in the same project or solution.
+| What | Rule | Checked by |
+| --- | --- | --- |
+| An assembly that references another assembly | Same assembly name and same major and minor version numbers | NuGet/MSBuild, deployment tools and nanoCLR at load |
+| An assembly with native methods and its native implementation | Same native contract hash | Deployment tools and nanoCLR at load |
+| PE files and firmware | PE format must be one the firmware loads; do not mix formats | Deployment tools and nanoCLR at load |
 
-Confirm that the target firmware includes the native components needed by the chosen libraries. The latest firmware or package is not necessarily compatible with every target, channel or generation.
+The NuGet package version, firmware version and native contract hash are independent. Matching version numbers alone does not establish compatibility.
+
+## v2 native contract hash
+
+The metadata processor computes the hash from the managed assembly's native interface. It changes when a native `InternalCall` method is added, removed or has its signature changed, or when field layout accessible to native code changes. Native code reads and writes fields by index.
+
+Adding a managed method or class, adding a private helper, or changing a managed method body does not change the hash. Static field indexes are assembly-wide and follow type order in the PE: adding a static field or reordering types with static fields can change indexes and the hash. Assemblies without native methods have a zero hash and need no native implementation.
+
+For the algorithm and exclusions, see [Native Contract Hash](pe-file/NativeContractHash.md).
+
+### How the hash is generated
+
+The metadata processor (MDP) runs after the managed assembly builds. It generates C++ stubs for methods declared with `MethodImplOptions.InternalCall` and emits the native assembly declaration with its hash. For example, the generated declaration in the native assembly source can look like:
+
+```cpp
+const CLR_RT_NativeAssemblyData g_CLR_AssemblyNative_nanoFramework_System_IO_Hashing =
+{
+    "nanoFramework.System.IO.Hashing",
+    0x639F123B,
+    method_lookup,
+    ARRAYSIZE(method_lookup)
+};
+```
+
+The hash is also embedded in the Portable Executable (PE) file and published in the NuGet package description and tags. `method_lookup` contains entries for native methods in native-slot order; adding a managed-only method does not add an entry.
+
+### Updating a native assembly
+
+1. Build the managed assembly so MDP generates the updated stubs and hash.
+2. Copy the relevant stub changes and new hash into the corresponding `nf-interpreter` native files. Do not overwrite those files; they may contain platform or conditional code not present in the generated stubs.
+3. Implement the native method and test the managed assembly with firmware containing the matching native declaration.
+
+There is no native version to bump for v2. If the hash in the firmware declaration does not match the assembly's hash, deployment tools report the mismatch and nanoCLR refuses to load the assembly.
+
+**The native implementation must never break the contract that the managed code was built for.** Bug fixes and improvements are allowed when managed callers cannot observe a behavior change other than the improvement. The hash covers native signatures and fields, not method behavior, so it cannot detect changed argument meaning, return values, side effects or use of managed fields.
+
+If a breaking change is needed, start from the C# API: add a new API and a new native method if needed, keep the old API working, and bump the managed library version if its public API breaks. The new native method changes the hash. See the [versioning policy](../contributing/versioning-policy.md).
+
+## Assembly references and minor versions
+
+Assembly references are resolved by name and by the referenced assembly's major and minor version. Build and revision numbers are not compared. A minor version bump therefore signals a managed binary breaking change: dependent libraries and applications must be rebuilt against the new package. Native implementation changes do not use a managed package version bump when they preserve the managed contract.
+
+## NuGet package versions and native tags
+
+Class-library repositories use Nerdbank.GitVersioning (NBGV). The repository's `version.json` sets the version prefix, while NBGV generates the commit height for package versions. The height increases with commits; it is not necessarily a build number that starts at 1 or increases by exactly 1. Update the version prefix for a managed breaking change according to the library's release policy.
+
+Packages for libraries with native code include the required native contract hash in their description and an `nfnc-0x...` tag. For example:
+
+- Description: *This package requires a target with mscorlib native contract hash 0x532E6934.*
+- Tag: `nfnc-0x532E6934`
+
+Packages carrying the same native tag were built against the same native contract. Compare the package's tag with the native assembly hash in the target firmware to find compatible artifacts.
+
+Class-library pull request CI compares the generated hash with the latest published package and flags a change that requires the corresponding native declaration in `nf-interpreter` to be updated before package release.
+
+## Firmware versions and native assemblies
+
+Firmware versions are independent of assembly versions. Each firmware package publishes a `native_assemblies.json` containing the native assembly names and hashes, target name and nanoCLR version. The device reports the same native assembly information; Visual Studio Device Explorer's **Device Capabilities** view also displays it.
 
 ## v1 libraries and firmware
 
-In the stable toolchain, the native implementation is identified by a native version and a native methods checksum. A managed library can specify the required native version with `AssemblyNativeVersion`. This version is separate from the managed assembly and NuGet package versions. The target's available native assemblies and versions can be inspected with **Device Capabilities** in Visual Studio Device Explorer.
+The previous generation used a native methods checksum and a separate native version:
 
-The [native-version explanation](https://www.nanoframework.net/nuget-assembly-and-native-versions/) describes how the native version is recorded and published. The current [metadata processor checksum implementation](https://github.com/nanoframework/metadata-processor/blob/main/MetadataProcessor.Shared/Utility/NativeMethodsCrc.cs) and [native stub template](https://github.com/nanoframework/metadata-processor/blob/main/MetadataProcessor.Shared/SkeletonGenerator/SkeletonTemplates.cs) show the generated checksum, lookup table and native version.
+- nanoCLR 1.x firmware and v1 PE files use the native methods checksum and `AssemblyNativeVersion`. A library maintainer set the `AssemblyNativeVersion` attribute and bumped it when the checksum changed, following that library's release process.
+- nanoCLR 2.x and later load v2 PE files (`NFMRK2`) and use the native contract hash. They do not load v1 PE files.
+- Deployment tools infer the PE format from the device's nanoCLR version. They prevent mixed-format deployments and report when libraries and firmware belong to different generations.
+- A v1 checksum or native version is not comparable to a v2 contract hash. Use the marker and tooling appropriate for the firmware generation.
 
-The checksum is not a complete proof of native compatibility: it cannot establish that native code behaves correctly or that every managed field layout used by native code is unchanged. Review those changes and test the matching firmware and libraries together.
-
-## v2 generics-preview libraries and firmware
-
-The public preview requires a generics-enabled firmware image, compatible build/deployment tools and corresponding preview libraries. Not every target or library necessarily has a preview build. Check the [preview guide](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) for availability and Visual Studio installation constraints before migrating.
-
-The [development metadata processor](https://github.com/nanoframework/metadata-processor/blob/83916c23fee35cb01996f63cd62fb35321736425/MetadataProcessor.Shared/Utility/NativeContract.cs) and [development runtime](https://github.com/nanoframework/nf-interpreter/blob/0d008f09a4ccded8674a7643d3617476b4e5604d/src/CLR/Startup/CLRStartup.cpp) implement a **native contract hash** for v2. This replaces the v1 native methods checksum and separate native-version comparison in this implementation. It does not imply that every preview release implements the same mechanism: the [PE format reference](pe-file/index.md) describes an older, explicitly pinned preview layout.
-
-### How the v2 native contract hash works
-
-- The metadata processor computes a CRC32 over the assembly name, the native method names and signatures, and the names, types and indexes of included fields used by generated native stubs. The algorithm is identified by the tag `nfNativeContract/3`. Managed method bodies are not hashed.
-- Native methods are sorted by their generated class and method names and assigned dense slots. The PE method record stores the slot, and the generated native lookup table uses the same slot order.
-- The processor writes the hash into the PE header and the generated native assembly declaration. Assemblies without native methods receive a zero hash and do not require a native implementation.
-- At load time, the runtime compares the PE hash with the registered native assembly's hash. It rejects a mismatch and also rejects a nonzero hash when the firmware has no native implementation for that assembly.
-
-The hash detects many native-interface and field-layout changes, but CRC32 collisions are possible. A match does not prove that native code behaves correctly or that all external dependencies are compatible. See [Native Contract Hash](pe-file/NativeContractHash.md) for the algorithm, exclusions and field-index caveats.
-
-Managed assembly and package versions remain distinct from the native contract hash. A native implementation can change without altering the hash if its contract stays the same, but it must preserve the behavior expected by managed callers.
-
-## Process to update a native assembly
-
-When modifying a library with native code:
-
-1. Select the library, metadata processor, tools and firmware sources for the same generation and compatible release.
-1. Build the managed library and regenerate its native stubs. Compare the generated declarations, field indexes and lookup table with the firmware implementation; retain the generated order and, where required by the selected generation, placeholders.
-1. Apply the generated changes without overwriting hand-written native code. For v1, follow the repository's `AssemblyNativeVersion` policy. For the v2 hash implementation described above, use the newly generated contract hash and dense table instead of manually choosing a native version.
-1. Rebuild the firmware and managed library together. Deploy matching artifacts and test them on the relevant target, including behavior that the checksum or hash cannot verify.
-
-See the [developer guide](../contributing/developer-guide.md#how-to-call-native-code-from-managed-code) for the stub workflow and the [versioning policy](../contributing/versioning-policy.md) for compatibility guidance.
+For the previous-generation workflow, see the [native-version explanation](https://www.nanoframework.net/nuget-assembly-and-native-versions/).

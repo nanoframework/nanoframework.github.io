@@ -9,7 +9,7 @@ This document describes how .NET **nanoFramework** handles Date & Time and the a
 Time (and date) is fundamental for the inner works of .NET **nanoFramework**. But an application running on top of it can make use of it, or not, thus making relevant the discussion and evaluation of the related features and associated code.
 Because .NET **nanoFramework** runs on constrained resources platforms inclusion of features that increase both RAM and FLASH usage has to be considered and evaluated.
 
-Desktop .NET supports local and UTC times and conversions between them. Supporting local time requires additional facilities such as timezone data and daylight-saving rules.
+Supporting local time would require an API to set the platform timezone, data for a very large number of timezones, handling of daylight-saving changes, and conversion between the different kinds. All of this adds RAM and FLASH usage that .NET nanoFramework cannot spare.
 
 Considering all the above, .NET **nanoFramework** addresses this matter providing the _absolute minimal viable_ options.
 The nanoFramework [`DateTime` API](https://docs.nanoframework.net/api/System.DateTime.html) treats values as UTC. There is no support for `DateTime.Kind.Local`, setting timezone or converting to/from the different kinds.
@@ -17,9 +17,11 @@ If an application requires this, it has to implement it at its own level.
 
 ## Time source
 
-Constructing a `DateTime` from explicit fields or ticks creates the specified value; it does not read a clock. `DateTime.UtcNow` reads the platform's current time, which must be set or synchronized for meaningful wall-clock values.
+- ChibiOS targets use the hardware RTC for wall-clock time when `NF_FEATURE_RTC` is enabled in Kconfig. Without it, they derive the time from the system tick. Current ChibiOS defconfigs enable `NF_FEATURE_RTC`.
+- ESP32 targets always use the ESP-IDF system time from `gettimeofday`; the `NF_FEATURE_RTC` option does not change that behavior.
+- TI SimpleLink targets use the TI-RTOS `Seconds` module.
 
-The clock and elapsed-time implementation depends on the target and RTOS; CMSIS SysTick is not a framework-wide requirement. An available hardware [RTC](https://en.wikipedia.org/wiki/Real-time_clock) can provide a wall-clock source on supported targets. Board designers should check the target's RTC implementation and `NF_FEATURE_RTC` configuration rather than assuming that every port uses the same source.
+Independently of the platform wall-clock source, CLR internals such as timers, timeouts and GC timings use the system tick as their time base.
 
 ## RTC and hardware
 

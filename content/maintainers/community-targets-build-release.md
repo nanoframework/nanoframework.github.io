@@ -8,7 +8,7 @@ This document describes the recipe to setup the build and publish of new Communi
 
 The build of each of the Community targets is a job in Azure Pipelines yaml.
 
-For the STM32 board-job template, check `[x] <targetBoard>` for each desired target in the PR description, or `[x] BUILD ALL` for all targets. Unchecked boxes do not trigger the corresponding build.
+For each board-job template, check `[x] <targetBoard>` for each desired target in the PR description, or `[x] BUILD ALL` for all targets. This selection mechanism applies to the community-target build templates, not only STM32. Unchecked boxes do not trigger the corresponding build.
 
 ## Setup the build for a new target
 

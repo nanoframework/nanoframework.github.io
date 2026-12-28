@@ -8,7 +8,7 @@ This document introduces the hardware abstraction layer (HAL) and platform abstr
 
 The HAL and PAL provide native interfaces between the CLR and target-specific hardware, RTOS and SDK implementations. For example, the PAL exposes interfaces for time, GPIO, events and block storage; the selected target and platform supply the implementations and configuration used by its firmware. These interfaces are native firmware interfaces, not the managed C# APIs themselves. A managed library can call native implementations through [interop](nanoclr-stub-args.md).
 
-The exact division of responsibilities varies by platform. Do not assume that a ChibiOS driver, pin map or transport applies to ESP32, ThreadX or another target.
+The exact division of responsibilities varies by platform. Each RTOS platform has its own HAL/PAL implementation, drivers, pin maps and transports. ChibiOS, ESP32 and ThreadX implementations are not shared between platforms.
 
 ## Finding an implementation
 

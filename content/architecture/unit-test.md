@@ -8,7 +8,7 @@ nanoFramework test platform is relaying on Visual Studio test platform (vstest) 
 
 In short, vstest offers extensibility for an integration into Visual Studio but as well as in command line for capacity to run on pipelines. We've been building a specific component, `nanoFramework.TestAdapter` for this purpose. It does implement the 2 interfaces described into the detailed information and a third one to use specific parameters like time out, if the tests has to run on real hardware or in the Win32 nanoCLR. The architecture is the exact same if the tests are on the Win32 nanoCLR or done on real hardware. The only difference is the output console which in the case of a real hardware is pulled from the serial debug port.
 
-One interface is `ITestDiscoverer`, which Visual Studio uses to gather tests. The adapter finds the `.nfproj` and parses C# files for nanoFramework test attributes, then returns the discovered tests.
+One interface is `ITestDiscoverer`, which Visual Studio uses to gather tests. vstest calls the adapter for each build and passes the generated DLL or executable and build context. The adapter finds the `.nfproj`, parses C# files for nanoFramework test attributes and returns the discovered tests to vstest.
 
 Start with the runsettings supplied by the selected TestFramework package. The [v3.0.87 template](https://github.com/nanoframework/nanoFramework.TestFramework/blob/v3.0.87/source/runsettings/nano.runsettings) uses `net48` and `x64` for the host runner; those values are not firmware targets. See [running tests](../unit-test/running-tests.md) for Visual Studio settings selection and device configuration.
 
@@ -34,7 +34,9 @@ Start with the runsettings supplied by the selected TestFramework package. The [
 
 Visual Studio will then display them. In this case, they are still not run once discovered except if you've selected this option.
 
-When tests are run, `ITestExecutor` invokes the configured nanoCLR or deploys assemblies to hardware. The launcher uses reflection to load the test assembly and execute setup, tests and cleanup. The available executable and its distribution depend on the adapter version; see the [released adapter](https://github.com/nanoframework/nanoFramework.TestFramework/blob/v3.0.87/source/TestAdapter/Executor.cs) and its settings.
+When tests are run, `ITestExecutor` receives the selected test list and deploys or launches it. For hardware, the adapter deploys `UnitTestLauncher`, `mscorlib` and `nanoFramework.TestFramework` with the test assembly, while the Win32 nanoCLR receives the corresponding assemblies and executable as a process. The `UnitTestLauncher` uses reflection to load the test assembly and execute setup, test and cleanup methods.
+
+The `UnitTestLauncher` must be built and deployed in Debug configuration. An optimized build cannot produce the console output that the test adapter needs to read.
 
 The adapter parses the launcher output. For hardware, enable `IsRealHardware` and set `RealHardwarePort` to the connected device's port, or leave it empty to use device detection.
 

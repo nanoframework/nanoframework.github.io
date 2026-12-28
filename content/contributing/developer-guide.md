@@ -19,9 +19,13 @@ AI output can be plausible but incorrect, outdated or unsuitable for embedded de
 
 Managed libraries call native methods declared with `MethodImpl(MethodImplOptions.InternalCall)`. Native code can also access managed fields by index, so changes on either side need compatibility review.
 
-Use matching library, firmware and metadata-processor generations. Stable libraries use a native methods checksum and an `AssemblyNativeVersion`; follow the library's release process for updating its native version and generated declarations. The generics-enabled toolchain is a separate [public preview](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md) with its own prerequisites. The newer v2 development implementation uses a generated [native contract hash](../architecture/pe-file/NativeContractHash.md) and dense native slots; verify that the selected preview components use matching implementations.
+Use matching library, firmware and metadata-processor generations.
 
-The checksum alone does not verify native behavior or all field-layout dependencies. Keep existing managed callers compatible, review changes to native behavior and test the matched firmware and library. See [package, assembly and native versions](../architecture/guide-version-checksums.md) and the [versioning policy](versioning-policy.md).
+For v2, the metadata processor generates a native contract hash from native method signatures and managed fields accessed by native code. Adding managed methods or changing their bodies does not change the hash. Adding or reordering static fields can change assembly-wide indexes and the hash. There is no native version to bump; regenerate the stubs and update the native declaration when the contract changes.
+
+The native implementation must preserve the behavior expected by existing managed callers. The hash cannot detect a behavior change in native code, nor does it cover every dependency or prove correctness. A breaking change starts in the C# API: add a new API and a new native method if needed, keep the old API working, and bump the managed package version if its public contract breaks.
+
+For stable v1, the native interface uses a native methods checksum and the `AssemblyNativeVersion` attribute, maintained according to the library's release policy. This is separate from the managed assembly/package version and is not interchangeable with the v2 hash. See [package, assembly and native versions](../architecture/guide-version-checksums.md) and the [versioning policy](versioning-policy.md).
 
 ## How to call native code from managed code
 

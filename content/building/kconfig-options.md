@@ -92,6 +92,8 @@ python -m menuconfig
 python -m savedefconfig --out targets/ESP32/defconfig/MY_BOARD_defconfig
 ```
 
+`my-board.config` remains in the repository root and is not git-ignored, so remove it or do not submit it unless it is intentionally part of the change. Saving with `savedefconfig` removes header comments and reorders symbols in an existing defconfig, so a saved defconfig may produce a noisy diff. `KCONFIG_CONFIG` remains set in the shell for subsequent commands.
+
 ### Modifying an existing target configuration
 
 First configure the target preset, set `KCONFIG_CONFIG` to its binary-directory `.config`, and run `python -m menuconfig` as above. To make the changes part of the shared board configuration instead of a local overlay, save and review a minimal defconfig:
@@ -287,7 +289,10 @@ Available when `ESP32_ETHERNET_SUPPORT` is enabled.
 
 | Kconfig Symbol | Type | Default | Description |
 |---|---|---|---|
-| `ESP32_ETHERNET_INTERFACE` | string | LAN8720 | Selected interface: IP101, LAN8720, RTL8201 or SPI |
+| `ESP32_ETHERNET_PHY_IP101` | bool | n | Select the IP101 Ethernet PHY |
+| `ESP32_ETHERNET_PHY_LAN8720` | bool | n | Select the LAN8720 Ethernet PHY |
+| `ESP32_ETHERNET_PHY_RTL8201` | bool | n | Select the RTL8201 Ethernet PHY |
+| `ESP32_ETHERNET_SPI` | bool | n | Select an SPI Ethernet interface |
 | `ESP32_ETHERNET_PHY_ADDR` | int | 0 | Ethernet PHY address (not used for SPI) |
 | `ESP32_ETHERNET_MDC_GPIO` | int | 23 | MDC GPIO pin |
 | `ESP32_ETHERNET_MDIO_GPIO` | int | 18 | MDIO GPIO pin |
