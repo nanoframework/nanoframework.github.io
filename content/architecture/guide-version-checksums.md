@@ -61,6 +61,8 @@ Packages for libraries with native code include the required native contract has
 - Description: *This package requires a target with mscorlib native contract hash 0x532E6934.*
 - Tag: `nfnc-0x532E6934`
 
+The package `.nuspec` files generate this tag with `nfnc-$nativeContractHash$`. The class-library checksum template in `nf-tools` relies on this tag to find the native contract hash in published packages.
+
 Packages carrying the same native tag were built against the same native contract. Compare the package's tag with the native assembly hash in the target firmware to find compatible artifacts.
 
 Class-library pull request CI compares the generated hash with the latest published package and flags a change that requires the corresponding native declaration in `nf-interpreter` to be updated before package release.

@@ -12,6 +12,12 @@ Firmware maps flash and RAM according to the board, boot arrangement and build c
 | Configuration/files | Optional target configuration or filesystem regions. |
 | RAM | Native stacks, heaps, system data and the CLR managed heap. |
 
+### Schematic overview
+
+The diagram groups common contents by memory type. It is illustrative only; it does not define a universal region order, size or address map.
+
+![Schematic grouping of possible flash and RAM contents; not to scale or address order.](../../images/memory-map-structure.svg)
+
 - **Boot firmware:** Some targets reserve flash for nanoBooter; other platforms use a different boot arrangement.
 - **nanoCLR:** Native runtime, selected libraries and drivers. Its flash region and RAM requirements are target-specific.
 - **Managed deployment:** Storage for deployed managed assemblies, distinct from the native runtime image. See [packaging and deployment](deployment.md).
@@ -27,6 +33,10 @@ In the non-debug `ST_NUCLEO64_F091RC` configuration, the [nanoBooter linker scri
 By contrast, the [Pico RP2040 linker script](https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ChibiOS/PICO_RP2040/nanoCLR/RP2040_CLR.ld) defines separate configuration, deployment and LittleFS regions. Always check the selected target and firmware revision before using addresses.
 
 ## Inspecting or changing a map
+
+Follow this target-specific check, looping back to the selected configuration if the generated map does not match the expected layout:
+
+![Flowchart for checking a target memory map, from selecting the build configuration through linker and storage checks to verifying the generated map and target behavior.](../../images/memory-map-investigation.svg)
 
 1. Find the target's nanoBooter and nanoCLR linker scripts and the CMake configuration that selects them. Some targets use alternative debug scripts or platform-specific partition files.
 2. Check the storage driver's block ranges and erase-block boundaries as well as linker addresses. A linker region alone does not establish how a flashing tool erases it.
