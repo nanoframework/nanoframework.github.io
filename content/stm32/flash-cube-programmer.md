@@ -24,7 +24,7 @@ There are two images to be flashed in the target, one for nanoBooter and another
 1. Navigate to the "Erasing and Programming" view.
     >![Erasing and Programming](../../images/stm32/stm32-cube-programmer-programing-menu.jpg)
 
-1. If a full chip erase is required for the selected firmware, back up any data first: it erases user flash, including existing firmware and stored data. Perform a "full chip erase" only after confirming the target and erase scope.
+1. Before programming, choose an erase strategy. A full-chip erase erases all user flash, including existing firmware and stored data, so back up data first and confirm the target and erase scope. If you skip the full-chip erase, explicitly erase every flash sector containing addresses used by either `nanoBooter.hex` or `nanoCLR.hex`. Use the selected target's flash layout and the HEX address ranges to identify the affected sectors, erase them before programming either image, and back up any data stored in them. The "Skip flash erase before programming" check box only skips automatic erasure; it does not erase sectors.
     >![Full chip erase](../../images/stm32/stm32-cube-programmer-full-chip-erase.jpg)
 
 1. Load the `nanoBooter.hex` file from the package by clicking the "Browse" button. Make sure you tick the "Run after programming" and "Skip flash erase before programming" check boxes and hit "Start Program..." button. After the upload completes, the MCU is reset and the nanoBooter image runs. You can check the success of the operation watching for a slow blink pattern on the LED. Congratulations, you now have a board running nanoFramework's booter!

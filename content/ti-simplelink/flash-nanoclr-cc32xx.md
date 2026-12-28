@@ -22,7 +22,7 @@ The following is a development-board procedure for **CC3220SF-LAUNCHXL**, not a 
 1. After the connection with the target is successfully established the device status and capabilities will be listed at the top right corner.
 1. Click **Burn**, then follow the **Program Image** prompt to generate and program the image.
 ![uniflash-project-loaded-screen](../../images/ti/ti-uniflash-dev-caps-and-burn.png)
-1. After programming succeeds, disconnect power, move the SOP jumper to the first pair (position 0, SOP[2:0] = `000`), reconnect power and reset the board. Check Visual Studio Device Explorer for the nanoFramework device.
+1. After programming succeeds, disconnect power, remove the SOP jumper (SOP[2:0] = `000`), reconnect power and reset the board. Check Visual Studio Device Explorer for the nanoFramework device.
 
 ## Prepare a Uniflash project for a CC32xx board
 
