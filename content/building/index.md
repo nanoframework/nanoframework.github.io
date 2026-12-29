@@ -1,6 +1,7 @@
 # Building .NET **nanoFramework**
 
 * [Building .NET **nanoFramework** firmware](build-instructions.md)
+* [Building Raspberry Pi Pico firmware](build-pico.md)
 * [Build using local source for RTOS](rtos-source-for-build.md)
 * [CMake presets](cmake-presets.md)
 * [Kconfig target configuration](kconfig-options.md)

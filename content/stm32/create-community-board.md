@@ -2,6 +2,8 @@
 
 This article will explain what needs to be adjusted to create a community board for STM32 based processors.
 
+The examples are based on the [PybStick2x community target](https://github.com/nanoframework/nf-Community-Targets/tree/main/ChibiOS/PybStick2x), not universal STM32 settings. Verify the selected MCU datasheet, board schematic, firmware revision and actual peripheral configuration before applying them. Stable ports do not require the separate [generics preview](https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md).
+
 ## Start with a similar board
 
 Find a board that is close to your board. Check both the official boards and the community boards.
@@ -13,6 +15,8 @@ It is important to find the same MCU or a close one. Once done, copy/paste the f
 ## Create your project in CMakeUserPresets.json
 
 Create a proper section in your `CMakePresets.json` and `CMakeUserPresets.json`. Reuse the one from the board you're starting. Use the exact same settings as the recommended ones to build it. Just to make sure all is OK, build it with the exact same settings as the board you have cloned. This will ensure you're starting with a clean state.
+
+Current ChibiOS targets can select a target `defconfig` with `NF_TARGET_DEFCONFIG` in their preset; enable required APIs and features in that Kconfig configuration. See the [PybStick2x preset](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/PybStick2x/CMakePresets.json) and [defconfig](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/PybStick2x/defconfig). Source files being present does not mean an API is enabled.
 
 > Tip: you can use the [dev containers](../building/using-dev-container.md) to avoid having to clone all the source repositories and build in a safe always working environment.
 
@@ -120,7 +124,7 @@ you have then **2 files** to adjust with the exact same settings. `nanoCLR/mcuco
 
 Build your target and deploy it. See [how to flash a target using STM 32 Cube Programmer](./flash-cube-programmer.md) (you'll have to install the tool).
 
-> Note: even if you get an error message about not being able to start the program, disconnect and reconnect your board, if it does show up in Visual Studio in the Device Explorer nanoFramework extension, it means all went well. Some DFU may have been reflashed compared to the original and may have a weird behavior.
+> If a tool reports an error, investigate its full message and verify the programmed images and target connection. Device Explorer detection alone does not establish that every programming step succeeded.
 
 If you get a deployment error, try the deployment again.
 
@@ -199,7 +203,7 @@ Here are the values to use:
 ### PUPDR
 
 - PIN_PUPDR_FLOATING for anything that is output or I2C, SPI, UART or defined like clock.
-- PIN_PUPDR_PULLUP for the rest which should be only normal GPIO, non yet defined PWM or equivalent.
+- Choose pull-up, pull-down, floating or analog mode for other pins according to the MCU datasheet, board circuitry and desired power consumption.
 
 ### ODR
 
@@ -208,7 +212,7 @@ This is the initial state of the pin:
 - PIN_ODR_LOW for leds, ADC and other elements like that.
 - PIN_ODR_HIGH for the rest.
 
-> Tip: Any unused pin should be input pull-up high
+> There is no universal unused-pin pull configuration; check the MCU datasheet and board electrical requirements.
 
 ### AFRL and AFRH
 
@@ -248,16 +252,16 @@ The LINE section will create GPIO for internal native level usage. For example i
 
 ## ADC
 
-The file to add or adjust is `target_windows_devices_adc_config.cpp`.
+For this target the file to add or adjust is `target_system_device_adc_config.cpp`.
 
 For ADC, those are indexed based. You can add as many channels as available, just make sure you document them properly as they won't match the channel number. As you'll see in the example below, the order is not necessary related to the available ADC, it is your own choice.
 
-Also for ADC, for STM32  devices you have 3 additional channels which you can add at the end, those are respectively the board temperature (which is kot accurate in absolute but OK when relative measure is done), the reference voltage at 1.21V and the battery voltage. What you will measure for those is, like for any other channel the raw value. By convention, those 3 additional sensors are always at the end of the first ADC.
+Some STM32 devices expose internal temperature, reference and battery channels. Availability, ADC selection, calibration and reference voltage are MCU-specific; check the exact datasheet and target implementation. Values are raw conversions, not automatically calibrated temperatures or voltages.
 
 The file look like that:
 
 ```cpp
-const NF_PAL_ADC_PORT_PIN_CHANNEL AdcPortPinConfig[] = {
+const NF_PAL_ADC_PORT_PIN_CHANNEL c_AdcPortPinConfig[] = {
 
     // ADC1
     {1, GPIOA, 2, ADC_CHANNEL_IN2},
@@ -273,12 +277,12 @@ const NF_PAL_ADC_PORT_PIN_CHANNEL AdcPortPinConfig[] = {
     {1, NULL, 0, ADC_CHANNEL_VBAT},
 };
 
-const int AdcChannelCount = ARRAYSIZE(AdcPortPinConfig);
+const int c_AdcChannelCount = ARRAYSIZE(c_AdcPortPinConfig);
 ```
 
 ## SPI
 
-Make sure you add your SPI channels in the file `target_windows_devices_spi_config.cpp`.
+Make sure you add your SPI channels in the file `target_system_device_spi_config.cpp`.
 
 Here is how it looks like to add SPI1:
 
@@ -307,7 +311,7 @@ If the MCU  you're using is the same as one of the existing board, then the rest
 
 ## I2C
 
-The process is the same as for SPI. The file to add or adjust is `target_windows_devices_i2c_config.cpp`. Here is an example with 2 I2C channels:
+The process is the same as for SPI. The file to add or adjust is `target_system_device_i2c_config.cpp`. Here is an example with 2 I2C channels:
 
 ```cpp
 //////////
@@ -323,10 +327,10 @@ The process is the same as for SPI. The file to add or adjust is `target_windows
 I2C_CONFIG_PINS(1, GPIOB, GPIOB, 8, 9, 4)
 
 //////////
-// I2C1 //
+// I2C2 //
 //////////
 
-// pin configuration for I2C1
+// pin configuration for I2C2
 // port for SCL pin is: GPIOB
 // port for SDA pin is: GPIOB
 // SCL pin: is GPIOB_10
@@ -348,7 +352,7 @@ Make sure as well the channels are TRUE in the `mcuconf.h` files. Here is an exa
 
 ## UART
 
-The same principle exist for UART. Both `target_windows_devices_serialcommunication_config.h` and `target_windows_devices_serialcommunication_config.cpp` need to be adjusted.
+The same principle exists for UART. For this target, adjust `target_system_io_ports_config.h` and `target_system_io_ports_config.cpp`.
 
 This is how to add UART2 in the header file:
 
@@ -366,33 +370,21 @@ And in the CPP file:
 
 // pin configuration for UART2
 // port: GPIOA
-// TX pin: is GPIOA 15
-// RX pin: is GPIOA 10
+// TX pin: is GPIOA 2
+// RX pin: is GPIOA 3
 // GPIO alternate pin function is 7 (see "Table 9. Alternate function mapping" in STM32F411xC and STM32F411xE datasheet)
 UART_CONFIG_PINS(2, GPIOA, GPIOA, 2, 3, 7)
 
-// buffers
-// buffers that are R/W by DMA are recommended to be aligned with 32 bytes cache page size boundary
-// because of issues with cache coherency and DMA (this is particularly important with Cortex-M7 because of cache)
-#if defined(__GNUC__)
-__attribute__((aligned (32)))
-#endif
-uint8_t Uart2_TxBuffer[UART2_TX_SIZE];
-#if defined(__GNUC__)
-__attribute__((aligned (32)))
-#endif
-uint8_t Uart2_RxBuffer[UART2_RX_SIZE];
-
 // initialization for UART2
-UART_INIT(2, UART2_TX_SIZE, UART2_RX_SIZE)
+UART_INIT(2)
 
 // un-initialization for UART2
 UART_UNINIT(2)
 ```
 
-The specificity is that you cannot use UART1. All others can be used. Make sure do document this properly for your users.
+UART availability depends on the target and debug transport. For example, [Nucleo F411 exposes UART1](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_NUCLEO64_F411RE_NF/target_system_io_ports_config.cpp), while other boards reserve a UART for debugging. Do not assign a reserved transport to an application.
 
-> Tip: you can add more than 1 additional UART, in most cases for STM32, either UART2 or 6 are used. They'll show up as COM2, COM6 on the managed side.
+> Document the mapping between the configured native UART and the managed `System.IO.Ports` COM name for the selected target; do not assume the names always match.
 
 ## SD Card
 
@@ -411,7 +403,7 @@ Add or adjust the existing file `target_windows_storage_config.h`. You'll have t
 
 The LINE **must** exist and be properly setup in the board.h file.
 
-Add a file `ff.conf`, copy/paste it from another STM32 board. All the settings in this file should be fine.
+For a target using FatFs, adapt `ffconf.h` from a compatible current target and review its settings for the storage hardware and firmware.
 
 If the section does not exist, add it in file `nanoCLR\mcuconf.h`:
 
@@ -430,17 +422,15 @@ If the section does not exist, add it in file `nanoCLR\mcuconf.h`:
 
 ## adjust your variant accordingly
 
-For the various API make sure you have the proper API. You need some special one for the card.
-
-Before `Windows.Devices` namespaces will be removed you need both the `Windows.Devices` **and** `System.Devive` namespaces.
+Enable the relevant current `System.Device`, `System.IO.Ports` and storage APIs and their hardware dependencies in the target `defconfig`. Check the selected target's implementation rather than enabling legacy `Windows.Devices` namespaces by default.
 
 > Tip: do not try to adjust everything at the same time, make baby steps if it's your first board. Add SPI then I2C then UART and finish wby the SD Card. Test the image at every build, adjust any error at every stage.
 
 ## Create an extension for your board
 
-Make it easy for your user to create an SPI device or I2C or anything else. Also create a mapping with the board pin, the names. Make it easy for ADC. Use enums if you want. Place your code in the folder `managed_helpers`. Add a nuspec file. You can find a great example in the [ST_STM32F769I_DISCOVERY package.nuspec](https://github.com/nanoframework/nf-interpreter/blob/develop/targets/ChibiOS/ST_STM32F769I_DISCOVERY/managed_helpers/package.nuspec).
+Make it easy for your user to create an SPI device or I2C or anything else. Also create a mapping with the board pin, the names. Make it easy for ADC. Use enums if you want. Place your code in the folder `managed_helpers`. Add a nuspec file. See the [PybStick2x managed helpers](https://github.com/nanoframework/nf-Community-Targets/tree/main/ChibiOS/PybStick2x/managed_helpers).
 
-He is an extract of of function definition for a board extension class:
+Here is an illustrative extract of a board extension class; add the required `System` and `System.Device.Spi` imports and the rest of the board mappings:
 
 ```csharp
 namespace nanoFramework.Targets.Community.PybStick2x
@@ -497,7 +487,8 @@ namespace nanoFramework.Targets.Community.PybStick2x
                     return PinNumber('A', 2);
                 case 10:
                     return PinNumber('A', 3);
-                // More code and more cases
+                default:
+                    throw new ArgumentException();
             }
         }
 

@@ -10,7 +10,7 @@ With the help of Neshtec-Control, the energy supplier can monitor the system rem
 
 The interface conversion by Neshtec-Control takes place between the two communication protocols Modbus and IEC 60870-5-104. The Neshtec-Control has a modular structure and thus enables the project-specific use of different I/O modules, which are available abstractly on the application level through the .NET nanoFramework. In combination with the high reliability of the framework and information security functions, this enables an increase in efficiency in terms of costs and implementation time for Nesstec projects.
 
-Checkout these photos bellow.
+Check out the photos below.
 
 ![Aerial view of the plant](../../images/case-studies/solar-power-plant-remote-monitoring/solar-plant-00.png)
 *Aerial view of the plant*

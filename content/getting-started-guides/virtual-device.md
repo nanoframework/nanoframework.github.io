@@ -38,6 +38,14 @@ The virtual device has implemented most of the libraries and APIs that do not re
 
 ## Usage
 
+To install the standalone tool, use the .NET SDK:
+
+```console
+dotnet tool install --global nanoclr
+```
+
+To update an existing installation, run `dotnet tool update --global nanoclr`. Select a nanoCLR and library family compatible with your project.
+
 Once the tool is installed, you can call it by using its command `nanoclr`, which is a short version of the name to ease typing.
 
 ```console

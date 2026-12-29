@@ -11,23 +11,28 @@ The purpose of the configuration files collections is to create a CMake package 
 
 ## Reasoning
 
-The sources from ChibiOS can be downloaded from their GitHub mirror repository or, if already available in the build machine, can be copied to the build folder.
-When invoking CMake these options are passed specifying ```RTOS=CHIBIRTOS``` and ```CHIBI_SOURCE=path-to-the-local-repository-folder```.
+The sources can be fetched from the configured Git repository or used directly from a local tree. Select a ChibiOS board preset; its Kconfig defconfig selects the RTOS. To use a local tree, set `CHIBIOS_SOURCE_FOLDER` in the local tools configuration or pass it to CMake. See [local RTOS sources](../rtos-source-for-build.md).
 
 _Note: when specifying the location of a local clone make sure that the correct branch is checked out._
 
 ## Workflow
 
 ChibiOS HAL is based on _boards_. The collection of supported boards and the respective configurations live in hal/boards directory.
-.NET **nanoFramework** includes an 'overlay' for ChibiOS were supported boards can be added. This collection is also checked for the target board. The collection of supported boards and the respective configurations implemented in the 'overlay' live in /targets/CMSIS-OS/ChibiOS/nf-overlay/os/hal/boards directory.
+.NET **nanoFramework** includes an overlay for ChibiOS where supported boards can be added, under `targets/ChibiOS/_nf-overlay/os/hal/boards`.
 
 A .NET **nanoFramework** target can also include the ChibiOS board definitions. This is the advisable approach for OEM boards.
 In this case the board.c and board.h files have to be included right in the target directory.
 
-Support for each board in .NET **nanoFramework** is required. This is were the configuration details and components/features are specified and/or configured. CMakes checks if the target board is available in the targets collection. The collection of board support is at /targets/CMSIS-OS/ChibiOS.
+When configuring, CMake searches for board definition files (`board.c` and `board.h`) for `TARGET_BOARD` in this order:
 
-After successfully finding the board support in both ChibiOS and .NET **nanoFramework** targets, CMake checks the TARGET_SERIES in the list of supported series in order to figure out the series for later use. Please check the code at [FindCHIBIOS.cmake](https://github.com/nanoframework/nf-interpreter/blob/main/CMake/Modules/FindChibiOS.cmake) for details.
-(NOTE: the current code has been validated for STM boards only)
+1. The nanoFramework overlay: `targets/ChibiOS/_nf-overlay/os/hal/boards/<TARGET_BOARD>`.
+2. The target folder: `targets/ChibiOS/<TARGET_BOARD>`.
+3. Community targets: `targets-community/ChibiOS/<TARGET_BOARD>`.
+
+For locations 2 and 3, when the folder exists but omits `board.c` or `board.h`, CMake takes the missing file from the official ChibiOS `os/hal/boards/<TARGET_BOARD>` directory. If CMake cannot find the board, configuration fails.
+
+After successfully finding the board support, CMake checks `TARGET_SERIES` in the list of supported series to determine the series for later use. Please check [FindCHIBIOS.cmake](https://github.com/nanoframework/nf-interpreter/blob/main/CMake/Modules/FindChibiOS.cmake) for details.
+The finder handles both ST and RP vendors; consult the selected target for its supported configuration.
 
 The _FindCHIBIOS.cmake_ includes the specifics for the target series and the respective GCC options.
 The file naming logic is:

@@ -1,19 +1,18 @@
-# Flash a nanoCLR image/nanoBooter in a NXP MIMXRT1060_EVAL board
+# Flash nanoBooter and nanoCLR on the NXP MIMXRT1060-EVK using DAPLink
 
 ## How To guide
 
-The easiest way to flash nanoBooter and nanoCLR image onto i.MX RT1060 board is through mbed, which provides virtual disk after you connect the board to PC.
+The MIMXRT1060-EVK's onboard OpenSDA probe can present an offline DAPLink mass-storage device. With compatible probe firmware, copy the combined image to that disk; this does not depend on the retired Mbed online services. These steps concern the EVK, not necessarily EVKB or EVKC revisions.
 
-> NOTE: If you overwritten DAPLink firmware, you will need proper DAPLink firmware for OpenSDA serial and debug adapter that is built into eval board, it provides USB host (IDE, file system and serial terminal).
-You can download it from here: [OpenSDA](https://www.nxp.com/design/microcontrollers-developer-resources/ides-for-kinetis-mcus/opensda-serial-and-debug-adapter:OPENSDA?&tid=vanOpenSDA#MIMXRT1060-EVK). Then follow the procedure described in a link.
+> NOTE: If DAPLink was replaced by LPC-Link2 or J-Link probe firmware, the mass-storage procedure may not be available. Select the probe firmware for the exact board and follow [NXP AN13206](https://www.nxp.com/docs/en/application-note/AN13206.pdf) and the [OpenSDA firmware instructions](https://www.nxp.com/design/microcontrollers-developer-resources/ides-for-kinetis-mcus/opensda-serial-and-debug-adapter:OPENSDA?&tid=vanOpenSDA#MIMXRT1060-EVK). The probe presents USB device interfaces to the host computer.
 
-1. Download the image from .NET **nanoFramework** repository.
+1. Download the matching [NXP_MIMXRT1060_EVK firmware package](https://github.com/nanoframework/Home#nxp-boards).
 2. Check that **J1** is in middle position (power from micro-usb port) and connect usb cable to **J41** usb.
 3. Removable disk "rt1060-evk" should appear in file manager.
 4. Extract downloaded image and copy nanoFramework image "nanobooter-nanoclr.hex" to removable disk.
 ![rt1060_removable_disk](../../images/nxp/rt1060_disk.png)
 5. Device should automatically program flash and reset itself after short time.
-6. Check if programming was successful by reseting the board while pressing **SW8** button. If a green led starts blinking it means that nanoBooter is working correctly.
+6. Check whether programming was successful by resetting the board while pressing the **SW8** button. If a green LED starts blinking, nanoBooter is working correctly.
 7. Finally reset the board and open Visual Studio. Device should be recognized by Device Explorer nanoFramework plugin.
 ![rt1060_device_explorer](../../images/nxp/rt1060_device_explorer.jpg)
 
@@ -31,4 +30,4 @@ You can download it from here: [OpenSDA](https://www.nxp.com/design/microcontrol
 
 - Device correctly boots to nanoBooter but is not detected otherwise
 
-> If you flashed nanoBooter.hex and then nanoCLR.hex, programmer erases memory every flashing process.
+> With the probe firmware used by this procedure, programming separate images can erase the previously programmed image. Use the combined image and verify the behavior for the selected probe firmware.

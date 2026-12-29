@@ -6,7 +6,7 @@
 
 [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_NUCLEO64_F401RE_NF/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_NUCLEO64_F401RE_NF/latest/)
 
-The board used in this community contribution is the NUCLEO64_F401RE board from ST. The board can be purchased from various sources and should be about 20 euros. Further information on the Nucleo64 boards can be found in the user manual UM1724 over at the [ST website](https://www.st.com). The board used here is of revision c as can be found on the board's lower backside sticker. The board MB1136 C-02 is configured to use ST-LINK MCO as clock input for HSE so we have an HSE of 8 MHz. Plus X2 is mounted so we do have an LSE as well. This is reflected in the mcuconf.h in both nanoBooter and nanoCLR paths. If it is chosen to activate LSE as this is a for more accurate clock for RTC, the board.h file needs to be adjusted accordingly to use 32768 frequency for LSE.
+The board used in this community contribution is the NUCLEO64_F401RE board from ST. See the [ST product page](https://www.st.com/en/evaluation-tools/nucleo-f401re.html) and manual UM1724. The board used here is revision C (MB1136 C-02), configured to use ST-LINK MCO as the 8 MHz HSE clock; X2 is mounted for LSE. This is reflected in the nanoBooter and nanoCLR `mcuconf.h` files. If enabling LSE for RTC, adjust `board.h` accordingly. Verify the clock and wiring against the schematic of your board revision.
 
 I prepared a custom made a 4-wire jumper to USB cable by cutting off one end (Type A part) and figuring out the required D+, D-, 5V and GND. These need to be connected as follows:
 
@@ -15,7 +15,7 @@ USB GND ->  GND on CN7
 USB D-  ->  PA11 on CN10 (outer row 7th pin from top)
 USB D+  ->  PA12 on CN10 (outer row 6th pin from top)
 
-Once these are connected and nanoFramework is flashed using the STM32 ST-LINK Utility the device should be visible in the Printf via SWO viewer function in the ST-LINK utility. Please set the frequency to match to what has been set in mcuconf.h (for the STM32F401RE it is 84MHz) and the Stimulus port to 0 and than hit start. If the board doesn't show then a reset (Black button on board) should do it.
+Flash the matching image using [STM32CubeProgrammer](../stm32/flash-cube-programmer.md) or [nanoff](https://github.com/nanoframework/nanoFirmwareFlasher). As a legacy alternative, the older STM32 ST-LINK Utility provides a Printf via SWO viewer: set the frequency to match `mcuconf.h` (84 MHz for this configuration) and stimulus port to 0, then start it. A reset may be needed. The ST-LINK Utility is not recommended for new designs; follow ST's current tool guidance.
 
 We can now fire up Visual Studio and view the Device explorer window the board should be visible there as well. Select the board (if not done already) and hit the device capabilities button. The board specifics can than be seen in the output window.
 

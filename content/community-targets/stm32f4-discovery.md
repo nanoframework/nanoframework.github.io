@@ -8,7 +8,7 @@
 
 [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_STM32F4_DISCOVERY/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_STM32F4_DISCOVERY/latest/)
 
-The board used in this community contribution is the STM32F4DISCOVERY board from STM. The board can be purchased from various sources and should be about 20 euros. Further information on this board and links for the user and programming manuals can be found at the product page in ST [website](https://www.st.com/en/evaluation-tools/stm32f4discovery.html).
+The board used in this community contribution is the STM32F4DISCOVERY board from STM. Further information and manuals are available on the [ST product page](https://www.st.com/en/evaluation-tools/stm32f4discovery.html). Check the board revision: the original STM32F4DISCOVERY and STM32F407G-DISC1 have different ST-LINK interfaces, as described below.
 
 Some basic information abstracted from ST:
 

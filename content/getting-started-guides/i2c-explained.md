@@ -35,11 +35,11 @@ The SDA and SCL pins are setup in [Open Drain](./gpio-explained.md#pull-up-pull-
 
 I2C is used for communication between the MCU and other devices like sensors, EEPROMs, and RTCs (Real Time Clocks), accelerometers and many more! I2C is a good choice for communication between chips on a board because the protocol is simple and the wires are only 2 plus power and ground. I2C can also achieve moderate data rates, which is beneficial in applications where data throughput is a concern.
 
-First, let's have a look at the bus speed, there are couple of different speeds allowed 100 Kbits/s (standard), 400 Kbits/s (fast mode) and 1 Mbits/s (super fast mode). Some other speed may be supported, included faster speed but most of the type the standard and fast modes as used.
+First, let's have a look at the bus speed: 100 Kbit/s (Standard-mode), 400 Kbit/s (Fast-mode) and 1 Mbit/s (Fast-mode Plus). Other speeds exist; check which modes the controller and every connected device support.
 
 Each device on the bus has its own and using address
 
-One master, in the traditional I2C, can handle about 0x70 (112 decimal) slaves maximum. That's the theory, practically, no more than 10 are connected. It then creates a lot of communication noise and all will be slower as each device can only request the bus after each others.
+The number of devices depends on available unique addresses, reserved address ranges, bus capacitance, pull-ups and timing. There is no universal ten-device limit; consult the devices' datasheets and the bus electrical requirements.
 
 Each device has its own address, the address **must** be unique.
 

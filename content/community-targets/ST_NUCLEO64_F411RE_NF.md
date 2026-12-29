@@ -4,13 +4,13 @@
 
 [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_NUCLEO64_F411RE_NF/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_NUCLEO64_F411RE_NF/latest/)
 
-The board used in this community contribution is the NUCLEO64_F411RE board from ST. The board can be purchased from various sources and should be about 20 euros. Further information on the Nucleo64 boards can be found in the user manual UM1724 over at the [ST website](https://www.st.com). The board used here is of revision c as can be found on the board's lower backside sticker. The board MB1136 C-02 is configured to use ST-LINK MCO as clock input for HSE so we have an HSE of 8 MHz. Plus X2 is mounted we do have an LSE as well. This is reflected in the mcuconf.h in both nanoBooter and nanoCLR paths. If it is chosen to activate LSE as this is a more accurate clock for RTC then board.h file needs to be adjusted accordingly to use 32768 frequency for LSE.
+The board used in this community contribution is the NUCLEO-F411RE from ST. Further information is in user manual UM1724 and on the [ST product page](https://www.st.com/en/evaluation-tools/nucleo-f411re.html). The board used here is revision C, as shown on the board's lower backside sticker. The board MB1136 C-02 is configured to use ST-LINK MCO as clock input for HSE so we have an HSE of 8 MHz. Plus X2 is mounted we do have an LSE as well. This is reflected in the mcuconf.h in both nanoBooter and nanoCLR paths. If it is chosen to activate LSE as this is a more accurate clock for RTC then board.h file needs to be adjusted accordingly to use 32768 frequency for LSE.
 
 Serial port 2 (USART2) is used to communicate thru the ST-Link connector, so only one Mini-USB cable is used to start the nanoFramework adventure.
 
 The nanoFramework firmware can be flashed using the nanoFramework Firmware Flasher (nanoff) in the package manager console. If you are not familiar with nanoff look on <https://github.com/nanoframework/nanoFirmwareFlasher> for more info.
 
-The firmware can still be flashed using the STM32 ST-LINK Utility if you prefer. The device should be visible in the Printf via SWO viewer function in the ST-LINK utility. Please set the frequency to match to what has been set in mcuconf.h (here 96000000) and the Stimulus port to 0 and than hit start. If the board doesn't show then a reset (Black button on board) could be of help or a power cycle by disconnecting, connecting the Mini-USB cable and try ST-LINK Utility again.
+For manual flashing, use [STM32CubeProgrammer](https://www.st.com/en/development-tools/stm32cubeprog.html). The older [ST-LINK Utility](https://www.st.com/en/development-tools/stsw-link004.html) is not recommended for new designs; its Printf via SWO viewer can still be used with existing installations. Set the frequency to match `mcuconf.h` (96000000 in this configuration) and stimulus port to 0. If the board does not appear, reset or power-cycle it and try again.
 
 In Visual Studio and with nanoFramework extension being installed, open the Device Explorer window and the board should be visible. Select the board and press the Device Capability button. The board specifics should be visible in the output window.
 
@@ -26,12 +26,16 @@ For your convenience listed below are the features currently set and on what pin
 * D11 - D13 are setup and configured for SPI1 however the on board LED (LD2) is connected to D13 as well and might be of influence. In that case solder bridge SB21 needs to be removed.
 * D14 = I2C1 SDA
 * D15 = I2C1 SCL
-* A0 = ADC1 Channel 1
-* A1 = ADC1 Channel 2
-* A2 = ADC1 Channel 3
-* A3 = ADC1 Channel 4
-* A4 = ADC1 Channel 5
-* A5 = ADC1 Channel 6
+The [target ADC configuration](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_NUCLEO64_F411RE_NF/target_system_device_adc_config.cpp) maps the analog pins as follows. The managed index is the value passed to `AdcController.OpenChannel`, not the STM32 hardware input number.
+
+| Arduino pin | MCU pin | STM32 ADC input | Managed index |
+| --- | --- | --- | --- |
+| A0 | PA0 | ADC1 IN0 | 0 |
+| A1 | PA1 | ADC1 IN1 | 1 |
+| A2 | PA4 | ADC1 IN4 | 2 |
+| A3 | PB0 | ADC1 IN8 | 3 |
+| A4 | PC1 | ADC1 IN11 | 4 |
+| A5 | PC0 | ADC1 IN10 | 5 |
 
 ## Connector CN7
 

@@ -46,12 +46,12 @@ PwmChannel pwmPin = PwmChannel.CreateFromPin(18, 40000, 0.3);
 pwmPin.Start();
 // Do something here
 // You can even adjust the duty cycle
-pwmPin.DutyCycle = 0.5
+pwmPin.DutyCycle = 0.5;
 // And at the end, you can stop it
 pwmPin.Stop();
 ```
 
-Yes, it is that simple! The second parameter in the `CreateFromPin` function is the frequency in Hertz and the last one the the period. The period varies between 0.0 (representing 0%) and 1.0 (representing 100%).
+Yes, it is that simple! The second parameter in `CreateFromPin` is the frequency in Hertz, and the last is the duty-cycle fraction, from 0.0 (0%) to 1.0 (100%). The period is the time for one cycle: `1 / frequency` seconds.
 
 > [!IMPORTANT]
 >
@@ -73,7 +73,7 @@ However, it's important to note that the optimal PWM frequency can vary dependin
 
 The use of [PwmChannel](https://docs.nanoframework.net/api/System.Device.Pwm.PwmChannel.html) as shown in the example is very straight forward. It is recommended to use the `CreateFromPin` function as it simplifies your life. PWM are on the MCU based on channels and chips. This is abstracted for you!
 
-Then, there are functions to `Start` and `Stop` the PWM. And properties`Frequency` and `DutyCyle` to adjust respectively the frequency and the duty cycle (from 0.0 to 1.0 representing 0% to 100%).
+Then, there are functions to `Start` and `Stop` the PWM, and properties `Frequency` and `DutyCycle` to adjust the frequency and duty cycle (from 0.0 to 1.0 representing 0% to 100%).
 
 For ESP32 MCU, you can setup specific pins as PWM. Not all pins can be setup but some. You can use this function by installing the [ESP32 hardware nuget](https://docs.nanoframework.net/api/nanoFramework.Hardware.Esp32.html):
 

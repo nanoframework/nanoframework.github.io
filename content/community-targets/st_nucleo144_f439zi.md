@@ -6,7 +6,7 @@
 
 [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_NUCLEO144_F439ZI/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_NUCLEO144_F439ZI/latest/)
 
-The board used in this community contribution is the NUCLEO144 F439ZI board from STM. The board can be purchased from various sources and should be about 23 euros. Further information on this board and links for the user and programming manuals can be found at the product page in ST [website](https://www.st.com/en/evaluation-tools/nucleo-f439zi.html).
+The board used in this community contribution is the NUCLEO144 F439ZI board from STM. Further information and manuals are available on the [ST product page](https://www.st.com/en/evaluation-tools/nucleo-f439zi.html).
 
 Some basic information abstracted from ST:
 
@@ -32,8 +32,7 @@ This board has two micro USB connectors. One is exposing the embedded ST-Link in
 
 ## Floating point
 
-The current build is set to add support for single-precision floating point.
-Meaning that `System.Math` API supports only the `float` overloads. The `double` ones will throw a `NotImplementedException`.
+The current [community target defconfig](https://github.com/nanoframework/nf-Community-Targets/blob/main/ChibiOS/ST_NUCLEO144_F439ZI/defconfig) does not enable `System.Math`. Check the configuration of the exact firmware image before relying on its math APIs or floating-point support.
 
 ## Managed helpers
 

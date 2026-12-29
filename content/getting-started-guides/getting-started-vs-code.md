@@ -57,12 +57,20 @@ If you're having issues with the deployment, you can use an _alternative_ method
 
 You will need to make sure you'll have the following elements installed:
 
-- [.NET 6.0](https://dotnet.microsoft.com/download/dotnet)
-- [Visual Studio build tools](https://visualstudio.microsoft.com/en/thank-you-downloading-visual-studio/?sku=BuildTools&rel=16) on Windows, `mono-complete` on [Linux/macOS](https://www.mono-project.com/)
+- [.NET 10 SDK or later](https://dotnet.microsoft.com/download/dotnet) for the tooling and installing `nanoff` as a .NET tool.
+- [nanoff](https://github.com/nanoframework/nanoFirmwareFlasher), installed with `dotnet tool install --global nanoff`.
+- On Windows, [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022) with the .NET desktop build tools workload.
+- On Linux/macOS, [Mono](https://www.mono-project.com/docs/getting-started/install/) with MSBuild and the [NuGet CLI](https://www.nuget.org/downloads). A recent Mono/MSBuild is needed for `.slnx`; otherwise use `.sln`.
+
+Check the [extension requirements](https://github.com/nanoframework/nf-VSCodeExtension#requirements) for its minimum VS Code version and current platform-specific prerequisites.
+
+## Debugging
+
+Connect the device, build the project, and press <kbd>F5</kbd> or select **Run > Start Debugging**. The extension supports breakpoints, stepping and variable inspection. See the [extension debugging documentation](https://github.com/nanoframework/nf-VSCodeExtension#debugging) for configuration and current limitations.
 
 ## Known Issues
 
-This extension will **not** allow you to debug the device. Debug is only available on Windows with [Visual Studio](https://visualstudio.microsoft.com/downloads/) (any edition) and the [.NET nanoFramework Extension](https://marketplace.visualstudio.com/items?itemName=nanoframework.nanoFramework-VS2022-Extension) installed.
+Step Over currently behaves like Continue; use breakpoints as a workaround. Check the extension documentation for updates.
 
 This extension will work on any Mac version (x64 or M1), works only on Linux x64 and Windows x64. Other 32 bits OS or ARM platforms are not supported.
 
