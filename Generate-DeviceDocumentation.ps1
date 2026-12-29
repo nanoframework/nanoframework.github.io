@@ -25,6 +25,8 @@ $deviceList = @(
     '## Devices'
     ''
 )
+$systemToc = @()
+$systemTocPosition = $null
 
 $deviceFolders = @(Get-ChildItem -LiteralPath $DocumentationPath -Directory | Sort-Object Name)
 if ($deviceFolders.Count -eq 0) {
@@ -32,6 +34,11 @@ if ($deviceFolders.Count -eq 0) {
 }
 
 foreach ($folder in $deviceFolders) {
+    $isSystem = $folder.Name -match '^System\.'
+    if ($isSystem -and $null -eq $systemTocPosition) {
+        $systemTocPosition = $toc.Count
+    }
+
     $readmePath = Join-Path $folder.FullName 'README.md'
     if (-not (Test-Path -LiteralPath $readmePath -PathType Leaf)) {
         throw "Missing device README: $readmePath."
@@ -72,8 +79,14 @@ foreach ($folder in $deviceFolders) {
             $name = "$deviceName - $description"
         }
 
-        $toc += "- name: '$($name.Replace("'", "''"))'"
-        $toc += "  href: '$($relativePath.Replace("'", "''"))'"
+        if ($isSystem) {
+            $systemToc += "  - name: '$($name.Replace("'", "''"))'"
+            $systemToc += "    href: '$($relativePath.Replace("'", "''"))'"
+        }
+        else {
+            $toc += "- name: '$($name.Replace("'", "''"))'"
+            $toc += "  href: '$($relativePath.Replace("'", "''"))'"
+        }
 
         if ($page.FullName -eq $readmePath) {
             $label = $name.Replace('[', '\[').Replace(']', '\]')
@@ -81,6 +94,12 @@ foreach ($folder in $deviceFolders) {
             $deviceList += "* $badge [$label]($relativePath)"
         }
     }
+}
+
+if ($systemToc.Count -gt 0) {
+    $toc = @($toc | Select-Object -First $systemTocPosition) +
+        @('- name: System', '  items:') + $systemToc +
+        @($toc | Select-Object -Skip $systemTocPosition)
 }
 
 $categoryPath = Join-Path $DocumentationPath 'README.md'

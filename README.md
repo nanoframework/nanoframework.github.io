@@ -20,7 +20,7 @@ The list of contributors to this project can be found at [CONTRIBUTORS](https://
 
 ## Device documentation
 
-The pipeline imports device Markdown from `nanoFramework.IoT.Device`, then runs `.\Generate-DeviceDocumentation.ps1`. This generates a flat navigation tree pointing directly to device pages, adds an alphabetical bulleted device list with NuGet badges before the device links to `devicesdetails/index.md`, and updates the category list's local device links. Package IDs come from each binding's NuGet specification, not from its folder name. Nested documentation pages remain available as flat navigation entries.
+The pipeline imports device Markdown from `nanoFramework.IoT.Device`, then runs `.\Generate-DeviceDocumentation.ps1`. This generates navigation pointing directly to device pages, with `System.*` bindings grouped under System, adds an alphabetical bulleted device list with NuGet badges before the device links to `devicesdetails/index.md`, and updates the category list's local device links. Package IDs come from each binding's NuGet specification, not from its folder name. Nested documentation pages remain individual navigation entries.
 
 Edit the overview text above `<!-- devices-list -->` in `devicesdetails/index.md`; the content below that marker is generated. Device descriptions and category badges are maintained in the bindings repository.
 
