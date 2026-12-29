@@ -45,7 +45,7 @@ DacController dac = DacController.GetDefault();
 // open channel 0
 DacChannel dacChannel = dac.OpenChannel(0);
 // get DAC resolution
-dacResolution = dac.ResolutionInBits;
+int dacResolution = dac.ResolutionInBits;
 int timeResolution = 5;
 int value = 0;
 int upperValue;
@@ -57,6 +57,10 @@ upperValue = (int)Math.Pow(2.0, dacResolution);
 
 // figure out an expedite way to get a more or less square wave from the DAC and time resolution
 halfPeriod = ( upperValue / (timeResolution * 10) ) / 2;
+if (halfPeriod < 1)
+{
+    halfPeriod = 1;
+}
 
 while(true)
 {
@@ -72,7 +76,7 @@ while(true)
         periodCounter = 0;
     }
 
-    channel.WriteValue((ushort)value);
+    dacChannel.WriteValue((ushort)value);
     //Output the current value to console when in debug.
     Debug.WriteLine($"DAC SquareWave output current value: {value}");
     Thread.Sleep(timeResolution);
@@ -92,7 +96,7 @@ As shown in the previous example the [DacController](https://docs.nanoframework.
 
 The `ResolutionInBits` will give you the resolution of the DAC.
 
-The [DacChannel](https://docs.nanoframework.net/api/System.Device.Dac.DacChannel.html) class represent the pin itself. The main function to use is `WriteValue` which takes a `ushort` which is a 16 bits data type. So values goes from 0 (representing low, 0) to 65535 (representing high, 1). Depending on your MCU, the resolution may be lower than this one.
+The [DacChannel](https://docs.nanoframework.net/api/System.Device.Dac.DacChannel.html) class represents a channel. `WriteValue` takes a `ushort`, but the valid conversion range depends on the controller resolution: 0 through `2^ResolutionInBits - 1`. The corresponding output voltage range depends on the MCU and its reference voltage.
 
 ## DAC specific challenges
 

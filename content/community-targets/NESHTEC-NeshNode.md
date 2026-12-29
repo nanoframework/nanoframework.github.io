@@ -1,8 +1,8 @@
 # NESHTEC NeshNode
 
-NeshNode is a flexible, high performance board featuring a powerful STM32F7 dual core RISC based microcontroller, on-board ethernet, battery charger, lots of I/Os, two MikroE® Click™ sockets and a lot of tiny details, like a robust USB-C connector.
+NeshNode is a flexible, high performance board featuring an STM32F7 single-core Cortex-M7 microcontroller, on-board ethernet, battery charger, lots of I/Os, two MikroE® Click™ sockets and a lot of tiny details, like a robust USB-C connector.
 
-Furthermore, our board has been extensively tested by the independent testing institute [TÜV Nord](https://www.tuev-nord.de/) for EMC/EMI (electromagnetic compatibility / interference), which means that it is fully compliant with EU regulations (CE).
+For EMC/EMI test results and applicable declarations of conformity, request documentation for the specific board revision from the board owner.
 
 ![NESHTEC NeshNode](../../images/community-targets/NESHTEC-NeshNode-STM32F7-1.1-nf.png)
 
@@ -12,10 +12,7 @@ Furthermore, our board has been extensively tested by the independent testing in
 
 ## How to get one?
 
-Just check out our shop, we'll ship the board from Germany:
-[https://neshtec.eu/products/neshnode-controllerplatine](https://neshtec.eu/products/neshnode-controllerplatine)
-
-(We are working on a English translation, sorry about that)
+Contact the board owner about current availability. The [community target](https://github.com/nanoframework/nf-Community-Targets/tree/main/ChibiOS/NESHTEC_NESHNODE_V1) provides firmware-related information.
 
 ## Hardware
 
@@ -23,7 +20,7 @@ NeshNode was designed to be used as flexible as possible in professional project
 
 ### STM32F765VGT6 microcontroller
 
-The board currently uses an ARM Cortex-M7 RISC core based STM32F765VGT6 MCU in a 100 pin package which operates at up to 216 MHz, 2 MB of persistent flash, 512KB SRAM, features a dedicated double precision FPU and also implements a full set of DSP instructions. To increase application security, it also features a MPU (memory protection unit).
+The original board description identifies an STM32F765VGT6 in a 100-pin package, with a Cortex-M7 core running at up to 216 MHz, 512KB SRAM, double-precision FPU, DSP instructions and an MPU. ST specifies **1 MB** flash for the VG part, conflicting with the previously stated 2 MB. Confirm the actual MCU marking and firmware memory map with the board owner before selecting an image or flash layout.
 
 See here for more details: [https://www.st.com/en/microcontrollers-microprocessors/stm32f765vg.html](https://www.st.com/en/microcontrollers-microprocessors/stm32f765vg.html)
 
@@ -55,7 +52,7 @@ There's a dedicated connector sporting 3V3, GND, SCL, SDA and RST on the rear si
 
 ### Battery support
 
-The power management controller ([see below, LTC3586](#ltc3586-power-management)) supports LiIon- and LiPo-Batteries. You may use one, but you don't have to. The board automatically detects any installed battery and starts using and charging it, if a sufficent external power supply is available.
+The power management controller ([see below, LTC3586](#ltc3586-power-management)) supports Li-ion and LiPo batteries. You may use one, but you don't have to. The board automatically detects an installed battery and starts using and charging it if sufficient external power is available.
 
 ### LTC3586 power management
 

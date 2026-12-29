@@ -6,7 +6,7 @@
 
 [![Latest Version @ Cloudsmith](https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_NUCLEO144_F412ZG_NF/latest/x/?render=true)](https://cloudsmith.io/~net-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_NUCLEO144_F412ZG_NF/latest/)
 
-The board used in this community contribution is the NUCLEO144_F412ZG board from ST. The board can be purchased from various sources and should be about 20 euros. Further information on the Nucleo144 boards can be found in the user manuals UM1727 or UM1974 over at the [ST website](https://www.st.com).
+The board used in this community contribution is the NUCLEO144_F412ZG board from ST. See the [ST product page](https://www.st.com/en/evaluation-tools/nucleo-f412zg.html) for board information and manuals.
 
 Some basic information abstracted from ST:
 
@@ -22,7 +22,7 @@ Some basic information abstracted from ST:
 - CRC calculation unit
 - RTC with subsecond accuracy and hardware calendar
 - 96-bit unique ID
-- 3 x LEDs: Power LED, USB communication, User LED
+- Three user LEDs, plus separate power and ST-LINK communication indicators
 - User and Reset pushbuttons
 - 32.768 KHz crystal oscillator
 

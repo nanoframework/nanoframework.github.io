@@ -18,6 +18,20 @@ Join our Discord community [here](https://discord.gg/gCyBu8T).
 
 The list of contributors to this project can be found at [CONTRIBUTORS](https://github.com/nanoframework/Home/blob/master/CONTRIBUTORS.md).
 
+## Device documentation
+
+The pipeline imports device Markdown from `nanoFramework.IoT.Device`, then runs `.\Generate-DeviceDocumentation.ps1`. This generates a flat navigation tree pointing directly to device pages, adds an alphabetical bulleted device list with NuGet badges before the device links to `devicesdetails/index.md`, and updates the category list's local device links. Package IDs come from each binding's NuGet specification, not from its folder name. Nested documentation pages remain available as flat navigation entries.
+
+Edit the overview text above `<!-- devices-list -->` in `devicesdetails/index.md`; the content below that marker is generated. Device descriptions and category badges are maintained in the bindings repository.
+
+The Pester 5 test suites validate the generated documentation and solution cleanup. Install Pester 5 with `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser`, then run `Invoke-Pester .\Generate-DeviceDocumentation.Tests.ps1`.
+
+The documentation pipeline removes sample and test projects from IoT binding solutions before compiling the API reference; the binding libraries remain in the build. Other class-library solutions retain their existing sample-only cleanup policy. Run the solution-cleanup tests with `Invoke-Pester .\common.Tests.ps1`.
+
+## Samples documentation
+
+Edit `samplesdetails/index.md` for the samples overview. The pipeline imports sample documentation from the [Samples repository](https://github.com/nanoframework/Samples) and keeps its nested folder and file navigation using `DocFxTocGenerator`. Unlike the device list, sample packs are not flattened. The overview's edit link points to this repository; imported sample documentation links back to the Samples repository.
+
 ## License
 
 The .NET **nanoFramework** contributors grant you a license to the .NET **nanoFramework** documentation and other content in this repository under the [Creative Commons Attribution 4.0 International Public License](https://creativecommons.org/licenses/by/4.0/legalcode),

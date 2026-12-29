@@ -15,9 +15,9 @@
 
 - Versatile board for many applications with integrated sensor protocol support
 - Broad sensor protocol support via RS 485/Modbus, 4-20mA, UART, I2C, Analog/Digital GPIO on a single board
-- On-board micro USB gets you started with instant code development using Visual Studio 2017 or later
+- On-board micro USB for programming and debugging; see the current [Visual Studio getting-started guide](../getting-started-guides/getting-started-managed.md)
 - Can be expanded with many plug in boards using the two 30 pin ports
-- 16 MB QSPI Flash, and 8 MB SPI Flashfor onboard storage
+- 16 MB QSPI Flash, and 8 MB SPI Flash for onboard storage
 - SD Card
 - USB multiplexed with 2 connectors
 - microUSB for debugging and programming
@@ -44,7 +44,7 @@
 
 ## Firmware images (ready to deploy)
 
-The ready to use firmware images provided include support for the class libraries and features marked bellow.
+The ready-to-use firmware images provided include support for the class libraries and features marked below.
 
 |        Gpio        |        Spi         |        I2c         |        Pwm         |        Adc         |       Serial       |       Events       |        SWO         |     Networking     |     Large Heap     |
 | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: |

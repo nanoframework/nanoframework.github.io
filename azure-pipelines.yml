@@ -99,12 +99,16 @@ steps:
 
         if( 
           (($files.where{$_.Contains('/')}).Count -eq 0) -Or
-          (($files.where{$_.StartsWith('x-cross')}).Count -gt 0)
+          (($files.where{$_.StartsWith('x-cross')}).Count -gt 0) -Or
+          (($files.where{$_.StartsWith('devicesdetails/')}).Count -gt 0) -Or
+          (($files.where{$_.StartsWith('samplesdetails/')}).Count -gt 0) -Or
+          (($files.where{$_ -eq 'Generate-DeviceDocumentation.ps1'}).Count -gt 0)
         )
         {
             # files at:
             # - repo root
             # - x-cross folder
+            # - device or samples overview, or device documentation generator
 
             echo "##vso[task.setvariable variable=BUILD_ALL;isOutput=true]true"
             
@@ -283,6 +287,8 @@ steps:
   inputs:
     targetType: 'inline'
     script: |
+      . .\common.ps1
+
       Remove-Item -Force libs\CoreLibrary\nanoFramework.TestFramework\nanoFramework.TestAdapter.sln
       Remove-Item -Force libs\nanoFramework.M2Mqtt\nanoFramework.Mqtt.TestApps.sln
       Remove-Item -Force libs\CoreLibrary\nanoFramework.CoreLibrary.Benchmarks.sln
@@ -291,13 +297,10 @@ steps:
       Remove-Item -Force "libs\CoreLibrary\nanoFramework.TestFramework\poc\NFUnit Test Demo.sln"
 
       # remove sample projects from the lib solutions so they don't get built or go into the docs
-      Get-ChildItem libs -Recurse -Include *.sln, *.slnx | ForEach-Object {
-          $slnFile = $_.FullName
-          $samples = dotnet sln $slnFile list | Where-Object { $_ -match '(^|[\\/])samples?[\\/]' }
-          foreach ($proj in $samples) {
-              dotnet sln $slnFile remove (Join-Path $_.DirectoryName $proj.Trim())
-          }
-      }
+      Remove-SolutionProjects -rootDirectory 'libs'
+
+      # Only binding libraries are needed for the device API reference.
+      Remove-SolutionProjects -rootDirectory 'nanoFramework.IoT.Device\devices' -projectPattern '(^|[\\/])(samples?|tests?)[\\/]'
 
 # install docfx helper tools
 - powershell: |
@@ -341,20 +344,9 @@ steps:
     projects: 'nanoFramework.IoT.Device\src\GenerateDocFxStructure'
     arguments: '-- -d $(System.DefaultWorkingDirectory)\devicesdetails -m $(System.DefaultWorkingDirectory)\devicesimages -s nanoFramework.IoT.Device/devices -v -r https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices -i packages,tests,bin,obj'
 
-# build the TOC and adjust the README.md
+# Build the flat device TOC, overview list, and category links
 - powershell: |
-    &DocFxTocGenerator -d $(System.DefaultWorkingDirectory)\devicesdetails -si
-    # Define the file path
-    $filePath = "$(System.DefaultWorkingDirectory)\devicesdetails\README.md"
-
-    # Read the content of the file
-    $content = Get-Content -Path $filePath -Raw
-
-    # Perform the replacement using regex to add /README.md to all the device links
-    $newContent = $content -replace '\(([a-zA-Z\d\.]+)\)', '($1/README.md)'
-
-    # Write the updated content back to the file
-    Set-Content -Path $filePath -Value $newContent
+    & "$(System.DefaultWorkingDirectory)\Generate-DeviceDocumentation.ps1"
   displayName: 'Building automatically toc.yml for devices'
   condition: >-
     and(
@@ -726,7 +718,13 @@ steps:
       $rootDirectory = "_site/devicesdetails"
 
       if (Check-DirectoryExists -rootDirectory $rootDirectory) {
-        Find-ReplaceInFiles -rootDirectory $rootDirectory -sourceString $sourceString -targetString $targetString
+        # The overview is maintained here, not in the bindings repository.
+        $overviewPath = Join-Path (Resolve-Path $rootDirectory) 'index.html'
+        Get-ChildItem -Path $rootDirectory -Recurse -File |
+          Where-Object { $_.FullName -ne $overviewPath } |
+          ForEach-Object {
+            Find-ReplaceInFile -filePath $_.FullName -sourceString $sourceString -targetString $targetString
+          }
       } else {
           Write-HostMessage -message "Directory $rootDirectory does not exist."
       }
@@ -754,7 +752,13 @@ steps:
       $rootDirectory = "_site/samplesdetails"
 
       if (Check-DirectoryExists -rootDirectory $rootDirectory) {
-        Find-ReplaceInFiles -rootDirectory $rootDirectory -sourceString $sourceString -targetString $targetString
+        # The overview is maintained here, not in the samples repository.
+        $overviewPath = Join-Path (Resolve-Path $rootDirectory) 'index.html'
+        Get-ChildItem -Path $rootDirectory -Recurse -File |
+          Where-Object { $_.FullName -ne $overviewPath } |
+          ForEach-Object {
+            Find-ReplaceInFile -filePath $_.FullName -sourceString $sourceString -targetString $targetString
+          }
       } else {
           Write-HostMessage -message "Directory $rootDirectory does not exist."
       }

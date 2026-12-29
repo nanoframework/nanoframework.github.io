@@ -4,7 +4,7 @@ There is a GitHub repository that holds target boards provided by community memb
 
 These boards are NOT maintained by the core team and any related questions or issues about them should be addressed to the target _owner_.
 
-## STMicroelectronics boards
+## Community boards
 
 - [ESP32 ULX3S](esp32-ULX3S.md)
 - [GHI FEZ Cerb40](GHI_FEZ_CERB40_NF.md)

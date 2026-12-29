@@ -18,7 +18,7 @@ Because nanoFramework is so feature rich yet easy to use, has small footprint (i
 
 The resulting PalThree based solution is a game-changer for the industry.
 
-Checkout these photos bellow.
+Check out the photos below.
 
 ![Tanks in staging area](../../images/case-studies/oil-field-monitoring/oil-tank-palthree-00.jpg)
 *Tanks in staging area*

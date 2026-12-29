@@ -50,7 +50,7 @@ It is important to understand the different SPI modes. To have a better view, le
 
 CPOL (Clock Polarity) and CPHA (Clock Phase) are two key parameters that define a clock format to be used by the Serial Peripheral Interface Bus (SPI):
 
-- **CPOL** determines the polarity of the clock. If CPOL=0, the clock is considered idle when it's low, and the data is sampled on the rising edge and shifted on the falling edge. If CPOL=1, the clock is considered idle when it's high, and the data is sampled on the falling edge and shifted on the rising edge.
+- **CPOL** determines the idle clock polarity: CPOL=0 means idle low and CPOL=1 means idle high. The sampling edge also depends on CPHA.
 
 - **CPHA** determines the phase of the clock. If CPHA=0, data is sampled on the first clock edge (either rising or falling, depending on CPOL). If CPHA=1, data is sampled on the second clock edge (again, either rising or falling, depending on CPOL).
 
@@ -128,9 +128,9 @@ You have a [detailed example here](https://github.com/nanoframework/Samples/blob
 
 ## How to use SpiDevice and SpiConnectionSettings
 
-[SpiConnectionSettings](https://docs.nanoframework.net/api/System.Device.Spi.SpiConnectionSettings.html) is a class specifying an immutable configuration for SPI. This class includes the clock frequency, in Hertz, the data bit length, the data flow and the SPI Mode. Note that all the devices on the same bus will have to share the same configuration.
+[SpiConnectionSettings](https://docs.nanoframework.net/api/System.Device.Spi.SpiConnectionSettings.html) specifies the clock frequency in Hertz, data bit length, data flow and SPI mode. Its properties can be configured for each device, subject to the target driver's capabilities.
 
-For ESP32 MCU, you can setup most of the pins as SDA or SCL pins. You will need to use the [ESP32 hardware nuget](https://docs.nanoframework.net/api/nanoFramework.Hardware.Esp32.html). Then the code is quite straight forward to define pins:
+For ESP32 MCU, you can configure supported pins for SPI signals such as MOSI, MISO and SCLK. You will need to use the [ESP32 hardware nuget](https://docs.nanoframework.net/api/nanoFramework.Hardware.Esp32.html). Then the code is quite straight forward to define pins:
 
 ```csharp
 // Define MOSI pin for SPI2 as GPIO 15
@@ -143,7 +143,7 @@ Once created, the [SpiDevice](https://docs.nanoframework.net/api/System.Device.S
 
 While SPI is great, like any other protocol it has its own challenges. We've already mentioned some in the previous sections.
 
-Managing multiple devices on the same SPI bus can be challenging. Each device needs a separate chip select line, and all devices on the bus **must** use the same SPI configuration including the SPI mode and frequency. This for example implies that as the clock speed of the SPI bus is often limited by the slowest device on the bus. If you have a mix of slow and fast devices, you may not be able to communicate with the fast devices at their maximum speed.
+Managing multiple devices on the same SPI bus can be challenging. Independently selected devices generally need separate chip select lines and can require different SPI modes or frequencies. Configure each device appropriately and coordinate access to the shared bus; whether settings can change between devices depends on the controller and driver. Daisy-chained devices have different wiring requirements.
 
 As with any high-speed digital interface, signal integrity can be a challenge. Long wires, inadequate grounding, or poor power supply decoupling can lead to signal integrity issues. This happens very often on bread board prototyping for example.
 

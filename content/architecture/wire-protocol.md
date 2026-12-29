@@ -24,8 +24,7 @@ You can check the details on [WireProtocol.h](https://github.com/nanoframework/n
 
 ## Data channels
 
-Currently .NET **nanoFramework** Wire Protocol supports only serial channels. The plan is to add support for USB (using CDC class device) and TCP.
-To ease the port to new HAL/platforms the code is architecture so that only minimal changes are required to add support for new implementations.
+The packet format is independent of the transport. Implementations include UART/USART serial and USB CDC serial; availability depends on the target and firmware configuration. See the [ChibiOS transport](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_common/WireProtocol_HAL_Interface.c) for an example. Check the selected target for other transports rather than assuming TCP support.
 
 ## Receiving and transmitting data
 
@@ -61,9 +60,9 @@ In order to add a new monitor command you have to:
 
 - Add the function declaration and any required structure and/or type definition in `WireProtocol_MonitorCommands.h`(@ src\CLR\WireProtocol\WireProtocol_MonitorCommands.h)
 - Add a weak prototype in `WireProtocol_MonitorCommands.c`(@ src\CLR\WireProtocol\WireProtocol_MonitorCommands.c)
-- The actual code for the command handler function (and any required helper functions or extra processing) is added at target level. For the reference implementation for nanoBooter in ChibiOS check `WireProtocol_MonitorCommands.c`(@ targets\CMSIS-OS\ChibiOS\nanoBooter\WireProtocol_MonitorCommands.c)
+- The actual code for the command handler function (and any required helper functions or extra processing) is added at target level. For example, see the [ChibiOS nanoBooter monitor commands](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_nanoBooter/WireProtocol_MonitorCommands.c).
 
-To add the command to the collection of the supported monitor commands un-comment or add the respective line in the ```c_Lookup_Request``` variable in _WireProtocol_App_Interface.c_ for both `nanoBooter`(@ targets\CMSIS-OS\ChibiOS\nanoBooter\WireProtocol_MonitorCommands.c) and/or `nanoCLR]`(@ targets\CMSIS-OS\ChibiOS\nanoCLR\WireProtocol_MonitorCommands.c).
+Add the command to the appropriate `c_Lookup_Request` table in the target's application interface, such as the [ChibiOS nanoBooter interface](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_nanoBooter/WireProtocol_App_Interface.c). Check the corresponding nanoCLR implementation separately.
 Because this declaration uses a macro to add the declaration of a command, make sure the existing naming pattern is _**strictly**_ followed.
 
 This architecture tries to bring flexibility by making it easy to have different monitor commands for nanoBooter and nanoCLR and also having them implemented in different ways, if necessary.
@@ -73,10 +72,9 @@ Try to follow this as much as possible when implementing new commands or porting
 
 ## How to add support for new channels
 
-Current Wire Protocol implementation has support for transmission over serial port (UART/USART) and serial over USB (USB CDC device class).
-Support for TCP channel is planned at a later stage.
+The available UART/USART and USB CDC implementations depend on the selected target.
 
-When adding support for new channels the functions ```WP_ReceiveBytes(...)``` and ```WP_TransmitMessage(...)``` in _WireProtocol_HAL_Interface.c_ are the ones that need to be reworked. This implementation is target and board specific so it resides in the board folder. Check the reference implementation for the ST_STM32F4_DISCOVERY board here (@ targets\CMSIS-OS\ChibiOS\ST_STM32F4_DISCOVERY\common\WireProtocol_HAL_Interface.c).
+When adding support for new channels the functions ```WP_ReceiveBytes(...)``` and ```WP_TransmitMessage(...)``` in _WireProtocol_HAL_Interface.c_ are the ones that need to be reworked. The implementation is platform specific; see the [shared ChibiOS implementation](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_common/WireProtocol_HAL_Interface.c) and the target's serial configuration.
 
 On both, the relevant part is that they read/write to a serial stream a specified number of bytes. Preferably non blocking calls with a timeout. Please read the comments inside of each of those functions for the details.
 The last piece that needs to be adjusted is the code inside the ```ReceiverThread(...)``` which is the RTOS thread that is running the Wire Protocol component. That thread is basically a loop with a wait state were the checks for existing data to be read on the input stream. On data available the ```WP_Message_Process(...)``` function is called.
@@ -90,7 +88,7 @@ Weak implementations of each function are part of the core code.
 - ```WP_ReceiveBytes(...)``` in `WireProtocol_HAL_Interface.c`(@ src\CLR\WireProtocol\WireProtocol_HAL_Interface.c)
 - ```WP_CheckAvailableIncomingData(...)``` in `WireProtocol_HAL_Interface.c`(@ src\CLR\WireProtocol\WireProtocol_HAL_Interface.c)
 
-An implementation for an STM32F4_DISCOVERY board with ChibiOS (including its HAL) is provided as a reference. Please check it at `WireProtocol_HAL_Interface`(@ targets\CMSIS-OS\ChibiOS\ST_STM32F4_DISCOVERY\common\WireProtocol_HAL_Interface.c).
+The [shared ChibiOS HAL implementation](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_common/WireProtocol_HAL_Interface.c) provides a reference.
 
 When porting .NET **nanoFramework** to another RTOS or HAL follow the reference implementation to ease the port work.
 
@@ -102,7 +100,7 @@ Weak implementations of each function are part of the core code.
 - ```WP_App_ProcessHeader(...)``` in `WireProtocol_App_Interface.c`()
 - ```WP_App_ProcessPayload(...)``` in `WireProtocol_App_Interface.c`()
 
-Actual implementations of these are to be provided by nanoBooter and nanoCLR. Please check the reference implementation for ChibiOS at `WireProtocol_App_Interface.c`(@ targets\CMSIS-OS\ChibiOS\nanoBooter\WireProtocol_App_Interface.c).
+Actual implementations of these are to be provided by nanoBooter and nanoCLR. See the [ChibiOS nanoBooter implementation](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_nanoBooter/WireProtocol_App_Interface.c).
 
 ## Debugging Wire Protocol communications
 

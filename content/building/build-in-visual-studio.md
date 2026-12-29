@@ -6,13 +6,15 @@ You only need to build it if you plan to debug the native code, add new targets 
 If your goal is to code in C# you just have to flash your MCU with the appropriate firmware image.
 There are available ready to flash firmware images for several targets, please check the [Home](https://github.com/nanoframework/Home#firmware-for-reference-boards) repository.
 
+> **Historical native-build recipe:** The Visual Studio 2017/2019 instructions below describe the older `CMakeSettings.json` workflow, not the current interpreter build. For reference, the sample `.vs` files and `CMakeSettings.json` exist in [interpreter revision `c7368034`](https://github.com/nanoframework/nf-interpreter/tree/c7368034a57325f0aa5ad8ebce18ad0b0305c867). The recipe and its IDE limitations have not been revalidated with current tools. For current native builds, use the [target build guides](build-instructions.md) and [CMake presets](cmake-presets.md). This does not imply that Visual Studio 2019 itself is unsupported.
+
 ## Developing firmware for the nanoframework using Visual Studio 2019 community edition
 
 [(See below for VS2017)](#developing-firmware-for-the-nanoframework-using-visual-studio-2017-community-edition)
 
 The development process described below for VS2017 was initially focused on the STM32/ChibiOS target, with the Espressif ESP32 added later. In this update we will use the ESP32 as our example, for STM32 specific information refer to the VS2017 section.
 
-> The very long file names used in the ChibiOS builds can result in exceeding the Windows 250 character path limit. Sometimes CMake will complain about this, or you may get seemingly random failed builds. The previous workaround for this was to place your source in a top-level directory. As an alternative we have been using the Windows `SUBST` command to access the source via ashorted drive mapped path. There are some tools provided to automate this process.
+> The very long file names used in ChibiOS builds can exceed the Windows 250-character path limit. CMake may report this, or builds may fail seemingly at random. One workaround is to place the source in a top-level directory. Alternatively, use the Windows `SUBST` command to access the source through a shorter mapped-drive path. Tools are provided to automate this process.
 
 ### First set up a working build environment with VS Code (Recommended)
 
@@ -59,7 +61,7 @@ Note that we haven't been able to get the debug system working purely using the 
 
 #### CMakeSettings.json
 
-This is the main configuration file for setting build options for the `nf-interpreter`, and is located in the root directory. Currently the repository has the actual file rather than a `SAMPLE` version, something we need to review as we don't want updates overwriting your local modifications!
+In the pinned historical interpreter revision, `CMakeSettings.json` is located in the repository root and contains the build options for this recipe. The file itself was included rather than supplied as a sample, so upstream updates could overwrite local modifications.
 
 > You may prefer to work from a local branch that keeps your changes safe, rather than the `develop` branch. I currently use a branch `SaveLocalSettings` to build,with a small script that automatically pulls and merges upstream `develop` changes into it.
 
@@ -78,7 +80,7 @@ First parameter `n` is timeout in seconds.
 
 #### SetNFRoot.bat
 
-This script is used to help overcome the problem of file paths exceeding the Windows 250 character limit when building `nf-interpreter`. It does this by usingthe Windows `SUBST` command to map an unused drive letter to the source root directory. If a mapping already exists, it will be re-used. The environment variable `nfRoot` is set to this location, which can be accessed from within Visual Studio.
+This script helps overcome the problem of file paths exceeding the Windows 250-character limit when building `nf-interpreter`. It uses the Windows `SUBST` command to map an unused drive letter to the source root directory. If a mapping already exists, it is reused. The environment variable `nfRoot` is set to this location, which can be accessed from Visual Studio.
 
 For example, if my source root is located at `D:\usr_chronos\Sandbox\NanoFramework\nf-interpreter\`
 
@@ -240,7 +242,7 @@ Place a copy of the hex2dfu.exe tool here
 
 #### CMakeLists.txt
 
-> This is the standard CMakeLists.txt file for the nf-intepreter
+> This is the standard CMakeLists.txt file for nf-interpreter.
 
 #### Main launch.vs.json
 
@@ -289,14 +291,14 @@ An equivalent of this can be run by executing `CopyBuildOutput.cmd` manually fro
 #### Debugging the solution
 
 The launch.vs.json file contains an example configuration for setup to debug the STM32769IDiscovery board.
-Additonal configurations can be added, although the implementation of the options does not seem consistent with
+Additional configurations can be added, although the implementation of the options does not seem consistent with
 the VSCODE version and some options do not appear to work properly.
 Also, the whole system is a bit flakey. The openocd program is run as sub process of Visual Studio,and if it runs into problems the
 system fails, and you must run up task manager to end the openocd.exe task listed as a process of Visual Studio.
 
 #### Diagnosing problems with the debug and launch.vs.json
 
-You can get a better understanding of problems that may be occuring with the gdb/openocd debug setup.
+You can get a better understanding of problems that may be occurring with the gdb/openocd debug setup.
 In Visual Studio select the Command Window Ctrl+Alt+A, and turn on debug logging with the following command.
 
 `debug.midebuglog /On:c:\Temp\debug.log`
@@ -305,7 +307,7 @@ Run a debugging session to collect data and turn it off with the following comma
 
 `debug.midebuglog /Off`
 
-This will give you a log of the operation and communications occuring. ( Good luck!)
+This will give you a log of the operation and communications. Good luck!
 
 > An example snippet displays error for "Monitor reset halt (not quite sure why?)
 

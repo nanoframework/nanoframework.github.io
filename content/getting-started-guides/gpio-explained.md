@@ -83,11 +83,11 @@ By convention, there are few notations that means the same:
 
 Note that in the quantum world of electrons, it's the opposite!
 
-We will assume in the following code that the pin number is 25. We will explain in more details the code in a further section. For now the code will be like this in case of the pin as power:
+We will assume in the following code that the pin number is 25. Place each independent example in an application entry point and import `System.Device.Gpio`. We will explain in more details the code in a further section. For now the code will be like this in case of the pin as power:
 
 ```csharp
 GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.Output);
+GpioPin led = gpio.OpenPin(25, PinMode.Output);
 led.Write(PinValue.High);
 ```
 
@@ -95,7 +95,7 @@ And in the case of the pin as ground:
 
 ```csharp
 GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.Output);
+GpioPin led = gpio.OpenPin(25, PinMode.Output);
 led.Write(PinValue.Low);
 ```
 
@@ -147,10 +147,11 @@ Hardware Debouncing: Using external components like capacitors, resistors, or de
 .NET nanoFramework supports debounce. If you are using a mechanical input like a button or a switch and wants to use events with changes, we do recommend you to use it. The following example shows how to open the pin 25 as input with Pull-up and sets a debounce of 200 milliseconds.
 
 ```csharp
+using System;
 using System.Device.Gpio;
 
 GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.InputPullUp);
+GpioPin led = gpio.OpenPin(25, PinMode.InputPullUp);
 // Sets a debounce time of 200 milliseconds
 led.DebounceTimeout = TimeSpan.FromMilliseconds(200);
 ```
@@ -183,9 +184,10 @@ In the previous example we have been using some code. Let's bring again the exam
 
 ```csharp
 using System.Device.Gpio;
+using System.Threading;
 
 GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.Output);
+GpioPin led = gpio.OpenPin(25, PinMode.Output);
 while (true)
 {
     led.Toggle();

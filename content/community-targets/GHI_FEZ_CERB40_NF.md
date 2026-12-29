@@ -18,8 +18,8 @@ The available pins have been set as can be read in the board.h file and it is th
 | 02      | GND   |           |                                  |            |
 | 03      | PA8   |           |                                  |            |
 | 04      | PA13  |           |                                  |            |
-| 05      | PA7   | SPI1 MISO |                                  |            |
-| 06      | PA6   | SPI1 MOSI |                                  |            |
+| 05      | PA7   | SPI1 MOSI |                                  |            |
+| 06      | PA6   | SPI1 MISO |                                  |            |
 | 07      | PC10  |           |                                  |            |
 | 08      | PA14  |           |                                  |            |
 | 09      | PC11  |           |                                  |            |
@@ -55,7 +55,7 @@ The available pins have been set as can be read in the board.h file and it is th
 | 39      | PC9   |           |                                  |            |
 | 40      | USB   |           |                                  |            |
 
-For more information on the board specifics you can have a look at the [GHI Electronics Cerb40 page](https://docs.ghielectronics.com/hardware/breakout/fez-cerb40.html)
+For target configuration and board-specific files, see the [community target](https://github.com/nanoframework/nf-Community-Targets/tree/main/ChibiOS/GHI_FEZ_CERB40_NF). Consult the board manufacturer's documentation for the exact board revision.
 
 **NOTE: this configuration was successfully tested in a GHI_FEZ_CERB40_NF board using the Serial over USB connection on USB port 1 that creates a virtual COM port.**
 

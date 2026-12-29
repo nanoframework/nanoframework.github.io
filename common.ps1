@@ -9,6 +9,29 @@ function Check-DirectoryExists {
     return Test-Path -Path $rootDirectory -PathType Container
 }
 
+function Remove-SolutionProjects {
+    param (
+        [string]$rootDirectory,
+        [string]$projectPattern = '(^|[\\/])samples?[\\/]'
+    )
+
+    Get-ChildItem -LiteralPath $rootDirectory -Recurse -File -ErrorAction Stop |
+      Where-Object { $_.Extension -in '.sln', '.slnx' } | ForEach-Object {
+        $solution = $_
+        $projects = @(dotnet sln $solution.FullName list)
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not list projects in '$($solution.FullName)' (dotnet exit code $LASTEXITCODE)."
+        }
+
+        foreach ($project in ($projects | Where-Object { $_ -match $projectPattern })) {
+            dotnet sln $solution.FullName remove (Join-Path $solution.DirectoryName $project.Trim())
+            if ($LASTEXITCODE -ne 0) {
+                throw "Could not remove '$project' from '$($solution.FullName)' (dotnet exit code $LASTEXITCODE)."
+            }
+        }
+    }
+}
+
 function Find-ReplaceInFiles {
     param (
         [string]$rootDirectory,
