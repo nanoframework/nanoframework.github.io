@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>ESP32 family pinouts and firmware mappings | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="ESP32 family pinouts and firmware mappings | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/content/esp32/esp32-family-pinouts.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="esp32-family-pinouts-and-firmware-mappings">ESP32 family pinouts and firmware mappings</h1>
+
+<p>This guide covers ESP32-C3, C5, C6, C61, H2, P4, S2 and S3. For the original ESP32, use the <a href="esp32_pin_out.html">separate pinout</a>. GPIO numbers identify chip signals, <strong>not physical board-header positions</strong>. Modules and boards expose different pins and may connect them to flash, PSRAM, USB, LEDs, displays or other peripherals; consult the exact board schematic and revision.</p>
+<p>The tables below distinguish Espressif's hardware capabilities from the common nanoFramework source mappings. A mapping entry does not guarantee that a pin is exposed, safe to reuse, or usable by a particular managed API or firmware release. Firmware targets and feature sets vary; check the <a href="https://github.com/nanoframework/nf-interpreter#net-nanoframework-interpreter-for-reference-boards">firmware inventory</a>, target configuration and release before flashing.</p>
+<h2 id="choosing-pins">Choosing pins</h2>
+<ul>
+<li>Check the family-specific GPIO reference below for strapping pins, input restrictions and pins used for flash, PSRAM or USB. Do not disturb boot straps or reuse active memory and debug pins.</li>
+<li>GPIOs used for USB can also be mapped to other functions, but doing so may disconnect the USB debug or deployment transport. Keep an alternative recovery method available.</li>
+<li>The default maps can overlap with board wiring or with each other. Assign suitable available pins before using peripherals together. <code>Configuration.SetPinFunction</code> in <code>nanoFramework.Hardware.Esp32</code> can change supported mappings; this does not override hardware or board restrictions.</li>
+<li>ADC inputs must remain within the applicable chip and board electrical limits. An ADC-capable GPIO is not automatically exposed as a working managed ADC channel. PWM availability, channel counts, timer sharing and frequency/resolution limits depend on the chip and firmware.</li>
+</ul>
+<h2 id="hardware-and-target-references">Hardware and target references</h2>
+<p>The GPIO references include the chip's complete GPIO and analog-function tables. They are not board header diagrams; consult the board manufacturer's pinout as well.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Example firmware targets</th>
+<th>Hardware GPIO reference</th>
+<th>Common nanoFramework mapping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32-C3</td>
+<td><code>ESP32_C3</code>, <code>ESP32_C3_MIN</code></td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/api-reference/peripherals/gpio.html">C3 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_C3_DeviceMapping.cpp">C3 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-C5</td>
+<td><code>ESP32_C5_THREAD</code></td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32c5/api-reference/peripherals/gpio.html">C5 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_C5_DeviceMapping.cpp">C5 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-C6</td>
+<td><code>ESP32_C6_MIN</code>, <code>ESP32_C6_THREAD</code></td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32c6/api-reference/peripherals/gpio.html">C6 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_C6_DeviceMapping.cpp">C6 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-C61</td>
+<td><code>ESP32_C61</code> (beta)</td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32c61/api-reference/peripherals/gpio.html">C61 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_C61_DeviceMapping.cpp">C61 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-H2</td>
+<td><code>ESP32_H2_THREAD</code></td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32h2/api-reference/peripherals/gpio.html">H2 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_H2_DeviceMapping.cpp">H2 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-P4</td>
+<td><code>ESP32_P4</code>, <code>ESP32_P4_REV_LESS3</code> (beta)</td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32p4/api-reference/peripherals/gpio.html">P4 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_P4_DeviceMapping.cpp">P4 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-S2</td>
+<td><code>ESP32_S2</code>, <code>ESP32_S2_CAM</code></td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32s2/api-reference/peripherals/gpio.html">S2 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_S2_DeviceMapping.cpp">S2 mapping</a></td>
+</tr>
+<tr>
+<td>ESP32-S3</td>
+<td><code>ESP32_S3_MIN</code>, <code>ESP32_S3_QUAD</code>, <code>ESP32_S3_OCTAL</code> and camera variants</td>
+<td><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/gpio.html">S3 GPIO</a></td>
+<td><a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_common/ESP32_S3_DeviceMapping.cpp">S3 mapping</a></td>
+</tr>
+</tbody>
+</table>
+<p>P4 images are revision-specific: the current inventory identifies <code>ESP32_P4</code> for revision 3.0 or later and <code>ESP32_P4_REV_LESS3</code> for earlier revisions. Check the current inventory for beta limitations and package availability. S3 image selection also depends on the board's PSRAM interface; see <a href="../reference-targets/esp32-s3.html">S3 targets</a>.</p>
+<h2 id="common-firmware-defaults">Common firmware defaults</h2>
+<p>These are entries in the linked common mapping files on the current upstream branch, not promises for every image. GPIO values for I2C constants come from <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_include/Esp32_DeviceMapping.h">Esp32_DeviceMapping.h</a>. <code>Unassigned</code> means the source mapping has no pin assigned, not that the hardware lacks the peripheral.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>I2C data / clock</th>
+<th>SPI mapping</th>
+<th>Serial and PWM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C3</td>
+<td>I2C1: GPIO18 / GPIO19</td>
+<td>SPI1: IDF MSPI constants; SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 TX/RX defaults; PWM pins unassigned</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>I2C1: unassigned</td>
+<td>SPI1: IDF MSPI constants; SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 TX/RX defaults; PWM pins unassigned</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>I2C1: GPIO18 / GPIO19</td>
+<td>SPI1: IDF MSPI constants; SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 TX/RX defaults; PWM pins unassigned</td>
+</tr>
+<tr>
+<td>C61</td>
+<td>I2C1: unassigned</td>
+<td>SPI1: IDF MSPI constants; SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 TX/RX defaults; COM2/3 and PWM pins unassigned</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>I2C1: GPIO18 / GPIO19</td>
+<td>SPI1: IDF MSPI constants; SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 TX/RX defaults; PWM pins unassigned</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>I2C1: GPIO18 / GPIO19</td>
+<td>SPI1: unassigned; SPI2: IDF SPI2 IOMUX constants</td>
+<td>COM1 uses IDF UART0 TX/RX defaults; PWM pins unassigned</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>I2C1: GPIO18 / GPIO19; I2C2: GPIO25 / GPIO26</td>
+<td>SPI1: MOSI GPIO35, MISO GPIO37, clock GPIO36; SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 defaults; PWM pins unassigned</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>I2C1 and I2C2: unassigned</td>
+<td>SPI1 and SPI2: unassigned</td>
+<td>COM1 uses IDF UART0 defaults; PWM pins unassigned</td>
+</tr>
+</tbody>
+</table>
+<p><code>MSPI</code> pins can be used by the flash/PSRAM interface: the presence of those constants in the source is <strong>not</strong> permission to reuse them for an application SPI device. Check the chip's memory wiring and assign safe pins where required. COM1 may be used for deployment or debugging; IDF UART defaults vary by chip and must not be inferred from comments for a different family.</p>
+<p>Some defaults require particular care: C3 I2C1 GPIO18/19 overlaps USB Serial/JTAG; H2 I2C1 GPIO18/19 is normally used for flash; P4 I2C1 GPIO18/19 overlaps ADC1 inputs; and S2 I2C2 GPIO25 is not a GPIO in Espressif's S2 table while GPIO26 is normally used for flash. Reassign or avoid these defaults according to the actual board and transport.</p>
+<h2 id="analog-pins-and-source-discrepancies">Analog pins and source discrepancies</h2>
+<p>The following are <strong>chip hardware</strong> ADC pins from the GPIO references, not verified managed channel numbers:</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>ADC-capable GPIOs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C3</td>
+<td>ADC1: GPIO0–4; ADC2: GPIO5</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>ADC1: GPIO1–6</td>
+</tr>
+<tr>
+<td>C6</td>
+<td>ADC1: GPIO0–6</td>
+</tr>
+<tr>
+<td>C61</td>
+<td>ADC1: GPIO1, GPIO3–5</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>ADC1: GPIO1–5</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>ADC1: GPIO16–23; ADC2: GPIO49–54</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>ADC1: GPIO1–10; ADC2: GPIO11–20</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>ADC1: GPIO1–10; ADC2: GPIO11–20</td>
+</tr>
+</tbody>
+</table>
+<p>The C3 ADC2 has an <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/api-reference/peripherals/adc/adc_oneshot.html">Espressif-documented limitation</a>; GPIO5 should not be assumed to provide reliable ADC reads. ADC2 availability can also depend on the chip, driver and wireless use.</p>
+<h3 id="adc-channel-numbers-versus-pin-lookup-mappings">ADC channel numbers versus pin-lookup mappings</h3>
+<p>The following comparison is based on the stable v1 <code>nf-interpreter</code> <a href="https://github.com/nanoframework/nf-interpreter/tree/c84b3747a180a42b71434068cfbc2ef413dfd30a">source snapshot</a> and Espressif's ADC channel definitions linked below. It is a source comparison, <strong>not a test of a released image or board</strong>. <code>OpenChannel</code> takes a zero-based managed channel number, not a GPIO number. The common <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/_nanoCLR/System.Device.Adc/sys_dev_adc_native_System_Device_Adc_AdcController.cpp">ADC controller</a> and <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/_nanoCLR/System.Device.Adc/sys_dev_adc_native_System_Device_Adc_AdcChannel.cpp">read path</a> pass the channel number to ESP-IDF rather than using the GPIO array to select the ADC input. For chips with two ADC units, the driver selects ADC2 at <code>CONFIG_SOC_ADC_MAX_CHANNEL_NUM</code> and subtracts that value to obtain the ADC2 channel number.</p>
+<p>The separate <code>Esp32_ADC_DevicePinMap</code> array is used by <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/_common/DeviceMapping_common.cpp">pin-mapping lookup</a>. Its entries can therefore disagree with the actual IDF channel-to-GPIO mapping. The checked public pin-function setter does <strong>not</strong> support remapping ADC or DAC channels; changing a lookup entry would not change the chip's fixed analog wiring.</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th>ESP-IDF hardware channel-to-GPIO relationship</th>
+<th>Common lookup array and target configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S2</td>
+<td><a href="https://github.com/espressif/esp-idf/blob/f4af983252113df11271926ef5b845251592cf7d/components/soc/esp32s2/include/soc/adc_channel.h">ADC1 channels 0–9: GPIO1–10; ADC2 channels 0–9: GPIO11–20</a>.</td>
+<td>The S2 array contains original-ESP32 GPIOs and a review TODO; do not use it as an S2 pinout. The <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/defconfig/ESP32_S2_defconfig">S2 defconfig</a> enables ADC and DAC.</td>
+</tr>
+<tr>
+<td>C5</td>
+<td><a href="https://github.com/espressif/esp-idf/blob/f4af983252113df11271926ef5b845251592cf7d/components/soc/esp32c5/include/soc/adc_channel.h">ADC1 channels 0–5: GPIO1–6</a>.</td>
+<td>The array lists GPIO0–5 instead. The <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/defconfig/ESP32_C5_THREAD_defconfig">C5 Thread defconfig</a> does <strong>not</strong> enable the managed ADC API.</td>
+</tr>
+<tr>
+<td>C61</td>
+<td><a href="https://github.com/espressif/esp-idf/blob/f4af983252113df11271926ef5b845251592cf7d/components/soc/esp32c61/include/soc/adc_channel.h">ADC1 channels 0–3: GPIO1, GPIO3, GPIO4, GPIO5</a>.</td>
+<td>The array lists GPIO0–3 instead. The <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/defconfig/ESP32_C61_defconfig">C61 defconfig</a> enables ADC, but that does not verify a published image or actual readings.</td>
+</tr>
+<tr>
+<td>P4</td>
+<td><a href="https://github.com/espressif/esp-idf/blob/078911577a43f5ba250da947ba9cbc1910a41890/components/soc/esp32p4/include/soc/adc_channel.h">ADC1 channels 0–7: GPIO16–23; ADC2 channels 0–5: GPIO49–54</a>.</td>
+<td>The array lists those 14 GPIOs in order. Both <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/defconfig/ESP32_P4_defconfig">P4</a> and <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/defconfig/ESP32_P4_REV_LESS3_defconfig">P4 revision-less-than-3</a> defconfigs enable ADC.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, with the <a href="https://github.com/espressif/esp-idf/blob/078911577a43f5ba250da947ba9cbc1910a41890/components/soc/esp32p4/include/soc/soc_caps.h">ESP-IDF P4 configuration defining eight channels as the per-unit maximum</a>, the driver routes managed channels 0–7 to ADC1 channels 0–7 and 8–13 to ADC2 channels 0–5. It reports 16 channels from the per-unit maximum times two units, but P4 ADC2 has only six physical channels: <strong>14 and 15 are not additional ADC inputs</strong>. The P4 lookup array has only 14 explicit initializers, so its remaining entries are zero-initialized; do not interpret those as GPIO0 ADC inputs. These conclusions are source-derived, not verified reads. In the P4 defconfigs, Ethernet also assigns GPIO50, GPIO51 and GPIO52; check the actual board and enabled peripherals before using those ADC2 inputs.</p>
+<h3 id="s2-dac-outputs">S2 DAC outputs</h3>
+<p>The S2 common DAC lookup array lists GPIO25/26, but <a href="https://github.com/espressif/esp-idf/blob/f4af983252113df11271926ef5b845251592cf7d/components/soc/esp32s2/include/soc/dac_channel.h">Espressif's S2 DAC definitions</a> place IDF <code>DAC_CHAN_0</code> on GPIO17 and <code>DAC_CHAN_1</code> on GPIO18. The <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ESP32/_nanoCLR/System.Device.Dac/sys_dev_dac_native_System_Device_Dac_DacController.cpp">managed DAC open path</a> passes managed channels 0 and 1 to those IDF channels; it does not select GPIOs from the lookup array. Espressif calls the outputs DAC channels 1 and 2, respectively. These pins also overlap S2 ADC2 inputs, so avoid using them for both functions at once.</p>
+<p>Lookup discrepancies remain in the upstream source; this documentation does not correct firmware or guarantee a successful managed operation. Verify the target's firmware configuration, ESP-IDF version, board wiring and release, and test the required channels on the actual device.</p>
+<h2 id="family-specific-cautions">Family-specific cautions</h2>
+<ul>
+<li><strong>C3:</strong> GPIO18/19 are USB Serial/JTAG by default; GPIO12–17 are normally used for flash. See also <a href="../reference-targets/esp32-c3.html">C3 targets</a>.</li>
+<li><strong>C5:</strong> GPIO13/14 are USB Serial/JTAG by default; GPIO16–22 are normally used for flash/PSRAM.</li>
+<li><strong>C6:</strong> GPIO12/13 are USB Serial/JTAG by default; GPIO24–30 are normally used for flash. Some chip variants do not expose additional pins.</li>
+<li><strong>C61:</strong> GPIO12/13 are USB Serial/JTAG by default; GPIO14–17 and GPIO19–21 are normally used for flash/PSRAM. The current target is beta; consult its release limitations.</li>
+<li><strong>H2:</strong> GPIO26/27 are USB Serial/JTAG by default; GPIO15–21 are normally used for flash. Some package variants expose fewer pins.</li>
+<li><strong>P4:</strong> GPIO24/25 are USB Serial/JTAG by default. Check the board schematic for external memory, companion chips and peripheral wiring.</li>
+<li><strong>S2:</strong> GPIO26–32 are normally used for flash/PSRAM; GPIO46 is input-only. See also <a href="../reference-targets/esp32-s2.html">S2 targets</a>.</li>
+<li><strong>S3:</strong> GPIO19/20 are USB Serial/JTAG by default; GPIO26–32 are normally used for flash/PSRAM. GPIO33–37 can also be occupied by octal memory.</li>
+</ul>
+<p>These cautions are not exhaustive: check the family GPIO reference and the exact chip package and board before wiring.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/content/esp32/esp32-family-pinouts.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

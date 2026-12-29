@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,7 +93,61 @@
         <article data-uid="">
 <h1 id="memory-map-structure">Memory Map Structure</h1>
 
-<p>This document needs to be created. If you are willing to help, feel free to propose a PR!</p>
+<p>Firmware maps flash and RAM according to the board, boot arrangement and build configuration. There is no single address map for all .NET <strong>nanoFramework</strong> targets. Use the selected target's linker scripts, storage configuration and generated map files as the source of truth.</p>
+<h2 id="common-regions">Common regions</h2>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Typical purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boot firmware</td>
+<td>nanoBooter or platform-specific boot arrangement.</td>
+</tr>
+<tr>
+<td>nanoCLR</td>
+<td>Native runtime, selected native assemblies and drivers.</td>
+</tr>
+<tr>
+<td>Managed deployment</td>
+<td>Flash storage for deployed managed assemblies and application data.</td>
+</tr>
+<tr>
+<td>Configuration/files</td>
+<td>Optional target configuration or filesystem regions.</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>Native stacks, heaps, system data and the CLR managed heap.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="schematic-overview">Schematic overview</h3>
+<p>The diagram groups common contents by memory type. It is illustrative only; it does not define a universal region order, size or address map.</p>
+<p><img src="../../images/memory-map-structure.svg" alt="Schematic grouping of possible flash and RAM contents; not to scale or address order."></p>
+<ul>
+<li><strong>Boot firmware:</strong> Some targets reserve flash for nanoBooter; other platforms use a different boot arrangement.</li>
+<li><strong>nanoCLR:</strong> Native runtime, selected libraries and drivers. Its flash region and RAM requirements are target-specific.</li>
+<li><strong>Managed deployment:</strong> Storage for deployed managed assemblies, distinct from the native runtime image. See <a href="deployment.html">packaging and deployment</a>.</li>
+<li><strong>Configuration and file storage:</strong> Some targets reserve separate flash regions for device configuration or a filesystem. They are not present or laid out identically on every board.</li>
+<li><strong>RAM:</strong> Runtime data, native stacks and heaps, and the CLR managed heap share available RAM according to the linker and startup configuration. Some boards also use external RAM.</li>
+</ul>
+<p>Flashing or erasing an image can overwrite configuration, deployment or other data. Check the target's flash layout and the selected tool's erase behavior, and back up data before flashing.</p>
+<h2 id="example-stm32-f091">Example: STM32 F091</h2>
+<p>In the non-debug <code>ST_NUCLEO64_F091RC</code> configuration, the <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ChibiOS/ST_NUCLEO64_F091RC/nanoBooter/STM32F091xC_booter.ld">nanoBooter linker script</a> reserves 12 KiB at <code>0x08000000</code>. The <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ChibiOS/ST_NUCLEO64_F091RC/nanoCLR/STM32F091xC_CLR.ld">nanoCLR script</a> places nanoCLR at <code>0x08003000</code> and reserves 68 KiB for deployment starting at <code>0x0802F000</code>. Its <code>config</code> region has zero length. These values are an example, not defaults for other boards or debug linker scripts.</p>
+<p>By contrast, the <a href="https://github.com/nanoframework/nf-interpreter/blob/c84b3747a180a42b71434068cfbc2ef413dfd30a/targets/ChibiOS/PICO_RP2040/nanoCLR/RP2040_CLR.ld">Pico RP2040 linker script</a> defines separate configuration, deployment and LittleFS regions. Always check the selected target and firmware revision before using addresses.</p>
+<h2 id="inspecting-or-changing-a-map">Inspecting or changing a map</h2>
+<p>Follow this target-specific check, looping back to the selected configuration if the generated map does not match the expected layout:</p>
+<p><img src="../../images/memory-map-investigation.svg" alt="Flowchart for checking a target memory map, from selecting the build configuration through linker and storage checks to verifying the generated map and target behavior."></p>
+<ol>
+<li>Find the target's nanoBooter and nanoCLR linker scripts and the CMake configuration that selects them. Some targets use alternative debug scripts or platform-specific partition files.</li>
+<li>Check the storage driver's block ranges and erase-block boundaries as well as linker addresses. A linker region alone does not establish how a flashing tool erases it.</li>
+<li>After building, inspect <code>nanoCLR.map</code> and, where applicable, <code>nanoBooter.map</code> for actual section placement. See the <a href="../building/chibios-hal/gcc-linker-script.html">ChibiOS linker-script guide</a>.</li>
+<li>For managed heap placement and external memory initialization, see <a href="../hal-pal/chibios/clr-managed-heap.html">CLR managed heap</a> and <a href="../hal-pal/chibios/external-memory.html">external memory</a>. Verify the layout and startup on the target hardware.</li>
+</ol>
 
 </article>
 

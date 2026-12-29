@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -96,20 +102,20 @@
 <li>If using a stock board it's also convenient to check the schematics if any hardware changes are required.
 <ul>
 <li><a href="../../../images/STM32F429I-DISCOVERY-solder-bridge-for-swo.jpg">STM F429I_DISCOVERY</a> board requires solder bridge SB9 to be soldered</li>
-<li><a href="../../../images/STM32F769I-DISCO-solder-bridge-for-swo.jpg">STM F769I-DISCO</a> board requires a 0 Ohm resistor on R92 (or just soldering the pads toghether)</li>
+<li><a href="../../../images/STM32F769I-DISCO-solder-bridge-for-swo.jpg">STM F769I-DISCO</a> board requires a 0 Ohm resistor on R92 (or just soldering the pads together)</li>
 </ul>
 </li>
-<li>Software capable of driving and outputting data from an SWO source. <a href="https://www.st.com/en/development-tools/stsw-link004.html">ST-Link</a> is an excellent tool for this purpose.</li>
-<li>Set .NET <strong>nanoFramework</strong> build options to include support for SWO (either setting <code>&quot;SWO_OUTPUT&quot; : &quot;ON&quot;</code> in <code>CMakeUserPresets.json</code> or launching CMake with -DSWO_OUPUT=ON).</li>
+<li>Software capable of driving and displaying data from an SWO source. The procedure below uses the legacy <a href="https://www.st.com/en/development-tools/stsw-link004.html">ST-LINK Utility</a>; ST marks it as not recommended for new designs.</li>
+<li>For a ChibiOS target that supports SWO, enable <code>CONFIG_CHIBIOS_SWO_OUTPUT=y</code> in its defconfig or the developer-local <code>config/user-kconfig.conf</code> overlay. Reconfigure and build the target preset. See <a href="../../building/kconfig-options.html#applying-developer-local-preferences">Kconfig target configuration</a>.</li>
 </ul>
-<h2 id="outputting-swo">Outputting SWO</h2>
+<h2 id="outputting-swo-with-st-link-utility">Outputting SWO with ST-LINK Utility</h2>
 <ul>
 <li><strong>Step 1</strong>: Load the target flash with a .NET <strong>nanoFramework</strong> image build with SWO option</li>
 <li><strong>Step 2</strong>: On ST-Link menu choose ST-Link -&gt; Printf via SWO viewer</li>
 </ul>
 <p><img src="../../../images/st-link-menu-print-swo.png" alt="st-link-menu-print-swo"></p>
 <ul>
-<li><strong>Step 3</strong>: After SWO viewer windows loads, set the Sytem clock to match the target and the Stimulus port to <code>0</code>.</li>
+<li><strong>Step 3</strong>: After the SWO viewer window loads, set the System clock to match the target and the Stimulus port to <code>0</code>.</li>
 </ul>
 <p><img src="../../../images/st-link-swo-window-settings-01.png" alt="st-link-menu-print-swo"></p>
 <ul>

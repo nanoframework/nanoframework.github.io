@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,7 +93,7 @@
         <article data-uid="">
 <h1 id="cc-coding-style">C/C++ Coding Style</h1>
 
-<p>For C/C++ files (<em>.c,</em>.cpp and *.h), we use clang-format (check the current used version in the <a href="https://github.com/nanoframework/nf-interpreter/blob/3769da888d6af9138f9d03ae595ed7c015700653/azure-pipelines-templates/download-install-llvm.yml#L24">AZDO yaml file</a>) to ensure code styling.
+<p>For C/C++ files (<em>.c,</em>.cpp and *.h), use the clang-format major version specified by the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/azure-pipelines-templates/download-install-llvm.yml">current CI installation template</a> to ensure consistent code styling.
 The rules and config files are included in the nf-interpreter repository.</p>
 <h2 id="using-visual-studio-code">Using Visual Studio Code</h2>
 <p>If you are using Visual Studio Code we suggest that you install the <a href="https://marketplace.visualstudio.com/items?itemName=xaver.clang-format">Clang-Format extension</a>.
@@ -95,7 +101,7 @@ To have this extension working you need to have the clang-format.exe installed o
 <p>LLVM.org doesn't provide a separate installer for this tool so follows a quick and dirty way of getting it.</p>
 <ol>
 <li>Install the Clang-Format extension.</li>
-<li>Install the LLVM package from the <a href="https://github.com/llvm/llvm-project/releases/">LLVM releases page</a>.</li>
+<li>Install a matching LLVM release from the <a href="https://github.com/llvm/llvm-project/releases/">LLVM releases page</a>, checking the CI template for the version used by the target branch.</li>
 <li>Take note of the path where you choose to install it.</li>
 <li>Back in VS Code, open the settings and adjust the entry for <code>clang-format.executable</code> with the path to the executable. The new setting file will have a new entry with something similar to the following:</li>
 </ol>
@@ -110,17 +116,17 @@ Just remember the following: add that setting, the path that you've copied befor
 }
 </code></pre>
 <blockquote>
-<p><strong>WARNING</strong>: you'll need to avoid automatic formating on 3rd party files (both .h and .c and .cpp) as the formatting can introduce many changes that add no value and make it very difficult to subsequintly compare the file with the orginal or with a template file when the external 3rd party software is updated.</p>
+<p><strong>WARNING</strong>: Avoid automatic formatting on third-party files (.h, .c and .cpp). Formatting can introduce many changes that add no value and make it difficult to compare the file with the original or a template when the third-party software is updated.</p>
 </blockquote>
-<p>You can turn clang auto format 'off' and 'on' around code you don't what reformatted.</p>
-<p>Typically at the top of the file below the Copright notice turn off clang-formating with:</p>
+<p>You can turn clang auto format off and on around code you don't want reformatted.</p>
+<p>Typically, turn off clang formatting at the top of the file, below the copyright notice, with:</p>
 <pre><code class="lang-c">// clang-format off
 </code></pre>
-<p>and  at the end of the file remember to turn it back on with:</p>
+<p>At the end of the file, remember to turn it back on with:</p>
 <pre><code class="lang-c">// clang-format on
 </code></pre>
 <h2 id="using-visual-studio">Using Visual Studio</h2>
-<p>If you are using Visual Studio we suggest that you install the <a href="https://marketplace.visualstudio.com/items?itemName=LLVMExtensions.ClangFormat">ClangFormat extension</a>.</p>
+<p>If you are using Visual Studio, configure its formatting integration to use the clang-format version required by the target repository. Extension availability and built-in support vary by Visual Studio version.</p>
 
 </article>
 

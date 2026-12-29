@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>ENS160 air quality sensor | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="ENS160 air quality sensor | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Ens160/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="ens160-air-quality-sensor">ENS160 air quality sensor</h1>
+
+<p>The ENS160 estimates indoor air quality, TVOC and equivalent CO2 over I2C. eCO2 is derived from gas sensor readings: it is <strong>not</strong> a direct CO2 measurement and must not be used as a safety monitor. See the <a href="https://www.sciosense.com/wp-content/uploads/2023/12/ENS160-Datasheet.pdf">ENS160 datasheet</a>.</p>
+<h2 id="wiring">Wiring</h2>
+<p>The sample configures I2C bus 1 with SDA on GPIO8 and SCL on GPIO9. Adjust these pins for your board, checking any boot-strap or other pin restrictions. Connect the module's GND to GND and supply it according to its board specifications. Verify the module's supply voltage and I2C logic voltages are compatible with the microcontroller; do not assume every breakout includes a regulator or level shifting. The ENS160 address is <code>0x52</code> with its address pin low or <code>0x53</code> with it high; check the board wiring. The AHT21 uses <code>0x38</code> on the same bus.</p>
+<p>ENS160 requires CS high from power-on for I2C; its datasheet specifies connecting CS to VDDIO. Some breakout boards provide this connection onboard. Verify the breakout's circuit and provide the required high level from power-on. If CS has gone low, fully power-cycle the sensor after correcting the wiring.</p>
+<h2 id="usage">Usage</h2>
+<p>The <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Ens160/samples/Program.cs">sample</a> reads an AHT21 and supplies temperature and humidity to the ENS160 for gas measurement compensation. The AHT21 can be replaced by any other sensor that measures both temperature and relative humidity; pass its readings to <code>SetEnvironmentalData</code>. The sample references the <a href="../Ahtxx/README.html">AHTxx binding</a>; restore that solution as well when building from source. It uses <code>Ens160.DefaultI2cAddress</code> (<code>0x52</code>); change this to <code>Ens160.SecondaryI2cAddress</code> (<code>0x53</code>) if the address pin is high. Initialization fails if the part ID is incorrect or an I2C transfer fails.</p>
+<p>The binding starts the ENS160 in standard mode. <code>TryReadMeasurement</code> returns false until new data is available, and exposes the sensor's validity state along with an <code>AirQualityIndex</code> (UBA scale) and UnitsNet <code>VolumeConcentration</code> values for TVOC and eCO2. Use <code>TotalVolatileOrganicCompounds.PartsPerBillion</code> and <code>EquivalentCarbonDioxide.PartsPerMillion</code> for the sensor's native units. Compensation settings are used in subsequent measurements. The AHT21 sample interval is two seconds to limit self-heating.</p>
+<h2 id="startup-and-measurement-validity">Startup and measurement validity</h2>
+<p>Check the measurement's <code>Validity</code> before interpreting its gas readings:</p>
+<ul>
+<li><code>InitialStartUp</code>: a new sensor is in its initial startup period, typically the first hour of operation. Readings are provisional.</li>
+<li><code>WarmUp</code>: after power-on, allow approximately three minutes for warm-up.</li>
+<li><code>Normal</code>: the sensor reports normal operation. This does not guarantee that readings are accurate.</li>
+<li><code>Invalid</code>: output is invalid, and the AQI may contain an undefined numeric value.</li>
+</ul>
+<p>The datasheet recommends an initial 24 hours of continuous operation to save the startup status; if power is interrupted earlier, the sensor resumes initial startup after power is restored. Sensor characteristics change most during the first 48 hours, so allow additional time for readings to stabilize. See the datasheet for details.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Ens160/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+

@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>APDS9960 proximity, ambient light, RGB, and gesture sensor | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="APDS9960 proximity, ambient light, RGB, and gesture sensor | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Apds9960/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="apds9960-proximity-ambient-light-rgb-and-gesture-sensor">APDS9960 proximity, ambient light, RGB, and gesture sensor</h1>
+
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Apds9960/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Apds9960.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
+<p><code>Iot.Device.Apds9960</code> is a .NET nanoFramework binding for the Broadcom APDS9960 digital proximity, ambient light, RGB, and gesture sensor.</p>
+<p>Learn how to wire and communicate with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a>.</p>
+<h2 id="features">Features</h2>
+<ul>
+<li>I2C communication at the fixed <code>0x39</code> address</li>
+<li>Device ID access for diagnostics</li>
+<li>Clear, red, green, and blue channel readings</li>
+<li>Proximity readings</li>
+<li>Up, down, left, and right gesture recognition</li>
+<li>Configurable ambient light gain, proximity gain, and infrared LED drive strength</li>
+</ul>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="https://www.broadcom.com/products/optical-sensors/integrated-ambient-light-and-proximity-sensors/apds-9960">APDS9960 product page</a></li>
+<li><a href="https://docs.broadcom.com/doc/AV02-4191EN">APDS9960 datasheet</a></li>
+</ul>
+<h2 id="wiring">Wiring</h2>
+<table>
+<thead>
+<tr>
+<th>APDS9960</th>
+<th>ESP32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VL</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+</tr>
+<tr>
+<td>INT</td>
+<td>Optional GPIO input</td>
+</tr>
+</tbody>
+</table>
+<p><code>VCC</code> powers the sensor and its I2C logic. <code>VL</code> powers the infrared LED used for proximity and gesture detection. Connect both pins to 3.3 V when using an ESP32. Do not connect <code>VCC</code>, <code>SDA</code>, or <code>SCL</code> to 5 V. Some breakout boards permit a different LED supply voltage on <code>VL</code>; consult the documentation for the specific board before using anything other than 3.3 V.</p>
+<h2 id="usage">Usage</h2>
+<pre><code class="lang-csharp">Configuration.SetPinFunction(Gpio.IO21, DeviceFunction.I2C1_DATA);
+Configuration.SetPinFunction(Gpio.IO22, DeviceFunction.I2C1_CLOCK);
+
+I2cConnectionSettings settings = new I2cConnectionSettings(1, Apds9960.DefaultI2cAddress);
+using I2cDevice i2cDevice = new I2cDevice(settings);
+using Apds9960 sensor = new Apds9960(i2cDevice);
+
+sensor.ColorSensorEnabled = true;
+sensor.ProximitySensorEnabled = true;
+sensor.GestureSensorEnabled = true;
+
+while (true)
+{
+    if (sensor.IsGestureAvailable)
+    {
+        Debug.WriteLine(&quot;Gesture mode active; color and proximity output paused.&quot;);
+        Gesture gesture = sensor.ReadGesture();
+        Debug.WriteLine(&quot;Gesture mode ended.&quot;);
+
+        switch (gesture)
+        {
+            case Gesture.Up:
+                Debug.WriteLine(&quot;Gesture=Up&quot;);
+                break;
+            case Gesture.Down:
+                Debug.WriteLine(&quot;Gesture=Down&quot;);
+                break;
+            case Gesture.Left:
+                Debug.WriteLine(&quot;Gesture=Left&quot;);
+                break;
+            case Gesture.Right:
+                Debug.WriteLine(&quot;Gesture=Right&quot;);
+                break;
+        }
+
+        continue;
+    }
+
+    if (sensor.IsColorDataReady)
+    {
+        Color color = sensor.ReadColorData();
+        Debug.WriteLine($&quot;Clear={color.A}, R={color.R}, G={color.G}, B={color.B}&quot;);
+    }
+
+    Debug.WriteLine($&quot;Proximity={sensor.ReadProximity()}&quot;);
+    Thread.Sleep(200);
+}
+</code></pre>
+<p>The interrupt pin is not required when polling <code>IsColorDataReady</code> and <code>IsGestureAvailable</code>.</p>
+<h2 id="gesture-mode-and-other-measurements">Gesture mode and other measurements</h2>
+<p>When proximity exceeds the gesture-entry threshold, the APDS9960 gesture engine takes control of the ADC. Ambient-light and RGB acquisition pauses, and the normal proximity register retains its last value. These measurements resume after the object moves away and the gesture engine exits.</p>
+<p>The sample polls gesture state every 50 ms, prints one message when gesture mode starts, and suppresses color and proximity output while that mode remains active. <code>ReadGesture()</code> immediately drains the available FIFO data, continues draining every 10 ms until the gesture ends, and compares the first and last valid directional samples from the complete gesture session. It then returns the recognized direction and normal output resumes.</p>
+<p>In Debug builds, set <code>GestureDiagnosticsEnabled</code> to <code>true</code> to write the FIFO level, every raw up/down/left/right sample, the batch endpoint ratios, and the final session deltas to the debugger. The diagnostics property, code, and strings are excluded from Release builds.</p>
+<p>The gesture engine uses 1-times receiver gain and 25 mA LED drive to preserve directional detail when a hand is close to the sensor. Its entry and exit thresholds are reduced to 10 and 7 to match that lower sensitivity, and a directional ratio change of at least 12 is required to recognize a gesture. FIFO samples containing a channel clipped at 255 are excluded from direction calculations because their directional ratio is no longer reliable.</p>
+<p><code>ReadColorData()</code> returns an ARGB color. The alpha component contains clear-channel intensity scaled against the configured ADC range. Red, green, and blue are white-balanced and scaled so that the strongest compensated channel is 255.</p>
+<p>The <code>RedChannelCompensation</code>, <code>GreenChannelCompensation</code>, and <code>BlueChannelCompensation</code> values default to neutral multipliers of <code>1.0</code>. Adjust these properties when the sensor, protective window, or lighting requires white-balance correction.</p>
+<p>The constructor does not reject devices based on the ID register because compatible modules can report identifiers other than the documented APDS9960 value. Use <code>DeviceId</code> when the identifier is needed for diagnostics.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Apds9960/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+

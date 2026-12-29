@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -88,242 +94,239 @@
 <h1 id="class-libraries">Class Libraries</h1>
 
 <h2 id="about-this-document">About this document</h2>
-<p>This document describes the design and organization of .NET <strong>nanoFramework</strong> Class Libraries, offers some explanation on the choices that were made and how to add a new Class Library. The examples bellow are related with ChibiOS (which is the currently reference implementation for .NET <strong>nanoFramework</strong>).</p>
+<p>This document describes the design and organization of .NET <strong>nanoFramework</strong> class libraries, explains some of the design choices, and describes how to add a new class library. The examples below relate to ChibiOS, the current reference implementation for .NET <strong>nanoFramework</strong>.</p>
 <h2 id="libraries">Libraries</h2>
-<p>Follow the list of the existing libraries, respective NuGet package and CMake enable option:</p>
+<p>The following is a selected library inventory, not an exhaustive compatibility matrix. Assembly selection is now performed with Kconfig symbols from <code>Kconfig.apis</code> and target defconfigs. Passing <code>-DAPI_xxx=ON</code> directly does not select an assembly: <code>NF_Kconfig.cmake</code> reads symbols from <code>.config</code> and writes the CMake cache with <code>FORCE</code>, overriding command-line cache values.</p>
+<p>Some API symbols are hidden or automatically selected by dependencies. Configure the selectable symbols for the chosen target, hardware and RTOS rather than setting every symbol manually. Installing a managed NuGet package does not itself add its native implementation to firmware.</p>
+<p>Use Kconfig symbols from <code>Kconfig.apis</code>; do not pass <code>-DAPI_xxx=ON</code>. Symbol names are uppercase with underscores in <code>.config</code> and defconfigs. Some APIs are hidden and selected by dependencies, while others are only available on the relevant RTOS or hardware.</p>
 <table>
 <thead>
 <tr>
-<th>Class Library</th>
-<th>Version</th>
-<th>CMake option</th>
+<th>Class library</th>
+<th>NuGet package</th>
+<th>Native selection / availability</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Base Class Library (also know as mscorlib)</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.CoreLibrary/"><img src="https://img.shields.io/nuget/v/nanoFramework.CoreLibrary.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>(always included)</td>
+<td>Base Class Library (<code>mscorlib</code>)</td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.CoreLibrary/">CoreLibrary</a></td>
+<td>Always included</td>
 </tr>
 <tr>
 <td>Base Class Library (without Reflection)</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.CoreLibrary.NoReflection/"><img src="https://img.shields.io/nuget/v/nanoFramework.CoreLibrary.NoReflection.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>(always included, -DNF_FEATURE_SUPPORT_REFLECTION=OFF)</td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.CoreLibrary.NoReflection/">CoreLibrary.NoReflection</a></td>
+<td>Always included variant; reflection is disabled by target configuration</td>
 </tr>
 <tr>
-<td>nanoFramework.Device.Bluetooth</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Device.Bluetooth/"><img src="https://img.shields.io/nuget/v/nanoFramework.Device.Bluetooth.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.Device.Bluetooth=ON</td>
+<td><code>nanoFramework.Device.Bluetooth</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Device.Bluetooth/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_DEVICE_BLUETOOTH</code></td>
 </tr>
 <tr>
-<td>nanoFramework.Device.Can</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Device.Can/"><img src="https://img.shields.io/nuget/v/nanoFramework.Device.Can.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.Device.Can=ON</td>
+<td><code>nanoFramework.Device.Can</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Device.Can/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_DEVICE_CAN</code></td>
 </tr>
 <tr>
-<td>nanoFramework.Device.OneWire</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Device.OneWire/"><img src="https://img.shields.io/nuget/v/nanoFramework.Device.OneWire.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.Device.OneWire=ON</td>
+<td><code>nanoFramework.Device.OneWire</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Device.OneWire/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_DEVICE_ONEWIRE</code></td>
 </tr>
 <tr>
-<td>nanoFramework.Graphics</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Graphics/"><img src="https://img.shields.io/nuget/v/nanoFramework.Graphics.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.Graphics=ON</td>
+<td><code>nanoFramework.Graphics</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Graphics/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_GRAPHICS</code></td>
 </tr>
 <tr>
-<td>nanoFramework.GiantGecko.Adc</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.GiantGecko.Adc/"><img src="https://img.shields.io/nuget/v/nanoFramework.GiantGecko.Adc.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.GiantGecko.Adc=ON</td>
+<td><code>nanoFramework.GiantGecko.Adc</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.GiantGecko.Adc/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_GIANTGECKO_ADC</code> when ThreadX is selected</td>
 </tr>
 <tr>
-<td>nanoFramework.M5Stack</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.M5Stack/"><img src="https://img.shields.io/nuget/v/nanoFramework.M5Stack.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.M5Stack=ON</td>
+<td><code>nanoFramework.M5Stack</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.M5Stack/">Package</a></td>
+<td>No independent API symbol; follow the package and target dependencies</td>
 </tr>
 <tr>
-<td>nanoFramework.Hardware.Esp32</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.Esp32/"><img src="https://img.shields.io/nuget/v/nanoFramework.Hardware.Esp32.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_Hardware.Esp32=ON</td>
+<td><code>nanoFramework.Hardware.Esp32</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.Esp32/">Package</a></td>
+<td><code>CONFIG_API_HARDWARE_ESP32</code>; available with ESP32</td>
 </tr>
 <tr>
-<td>nanoFramework.Hardware.Esp32.Rmt</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.Esp32.Rmt/"><img src="https://img.shields.io/nuget/v/nanoFramework.Hardware.Esp32.Rmt.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_Hardware.Esp32.Rmt=ON</td>
+<td><code>nanoFramework.Hardware.Esp32.Rmt</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.Esp32.Rmt/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_HARDWARE_ESP32_RMT</code>; available with ESP32</td>
 </tr>
 <tr>
-<td>nanoFramework.Hardware.GiantGecko</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.GiantGecko/"><img src="https://img.shields.io/nuget/v/nanoFramework.Hardware.GiantGecko.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_Hardware.GiantGecko=ON</td>
+<td><code>nanoFramework.Hardware.GiantGecko</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.GiantGecko/">Package</a></td>
+<td><code>CONFIG_API_HARDWARE_GIANTGECKO</code>; available with ThreadX</td>
 </tr>
 <tr>
-<td>nanoFramework.Hardware.Stm32</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.Stm32/"><img src="https://img.shields.io/nuget/v/nanoFramework.Hardware.Stm32.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_Hardware.Stm32=ON</td>
+<td><code>nanoFramework.Hardware.Stm32</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.Stm32/">Package</a></td>
+<td><code>CONFIG_API_HARDWARE_STM32</code>; available with ChibiOS</td>
 </tr>
 <tr>
-<td>nanoFramework.Hardware.TI</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.TI/"><img src="https://img.shields.io/nuget/v/nanoFramework.Hardware.TI.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_Hardware.TI=ON</td>
+<td><code>nanoFramework.Hardware.TI</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Hardware.TI/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_HARDWARE_TI</code>; available with TI SimpleLink</td>
 </tr>
 <tr>
-<td>nanoFramework.ResourceManager</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.ResourceManager/"><img src="https://img.shields.io/nuget/v/nanoFramework.ResourceManager.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.ResourceManager=ON</td>
+<td><code>nanoFramework.ResourceManager</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.ResourceManager/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_RESOURCEMANAGER</code></td>
 </tr>
 <tr>
-<td>nanoFramework.Runtime.Events</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Runtime.Events/"><img src="https://img.shields.io/nuget/v/nanoFramework.Runtime.Events.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>(always included)</td>
+<td><code>nanoFramework.Runtime.Events</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Runtime.Events/">Package</a></td>
+<td>Hidden; auto-selected by APIs that require it</td>
 </tr>
 <tr>
-<td>nanoFramework.Runtime.Native</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Runtime.Native/"><img src="https://img.shields.io/nuget/v/nanoFramework.Runtime.Native.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>(always included)</td>
+<td><code>nanoFramework.Runtime.Native</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Runtime.Native/">Package</a></td>
+<td>Always included</td>
 </tr>
 <tr>
-<td>nanoFramework.Networking.Sntp</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Networking.Sntp/"><img src="https://img.shields.io/nuget/v/nanoFramework.Networking.Sntp.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>(included when network option is ON)</td>
+<td><code>nanoFramework.Networking.Sntp</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Networking.Sntp/">Package</a></td>
+<td>Included when networking is enabled; hidden and auto-selected when <code>System.Net</code> and <code>NF_NETWORKING_SNTP</code> are enabled</td>
 </tr>
 <tr>
-<td>nanoFramework.TI.EasyLink</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.TI.EasyLink/"><img src="https://img.shields.io/nuget/v/nanoFramework.TI.EasyLink.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_nanoFramework.TI.EasyLink=ON</td>
+<td><code>nanoFramework.TI.EasyLink</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.TI.EasyLink/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_TI_EASYLINK</code>; available with TI SimpleLink</td>
 </tr>
 <tr>
-<td>System.Device.Adc</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Adc/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.Adc.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.Adc=ON</td>
+<td><code>System.Device.Adc</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Adc/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_ADC</code></td>
 </tr>
 <tr>
-<td>System.Device.Dac</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Dac/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.Dac.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.Dac=ON</td>
+<td><code>System.Device.Dac</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Dac/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_DAC</code></td>
 </tr>
 <tr>
-<td>System.Device.I2c</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.I2c/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.I2c.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.I2c=ON</td>
+<td><code>System.Device.I2c</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.I2c/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_I2C</code></td>
 </tr>
 <tr>
-<td>System.Device.I2s</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.I2s/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.I2s.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.I2s=ON</td>
+<td><code>System.Device.I2c.Slave</code></td>
+<td>Separate <a href="https://www.nuget.org/packages/nanoFramework.System.Device.I2c.Slave/">nanoFramework.System.Device.I2c.Slave package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_I2C_SLAVE</code>; requires <code>CONFIG_API_SYSTEM_DEVICE_I2C</code></td>
 </tr>
 <tr>
-<td>System.Device.Gpio</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Gpio/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.Gpio.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.Gpio=ON</td>
+<td><code>System.Device.I2s</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.I2s/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_I2S</code></td>
 </tr>
 <tr>
-<td>System.IO.FileSystem</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.FileSystem/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.IO.FileSystem.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.IO.FileSystem=ON</td>
+<td><code>System.Device.Gpio</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Gpio/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_GPIO</code>; enabled by default</td>
 </tr>
 <tr>
-<td>System.IO.Ports</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.Ports/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.IO.Ports.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.IO.Ports=ON</td>
+<td><code>System.IO.FileSystem</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.FileSystem/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_IO_FILESYSTEM</code>; requires an available storage backend</td>
 </tr>
 <tr>
-<td>System.IO.Streams</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.Streams/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.IO.Streams.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.IO.Streams=ON</td>
+<td><code>System.IO.Ports</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.Ports/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_IO_PORTS</code></td>
 </tr>
 <tr>
-<td>System.Device.Pwm</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Pwm/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.Pwm.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.Pwm=ON</td>
+<td><code>System.IO.Streams</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.Streams/">Package</a></td>
+<td>No independent API symbol; follow the package and target dependencies</td>
 </tr>
 <tr>
-<td>System.Device.Spi</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Spi/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.Spi.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.Spi=ON</td>
+<td><code>System.Device.Pwm</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Pwm/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_PWM</code></td>
 </tr>
 <tr>
-<td>System.Device.WiFi</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.WiFi/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.WiFi.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.WiFi=ON</td>
+<td><code>System.Device.Spi</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.Spi/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_SPI</code></td>
 </tr>
 <tr>
-<td>System.Device.UsbStream</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.UsbClient/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Device.UsbClient.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Device.UsbStream=ON</td>
+<td><code>System.Device.WiFi</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.WiFi/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_WIFI</code></td>
 </tr>
 <tr>
-<td>Windows.Storage</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Windows.Storage/"><img src="https://img.shields.io/nuget/v/nanoFramework.Windows.Storage.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DNF_FEATURE_HAS_SDCARD=ON and/or -DNF_FEATURE_HAS_USB_MSD=ON</td>
+<td><code>System.Device.UsbStream</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Device.UsbClient/">UsbClient package</a></td>
+<td><code>CONFIG_API_SYSTEM_DEVICE_USBSTREAM</code></td>
 </tr>
 <tr>
-<td>Windows.Storage.Streams</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.Windows.Storage.Streams/"><img src="https://img.shields.io/nuget/v/nanoFramework.Windows.Storage.Streams.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_=ON</td>
+<td><code>Windows.Storage</code> and <code>Windows.Storage.Streams</code> (legacy)</td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.Windows.Storage/">Storage</a> and <a href="https://www.nuget.org/packages/nanoFramework.Windows.Storage.Streams/">Streams</a></td>
+<td>Legacy APIs; require the corresponding target storage features</td>
 </tr>
 <tr>
-<td>System.IO.FileSystem</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.IO.FileSystem/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.IO.FileSystem.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.IO.FileSystem=ON</td>
+<td><code>nanoFramework.System.Collections</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Collections/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_SYSTEM_COLLECTIONS</code></td>
 </tr>
 <tr>
-<td>System.Collections</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Collections/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Collections.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Math</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Math/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_MATH</code>; enabled by default</td>
 </tr>
 <tr>
-<td>System.Math</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Math/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Math.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Math=ON</td>
+<td><code>System.Net</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net/">Package</a></td>
+<td><code>CONFIG_API_SYSTEM_NET</code></td>
 </tr>
 <tr>
-<td>System.Net</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Net.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>-DAPI_System.Net=ON</td>
+<td><code>System.Net.Http</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Http/">Package</a></td>
+<td>No native code</td>
 </tr>
 <tr>
-<td>System.Net.Http</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Http/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Net.Http.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Net.Http.Client</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Http.Client/">Package</a></td>
+<td>No native code</td>
 </tr>
 <tr>
-<td>System.Net.Http.Client</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Http.Client/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Net.Http.Client.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Net.Http.Server</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Http.Server/">Package</a></td>
+<td>No native code</td>
 </tr>
 <tr>
-<td>System.Net.Http.Server</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Http.Server/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Net.Http.Server.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Net.Sockets.UdpClient</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Sockets.UdpClient/">Package</a></td>
+<td>No native code</td>
 </tr>
 <tr>
-<td>System.Net.Sockets.UdpClient</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Sockets.UdpClient/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Net.Sockets.UdpClient.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Net.Sockets.TcpClient</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Sockets.TcpClient/">Package</a></td>
+<td>No native code</td>
 </tr>
 <tr>
-<td>System.Net.Sockets.TcpClient</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Net.Sockets.TcpClient/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Net.Sockets.TcpClient.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Runtime.Serialization</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Runtime.Serialization/">Package</a></td>
+<td>Hidden; selected when reflection and binary serialization are enabled</td>
 </tr>
 <tr>
-<td>System.Runtime.Serialization</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Runtime.Serialization/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Runtime.Serialization.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Text</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Text/">Package</a></td>
+<td><code>CONFIG_API_NANOFRAMEWORK_SYSTEM_TEXT</code></td>
 </tr>
 <tr>
-<td>System.Text</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Text/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Text.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Text.RegularExpressions</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Text.RegularExpressions/">Package</a></td>
+<td>No native code</td>
 </tr>
 <tr>
-<td>System.Text.RegularExpressions</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Text.RegularExpressions/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Text.RegularExpressions.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
-</tr>
-<tr>
-<td>System.Threading</td>
-<td><a href="https://www.nuget.org/packages/nanoFramework.System.Threading/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Threading.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></td>
-<td>no native code</td>
+<td><code>System.Threading</code></td>
+<td><a href="https://www.nuget.org/packages/nanoFramework.System.Threading/">Package</a></td>
+<td>No native code</td>
 </tr>
 </tbody>
 </table>
@@ -460,27 +463,26 @@
 </li>
 <li><p>Add the CMake as a module to the <a href="https://github.com/nanoframework/nf-interpreter/tree/develop/CMake/Modules">modules folder</a>. The name of the module should follow the assembly name (Find<strong>System.Device.Gpio</strong>.cmake). Mind the CMake rules for the naming: start with <em>Find</em> followed by the module name and <em>cmake</em> extension. The CMake for the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/CMake/Modules/FindSystem.Device.Gpio.cmake">System.Device.Gpio module</a>.</p>
 </li>
-<li><p>In the CMake <a href="https://github.com/nanoframework/nf-interpreter/blob/main/CMake/Modules/FindNF_NativeAssemblies.cmake">FindNF_NativeAssemblies.cmake</a> add an option for the API. The option name must follow the pattern API_<strong>namespace</strong>. The option for System.Device.Gpio is API_System.Device.Gpio.</p>
+<li><p>Add the API selection symbol to <a href="https://github.com/nanoframework/nf-interpreter/blob/main/Kconfig.apis">Kconfig.apis</a>. Follow the naming and dependency conventions used for existing assemblies. For System.Device.Gpio, the selectable symbol is <code>CONFIG_API_SYSTEM_DEVICE_GPIO=y</code> rather than an old CMake cache variable.</p>
 </li>
-<li><p>In the CMake <a href="https://github.com/nanoframework/nf-interpreter/blob/main/CMake/Modules/FindNF_NativeAssemblies.cmake">NF_NativeAssemblies.cmake</a> find the text <code>WHEN ADDING A NEW API add the corresponding block below</code> and add a block for the API. Just copy/paste an existing one and replace the namespace with the one that you are adding.</p>
+<li><p>Add the assembly and native files to the native assembly build configuration. Follow the existing native assembly entries and their target-specific dependencies; do not rely on a command-line CMake option.</p>
 </li>
-<li><p>Update the CMake presets file (or files, if this is to be added to multiple targets) e.g. for the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/ST_STM32F769I_DISCOVERY/CMakePresets.json">ST_STM32F769I_DISCOVERY target</a> to include the respective option. For the System.Device.Gpio example you would add in the <em>cacheVariables</em> collection the following entry: &quot;API_System.Device.Gpio&quot; : &quot;ON&quot;.</p>
+<li><p>Update the target defconfig or user Kconfig overlay to select the API, for example <code>CONFIG_API_SYSTEM_DEVICE_GPIO=y</code>. Run CMake again so <code>NF_Kconfig.cmake</code> regenerates the cache and <code>nf_config.h</code>.</p>
 </li>
 <li><p>If the API requires enabling hardware or SoC peripherals in the target HAL/PAL make the required changes to the appropriate files.
 For System.Device.Gpio in ChibiOS there is nothing to enable because the GPIO subsystem is always enabled.
 In contrast, for the System.Device.Spi, the SPI subsystem has to be enabled at the <em>halconf.h</em> file and also (at driver level) in <em>mcuconf.h</em> the SPI peripherals have to be individually enabled (e.g. <code>#define STM32_SPI_USE_SPI1 TRUE</code>).</p>
-<pre><code> &gt; Note: To ease the overall configuration of an API and related hardware (and when it makes sense) the API option (API_System.Device.Gpio) can be _extended_ to automatically enable the HAL subsystem. This happens with the System.Device.Spi API. The CMake option is mirrored in the [general CMakeLists.txt](https://github.com/nanoframework/nf-interpreter/blob/main/CMakeLists.txt) in order to be used in CMakes and headers. This mirror property is `HAL_USE_SPI_OPTION`. It's being defined here and not in the individual _halconf.h_ files as usual. To make this work the CMake property has to be added to the [CMake template file target_platform.h.in](https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/_nanoCLR/target_platform.h.in).
+<pre><code> &gt; Kconfig choices may also select required HAL/PAL options. Check dependencies and symbols in `Kconfig.apis` and the platform Kconfig files instead of copying old CMake cache variables.
 </code></pre>
 </li>
-<li><p>When adding/enabling new APIs and depending on how the drivers and the library are coded, some static variables will be added to the BSS RAM area. Because of that extra space that is taken by those variables the Managed Heap size may have to be adjusted to make room for those. To do this find the <code>__clr_managed_heap_size__</code> in the general CMakeLists.txt of that target and decrease the value there as required.</p>
+<li><p>Adding APIs can increase static RAM usage and reduce the memory available to the managed heap. Check the target's linker map and follow the <a href="../hal-pal/chibios/clr-managed-heap.html">managed heap guidance</a>; do not assume the heap is controlled by a manually adjustable CMake value.</p>
 </li>
-<li><p>Some APIs depend of others. This happens for example with System.Device.Gpio that requires nanoFramework.Runtime.Events in order to generate the interrupts for the changed pin values. To make this happen the option to include the required API(s) has to be enabled in the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/CMakeLists.txt">main CMakeLists.txt</a> inside the if clause of the dependent API. Just like if the option was enabled at the CMake command line. Check this by searching for <code>API_nanoFramework.Runtime.Events</code> inside the <code>if(API_System.Device.Gpio)</code>.</p>
+<li><p>Some APIs depend on others. For example, System.Device.Gpio requires nanoFramework.Runtime.Events to generate pin-change interrupts. Express that requirement in Kconfig dependencies or select conditions, or by the existing assembly dependency mechanism, rather than relying on a CMake command-line <code>API_</code> variable.</p>
 </li>
 </ol>
 <h2 id="how-to-include-a-class-library-in-the-build">How to include a class library in the build</h2>
-<p>To include a class library in the build for a target image you have to add to the CMake an option for the API. For the System.Device.Gpio example the option would be <code>-DAPI_System.Device.Gpio=ON</code>.
-You can also add this to your own <code>CMakePresets.json</code> / <code>CMakeUserPresets.json</code> file.
-To exclude a class library just set the option to OFF or simply don't include it in the command.</p>
+<p>To include a class library in a target image, set its Kconfig API symbol in the target defconfig or <code>config/user-kconfig.conf</code>, for example <code>CONFIG_API_SYSTEM_DEVICE_GPIO=y</code>. Reconfigure CMake and rebuild. Do not pass <code>-DAPI_System.Device.Gpio=ON</code>.
+To exclude a class library, set the API symbol to <code>n</code> or leave it unselected when it is not required by another symbol or target dependency.</p>
 
 </article>
 

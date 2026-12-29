@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -114,11 +120,11 @@ Make sure you properly <strong>always</strong> do those kind of math and <strong
 pwmPin.Start();
 // Do something here
 // You can even adjust the duty cycle
-pwmPin.DutyCycle = 0.5
+pwmPin.DutyCycle = 0.5;
 // And at the end, you can stop it
 pwmPin.Stop();
 </code></pre>
-<p>Yes, it is that simple! The second parameter in the <code>CreateFromPin</code> function is the frequency in Hertz and the last one the the period. The period varies between 0.0 (representing 0%) and 1.0 (representing 100%).</p>
+<p>Yes, it is that simple! The second parameter in <code>CreateFromPin</code> is the frequency in Hertz, and the last is the duty-cycle fraction, from 0.0 (0%) to 1.0 (100%). The period is the time for one cycle: <code>1 / frequency</code> seconds.</p>
 <div class="IMPORTANT">
 <h5>Important</h5>
 <p>In some MCU only <strong>specific</strong> pins can be used as PWM. Also only a specific set of frequencies can be used. Please refer to the specifications of your board to know more about it.</p>
@@ -131,7 +137,7 @@ pwmPin.Stop();
 <p>However, it's important to note that the optimal PWM frequency can vary depending on the specific device and application. Some devices might not respond well to high frequencies, or might require a specific frequency to operate correctly. Therefore, it's <strong>always</strong> a good idea to check the device's datasheet or consult with the manufacturer if you're unsure.</p>
 <h2 id="how-to-use-pwmchannel">How to use PwmChannel</h2>
 <p>The use of <a href="https://docs.nanoframework.net/api/System.Device.Pwm.PwmChannel.html">PwmChannel</a> as shown in the example is very straight forward. It is recommended to use the <code>CreateFromPin</code> function as it simplifies your life. PWM are on the MCU based on channels and chips. This is abstracted for you!</p>
-<p>Then, there are functions to <code>Start</code> and <code>Stop</code> the PWM. And properties<code>Frequency</code> and <code>DutyCyle</code> to adjust respectively the frequency and the duty cycle (from 0.0 to 1.0 representing 0% to 100%).</p>
+<p>Then, there are functions to <code>Start</code> and <code>Stop</code> the PWM, and properties <code>Frequency</code> and <code>DutyCycle</code> to adjust the frequency and duty cycle (from 0.0 to 1.0 representing 0% to 100%).</p>
 <p>For ESP32 MCU, you can setup specific pins as PWM. Not all pins can be setup but some. You can use this function by installing the <a href="https://docs.nanoframework.net/api/nanoFramework.Hardware.Esp32.html">ESP32 hardware nuget</a>:</p>
 <pre><code class="lang-csharp">// Define LED PWM channel 1 GPIO 16
 Configuration.SetPinFunction(16, DeviceFunction.PWM1);

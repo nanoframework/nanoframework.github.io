@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -177,6 +183,17 @@ Configuration.SetPinFunction(39, DeviceFunction.SPI1_MISO);
 Configuration.SetPinFunction(6, DeviceFunction.SPI1_MOSI);
 Configuration.SetPinFunction(7, DeviceFunction.SPI1_CLOCK);
 </code></pre>
+<h2 id="waveshare-esp32-s3-touch-lcd-2-screen">Waveshare ESP32-S3-Touch-LCD-2 Screen</h2>
+<p><a href="https://github.com/nanoframework/Samples/tree/main/samples/Graphics/Screens/waveshare-esp32-s3-touch-lcd-2">Waveshare ESP32-S3-Touch-LCD-2 screen test</a>
+drives the board's 240x320 <code>ST7789</code> LCD in portrait mode using a managed graphic
+driver. It displays full-screen colors, a text page with pangrams and both
+alphabets, color bars, a gray ramp, edge/corner markers, and an animated square
+to test partial updates.</p>
+<p>Use <strong><code>ESP32_S3_OCTAL</code></strong>, not QUAD: this board's ESP32-S3R8 has 8 MB octal PSRAM.
+The firmware must include the Generic SPI graphic driver. The sample README
+includes flashing, deployment, and visual verification instructions.</p>
+<p>LCD pins: MOSI 38, clock 39, CS 45, DC 42, backlight 1; reset is not connected
+to an ESP32 GPIO (<code>-1</code>). The shared SPI MISO line is GPIO40.</p>
 
 </article>
 

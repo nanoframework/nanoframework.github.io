@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>Flash a nanoCLR image/nanoBooter in a NXP MIMXRT1060_EVAL board | .NET nanoFramework Documentation </title>
+      <title>Flash nanoBooter and nanoCLR on the NXP MIMXRT1060-EVK using DAPLink | .NET nanoFramework Documentation </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Flash a nanoCLR image/nanoBooter in a NXP MIMXRT1060_EVAL board | .NET nanoFramework Documentation ">
+      <meta name="title" content="Flash nanoBooter and nanoCLR on the NXP MIMXRT1060-EVK using DAPLink | .NET nanoFramework Documentation ">
       
       
       <link rel="icon" href="../../favicon.ico">
@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -85,22 +91,21 @@
         </div>
 
         <article data-uid="">
-<h1 id="flash-a-nanoclr-imagenanobooter-in-a-nxp-mimxrt1060_eval-board">Flash a nanoCLR image/nanoBooter in a NXP MIMXRT1060_EVAL board</h1>
+<h1 id="flash-nanobooter-and-nanoclr-on-the-nxp-mimxrt1060-evk-using-daplink">Flash nanoBooter and nanoCLR on the NXP MIMXRT1060-EVK using DAPLink</h1>
 
 <h2 id="how-to-guide">How To guide</h2>
-<p>The easiest way to flash nanoBooter and nanoCLR image onto i.MX RT1060 board is through mbed, which provides virtual disk after you connect the board to PC.</p>
+<p>The MIMXRT1060-EVK's onboard OpenSDA probe can present an offline DAPLink mass-storage device. With compatible probe firmware, copy the combined image to that disk; this does not depend on the retired Mbed online services. These steps concern the EVK, not necessarily EVKB or EVKC revisions.</p>
 <blockquote>
-<p>NOTE: If you overwritten DAPLink firmware, you will need proper DAPLink firmware for OpenSDA serial and debug adapter that is built into eval board, it provides USB host (IDE, file system and serial terminal).
-You can download it from here: <a href="https://www.nxp.com/design/microcontrollers-developer-resources/ides-for-kinetis-mcus/opensda-serial-and-debug-adapter:OPENSDA?&amp;tid=vanOpenSDA#MIMXRT1060-EVK">OpenSDA</a>. Then follow the procedure described in a link.</p>
+<p>NOTE: If DAPLink was replaced by LPC-Link2 or J-Link probe firmware, the mass-storage procedure may not be available. Select the probe firmware for the exact board and follow <a href="https://www.nxp.com/docs/en/application-note/AN13206.pdf">NXP AN13206</a> and the <a href="https://www.nxp.com/design/microcontrollers-developer-resources/ides-for-kinetis-mcus/opensda-serial-and-debug-adapter:OPENSDA?&amp;tid=vanOpenSDA#MIMXRT1060-EVK">OpenSDA firmware instructions</a>. The probe presents USB device interfaces to the host computer.</p>
 </blockquote>
 <ol>
-<li>Download the image from .NET <strong>nanoFramework</strong> repository.</li>
+<li>Download the matching <a href="https://github.com/nanoframework/Home#nxp-boards">NXP_MIMXRT1060_EVK firmware package</a>.</li>
 <li>Check that <strong>J1</strong> is in middle position (power from micro-usb port) and connect usb cable to <strong>J41</strong> usb.</li>
 <li>Removable disk &quot;rt1060-evk&quot; should appear in file manager.</li>
 <li>Extract downloaded image and copy nanoFramework image &quot;nanobooter-nanoclr.hex&quot; to removable disk.
 <img src="../../images/nxp/rt1060_disk.png" alt="rt1060_removable_disk"></li>
 <li>Device should automatically program flash and reset itself after short time.</li>
-<li>Check if programming was successful by reseting the board while pressing <strong>SW8</strong> button. If a green led starts blinking it means that nanoBooter is working correctly.</li>
+<li>Check whether programming was successful by resetting the board while pressing the <strong>SW8</strong> button. If a green LED starts blinking, nanoBooter is working correctly.</li>
 <li>Finally reset the board and open Visual Studio. Device should be recognized by Device Explorer nanoFramework plugin.
 <img src="../../images/nxp/rt1060_device_explorer.jpg" alt="rt1060_device_explorer"></li>
 </ol>
@@ -123,7 +128,7 @@ Jumper J1 must be in middle position if your not using external power</p>
 <li>Device correctly boots to nanoBooter but is not detected otherwise</li>
 </ul>
 <blockquote>
-<p>If you flashed nanoBooter.hex and then nanoCLR.hex, programmer erases memory every flashing process.</p>
+<p>With the probe firmware used by this procedure, programming separate images can erase the previously programmed image. Use the combined image and verify the behavior for the selected probe firmware.</p>
 </blockquote>
 
 </article>

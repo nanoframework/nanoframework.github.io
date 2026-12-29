@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,7 +93,7 @@
         <article data-uid="">
 <h1 id="native-tips--tricks-generating-stubs-for-a-native-project-nanoclr-macros-arguments-and-return-types">Native tips &amp; tricks, generating stubs for a native project, NANOCLR macros, Arguments and return types</h1>
 
-<p>When you want to use native code and creating an associated managed code C# library, you should start by reading <a href="https://jsimoesblog.wordpress.com/2018/06/19/interop-in-net-nanoframework/">this article</a>. This article will give you all the steps to create your managed C# project, generate the stubs and have everything glued together.</p>
+<p>When creating a managed C# library with native code, start with the <a href="../contributing/developer-guide.html#how-to-call-native-code-from-managed-code">developer guide</a>. The older <a href="https://jsimoesblog.wordpress.com/2018/06/19/interop-in-net-nanoframework/">interop article</a> provides additional background.</p>
 <p>Once this is done, you'll still have to understand couple of elements related to the <code>NANOCLR</code> macros and the arguments and type conversions.</p>
 <h2 id="nanoclr-macros">NANOCLR macros</h2>
 <p>Once you generate the stubs, you'll have functions that looks like:</p>
@@ -154,7 +160,7 @@ FAULT_ON_NULL(pThis);
 </code></pre>
 <p>The stack is a <code>CLR_RT_HeapBlock</code>. This type is the core type that allows you get access to a Heap Block, which are the objects that are placed in the IL stack.</p>
 <p>The pattern to use is the array one: <code>pthis[the_field_to_get]</code> where you have to make sure the field does exist. To avoid any issue, it is recommended to use the long names like <code>Library_sys_dev_pwm_native_System_Device_Pwm_PwmChannel::FIELD___pinNumber</code>. But if it's in the same class, you don't need the long naming, <code>pThis[FIELD___pinNumber]</code> will just work as well.</p>
-<p>Then the <code>NumericByRef()</code> allows you to get a numerical number and <code>u4</code> to convert it as a <code>uint32</code>. For numerics, you have as well <code>NumericByRefConst()</code> allowing to convert as a constant. Then you have <code>u</code> for non signed, 1, 2, 4 and 8 for the number of bytes. <code>i</code> for signed, <code>r4</code> for <code>float</code> and <code>r8</code> for <code>double</code>.</p>
+<p><code>NumericByRef()</code> provides access to numeric values; use <code>NumericByRefConst()</code> for read-only access. The members use <code>u</code> for unsigned integers and <code>s</code> for signed integers, followed by the number of bytes (1, 2, 4 or 8). For example, <code>u4</code> is a <code>uint32</code> and <code>s4</code> is an <code>int32</code>. Use <code>r4</code> for <code>float</code> and <code>r8</code> for <code>double</code>.</p>
 <blockquote>
 <p>Pro tip: the generated function definition contains the types and the return type. Example: <code>NativeSetActiveDutyCyclePercentage___VOID__U4</code> is void as return and U4 so uint32 for the first argument. This is done on purpose to help managing the return type and arguments.</p>
 </blockquote>
@@ -168,13 +174,13 @@ FAULT_ON_NULL(pThis);
 <p>As an example, this time, let's use a function with an array:</p>
 <pre><code class="lang-cpp">HRESULT Library_sys_dev_spi_native_System_Device_Spi_SpiDevice::NativeTransfer___VOID__SZARRAY_U2__SZARRAY_U2__BOOLEAN(CLR_RT_StackFrame &amp;stack)
 </code></pre>
-<p>In this function, the return type is void, it's a non static one, the first and third arguments are <code>SZARRAY</code>, the second and fourth <code>U2</code>.  Still in this example, you will access the first array like this:</p>
+<p>This instance method returns void and takes two arrays of <code>UInt16</code> followed by a Boolean. Access the first array like this:</p>
 <pre><code class="lang-cpp">CLR_RT_HeapBlock_Array *writeBuffer;
-uint8_t *writeData = NULL;
+uint16_t *writeData = NULL;
 writeBuffer = stack.Arg1().DereferenceArray();
 if (writeBuffer != NULL)
 {
-     writeData = (unsigned char *)writeBuffer-&gt;GetFirstElementUInt16();
+    writeData = writeBuffer-&gt;GetFirstElementUInt16();
     // Do something as it's not null
 }
 </code></pre>
@@ -184,8 +190,8 @@ if (writeBuffer != NULL)
 <pre><code class="lang-cpp">CLR_RT_HeapBlock *writeSpanByte;
 CLR_RT_HeapBlock_Array *writeBuffer;
 uint8_t *writeData = NULL;
-int16_t writeSize = 0;
-int16_t writeOffset = 0;
+int32_t writeSize = 0;
+int32_t writeOffset = 0;
 writeSpanByte = stack.Arg1().Dereference();
 if (writeSpanByte != NULL)
 {
@@ -222,7 +228,7 @@ FAULT_ON_NULL(szText);
 <h3 id="functions-with-reference-parameters-and-how-to-set-them">Functions with reference parameters and how to set them</h3>
 <p>It is possible to have a function that has reference parameters and to set them on the native side.</p>
 <p>Here is an example with a static function but it does work as well with non static functions (you just need to start at Arg1 for the first parameter):</p>
-<pre><code class="lang-chsarp">[MethodImpl(MethodImplOptions.InternalCall)]
+<pre><code class="lang-csharp">[MethodImpl(MethodImplOptions.InternalCall)]
 private extern static void NativeGetVoltage(ref TouchHighVoltage touchHighVoltage, ref TouchLowVoltage touchLowVoltage, ref TouchHighVoltageAttenuation touchHighVoltageAttenuation);
 </code></pre>
 <p>And here is a full simple example on how to set the parameters back:</p>
@@ -255,7 +261,7 @@ private extern static void NativeGetVoltage(ref TouchHighVoltage touchHighVoltag
     NANOCLR_NOCLEANUP();
 }
 </code></pre>
-<p>The key element here is the first create a heap block <code>CLR_RT_HeapBlock bhRefh;</code>, then set the value <code>bhRefh.SetInteger(refh);</code> and finaly store it into the argument <code>NANOCLR_CHECK_HRESULT(bhRefh.StoreToReference(stack.Arg0(), 0));</code>.</p>
+<p>First, create a heap block with <code>CLR_RT_HeapBlock bhRefh;</code>, then set its value with <code>bhRefh.SetInteger(refh);</code>, and finally store it in the argument with <code>NANOCLR_CHECK_HRESULT(bhRefh.StoreToReference(stack.Arg0(), 0));</code>.</p>
 <p>Note that this is working as well with objects, arrays or string.</p>
 <h2 id="generating-exceptions-and-other-hal-elements">Generating exceptions and other HAL elements</h2>
 <p>It's possible to generate various exceptions from the native side. And it's as well possible to access more of the HAL elements.</p>
@@ -313,13 +319,13 @@ public class Esp32FilterSetting : IFilterSetting
 public class S2S3FilterSetting : IFilterSetting
 {
     // Different field here
-    private int _anotherField
+    private int _anotherField;
     // And more public fields
 }
 </code></pre>
 <p>On the native side, you'll get a generated function and structures, they'll look like this:</p>
 <pre><code class="lang-cpp">// The function definition, very classic
-HRESULT Lib_Name::NativeStartFilter___STATIC__VOID__nanoFrameworkHardwareEsp32TouchIFilterSetting(CLR_RT_StackFrame &amp;stack)
+HRESULT Lib_Name::NativeStartFilter___STATIC__VOID__nanoFrameworkHardwareEsp32TouchIFilterSetting(CLR_RT_StackFrame &amp;stack);
 
 struct Lib_Name_Esp32FilterSetting
 {
@@ -337,45 +343,37 @@ struct Lib_Name_S2S3FilterSetting
 </code></pre>
 <p>The question is how on the native side, you can check if <code>Esp32FilterSetting</code> has been passed or <code>S2S3FilterSetting</code>?</p>
 <p>The following code snippet shows you how you how to achieve this:</p>
-<pre><code class="lang-cpp">CLR_RT_TypeDescriptor typeParamType;
-CLR_RT_HeapBlock *bhPeriodeSetting;
-
-// Static function, argument 0 is the first argument
-bhPeriodeSetting = stack.Arg0().Dereference();
-
-// get type descriptor for parameter
-NANOCLR_CHECK_HRESULT(typeParamType.InitializeFromObject(*bhPeriodeSetting));
-
-CLR_RT_TypeDef_Index esp32FilteringTypeDef;
-CLR_RT_TypeDescriptor esp32FilteringType;
-CLR_RT_TypeDef_Index s2s3FilteringTypeDef;    
-CLR_RT_TypeDescriptor s2s3FilteringType;
-
-// init types to compare with bhPeriodeSetting parameter
-// You need the full namespace here
-g_CLR_RT_TypeSystem.FindTypeDef(&quot;Esp32FilterSetting&quot;, &quot;nanoFramework.Hardware.Esp32.Touch&quot;, esp32FilteringTypeDef);
-esp32FilteringType.InitializeFromType(esp32FilteringTypeDef);
-
-// You need the full namespace here
-g_CLR_RT_TypeSystem.FindTypeDef(&quot;S2S3FilterSetting&quot;, &quot;nanoFramework.Hardware.Esp32.Touch&quot;, s2s3FilteringTypeDef);
-s2s3FilteringType.InitializeFromType(s2s3FilteringTypeDef);
-
-
-// sanity check for parameter type
-if (!CLR_RT_ExecutionEngine::IsInstanceOf(typeParamType, esp32FilteringType, false))
+<p>The example assumes both classes are in the <code>nanoFramework.Hardware.Esp32.Touch</code> namespace and present in the deployed assemblies. The object-and-type-index overload of <code>IsInstanceOf</code> below is available in both the current stable runtime and the generics preview runtime; check the headers of the runtime you build against.</p>
+<pre><code class="lang-cpp">HRESULT Lib_Name::NativeStartFilter___STATIC__VOID__nanoFrameworkHardwareEsp32TouchIFilterSetting(CLR_RT_StackFrame &amp;stack)
 {
-    // We have an Esp32FilterSetting
-    // Implement your logic with this class
-}
-else if (!CLR_RT_ExecutionEngine::IsInstanceOf(typeParamType, s2s3FilteringType, false))
-{
-    // We have a S2S3FilterSetting
-    // Implement your logic with this class
-}
-else
-{
-    // It's not what we expect!
-    NANOCLR_SET_AND_LEAVE(CLR_E_INVALID_PARAMETER);
+    NANOCLR_HEADER();
+
+    CLR_RT_HeapBlock *setting = stack.Arg0().Dereference();
+    CLR_RT_TypeDef_Index esp32Type;
+    CLR_RT_TypeDef_Index s2s3Type;
+
+    FAULT_ON_NULL_ARG(setting);
+
+    if (!g_CLR_RT_TypeSystem.FindTypeDef(&quot;Esp32FilterSetting&quot;, &quot;nanoFramework.Hardware.Esp32.Touch&quot;, esp32Type) ||
+        !g_CLR_RT_TypeSystem.FindTypeDef(&quot;S2S3FilterSetting&quot;, &quot;nanoFramework.Hardware.Esp32.Touch&quot;, s2s3Type))
+    {
+        NANOCLR_SET_AND_LEAVE(CLR_E_TYPE_UNAVAILABLE);
+    }
+
+    if (CLR_RT_ExecutionEngine::IsInstanceOf(*setting, esp32Type))
+    {
+        // Handle Esp32FilterSetting.
+    }
+    else if (CLR_RT_ExecutionEngine::IsInstanceOf(*setting, s2s3Type))
+    {
+        // Handle S2S3FilterSetting.
+    }
+    else
+    {
+        NANOCLR_SET_AND_LEAVE(CLR_E_INVALID_PARAMETER);
+    }
+
+    NANOCLR_NOCLEANUP();
 }
 </code></pre>
 <p>This does allow complex scenarios where you can differentiate the native execution. It does allow other scenarios where the hardware matters and you have a generic class but specific hardware settings. It's now open to your imagination!</p>

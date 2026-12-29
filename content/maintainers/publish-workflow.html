@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -90,14 +96,12 @@
 <h2 id="about-this-document">About this document</h2>
 <p>This document describes the workflow and strategy adopted by .NET <strong>nanoFramework</strong> to handle the merging, branching and release publishing.</p>
 <h2 id="pull-requests">Pull Requests</h2>
-<p>Pull requests with contributions are <strong>always</strong> merged into <em>main</em> branch.
-On each pull request build the respective NuGet packages are published to nanoFramework <a href="https://dev.azure.com/nanoframework/feed/_packaging?_a=feed&amp;feed=sandbox">Azure DevOps NuGet feed</a> (if this is a component that uses this distribution channel). By sourcing this NuGet feed someone testing that pull request can reference it straight away without any further hassle.
-There is nothing else to be done as the package identifier and the version are automatically incremented based.</p>
+<p>Target the branch prescribed by the repository's workflow. In the shared class-library workflow, release preparation starts from <code>develop</code> and opens a release-candidate PR to <code>main</code>; contributions need not all target <code>main</code>.</p>
+<p>The <a href="https://github.com/nanoframework/nf-tools/blob/main/azure-pipelines-templates/class-lib-publish.yml">shared publish template</a> excludes PR builds from NuGet and Azure Artifacts pushes. Reviewers can download the published pipeline artifacts from the PR's Azure Pipelines run, subject to the run and artifact permissions.</p>
 <h2 id="development">Development</h2>
-<p>Once pull requests have been merged into <em>main</em> a new release is automatically generated and published to nanoFramework <a href="https://dev.azure.com/nanoframework/feed/_packaging?_a=feed&amp;feed=sandbox">Azure DevOps NuGet feed</a> (if this is a component that uses this distribution channel).
-There is nothing else to be done as the package identifier and the version are automatically incremented.</p>
+<p>The <a href="https://github.com/nanoframework/CoreLibrary/blob/main/azure-pipelines.yml">CoreLibrary pipeline</a> is a concrete example using shared NBGV build and publishing templates. Branches, generated versions and feed destinations depend on the repository's pipeline parameters and <code>version.json</code>.</p>
 <h2 id="versioning">Versioning</h2>
-<p>When a release contains a breaking change MAJOR version should be increased by one and reset the MINOR back to zero and keep the PATCH at zero. Otherwise just bump the MINOR version by one and keep the PATCH at zero.</p>
+<p>Choose major, minor or patch according to the compatibility impact and the repository's release policy; see <a href="semantic-versioning.html">semantic versioning</a>. NBGV-generated package versions and the project-specific increment policy are separate from SemVer's compatibility rules.</p>
 <p>At this stage the contributor proposing a new release must perform a few administrative tasks. It's the responsibility of the release approver to verify that these tasks have been performed correctly.</p>
 <p>Details on the release preparation can be read from the <a href="https://github.com/AArnott/Nerdbank.GitVersioning/blob/master/doc/nbgv-cli.md#preparing-a-release">Nerdbank GitVersioning documentation on preparing a release</a>.</p>
 <p>If the process for merging individual pull requests was followed perfectly there is not much else to do except verify that all pull requests have assigned a milestone and an appropriate label.
@@ -106,13 +110,18 @@ For the purposes of the automated release notes generation, only the pull reques
 The pull requests that address an issue already link to that issue thus making easy to trace the changes and the reasoning about those, ultimately self-documenting the changes.</p>
 <p>If there are any problems with the generated release notes document, resolve those in GitHub by assigning the appropriate labels to the pull requests and then re-run the build for the merge commit in Azure DevOps.</p>
 <h2 id="production">Production</h2>
-<p>The process is kicked off by opening up a pull request from a <em>release-vN.N.N</em> branch to <em>main</em>.</p>
-<p>In the Home repository, edit the vNext milestone and change it to the version number of this release.</p>
-<p>Once the pull request has been approved use the <em>merge commit</em> option (<strong>not the squash and merge</strong>). This will trigger a new CI build after which a new draft release with be generated along with the release notes. If the validation of these has already been done in the <em>release-vN.N.N</em> step above there should be no need for further corrections.</p>
-<p>Pressing the publish release button will stamp the repository with a git tag with the release version, overriding any automatic versioning strategies and trigger a new build which will be automatically published to NuGet (if this is a component that uses this distribution channel).</p>
-<p>After the build for the tag release is completed edit the source/version.json file and bump the <code>version</code> field to the vNext version, including the preview tag. Then start a new PR from the <em>release-vN.N.N</em> into the develop branch. This makes any changes in that have been made branch should be deleted.</p>
-<p>After the CI completes <em>squash and merge</em> (<strong>really really squash and merge</strong>) the PR. The <em>release-vN.N.N</em> branch can now be safely be deleted.</p>
-<p>To complete this step create a new vNext milestone in the Home repo.</p>
+<p>For repositories using the shared <a href="https://github.com/nanoframework/nf-tools/blob/main/azure-pipelines-templates/prepare-release.yml">release-preparation template</a>, the pipeline checks out <code>develop</code>, runs <code>nbgv prepare-release</code>, and opens a release-candidate PR to <code>main</code>. The pipeline also updates the repository version configuration and creates or updates the release branch according to the template. Review the resulting version changes and generated release notes before approval.</p>
+<ol>
+<li>Update the vNext milestone in the Home repository to the version number of this release.</li>
+<li>In the release-candidate PR, review every package/version change and verify the draft or generated release notes. The PR's label and milestone mapping determine the release-note categories.</li>
+<li>Merge the approved release PR using the repository merge policy. The shared workflow expects a merge commit for this PR, not a squash merge.</li>
+<li>The merge of the release PR triggers the base-branch build. Review that build and the generated draft GitHub release. A draft is not public until a maintainer publishes it.</li>
+<li>Publishing the GitHub release stamps the repository with the release tag. Depending on the repository pipeline, that event or the resulting tag build can start the publication pipeline. Publishing a GitHub release or creating a tag is therefore not a substitute for checking the pipeline outcome.</li>
+<li>The shared publish template pushes packages on its configured base branch (<code>main</code> by default), subject to conditions. PR builds and version-tag builds are excluded from those package pushes. Verify the pipeline output and package feed before announcing the release.</li>
+<li>After publication, the source/versioning configuration is bumped for the next development version, including the preview tag when the repository uses one. Inspect the branch and PR produced by NBGV rather than applying a universal manual bump.</li>
+<li>Merge the resulting development/version-bump PR according to repository policy, then create a new vNext milestone in the Home repository.</li>
+</ol>
+<p>Publishing behavior varies by repository. Always inspect <code>azure-pipelines.yml</code>, <code>version.json</code>, and the shared template parameters for the repository being released.</p>
 
 </article>
 

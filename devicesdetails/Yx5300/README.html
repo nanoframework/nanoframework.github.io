@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,7 +93,9 @@
         <article data-uid="">
 <h1 id="yx5200yx5300yx6300-serial-mp3-players">YX5200/YX5300/YX6300 Serial MP3 Players</h1>
 
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Yx5300/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Yx5300.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
 <p>Use this binding to control UART MP3 player modules based on the YX5200, YX5300, and YX6300 command protocol. These modules play MP3, WAV, and, where supported by the module, WMA files from a microSD/TF card.</p>
+<p>Learn how to configure serial communication with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html">UART guide</a>.</p>
 <p>Known compatible modules and product names include:</p>
 <ul>
 <li>Catalex Serial MP3 Player modules based on the YX5300 or YX6300.</li>
@@ -97,16 +105,23 @@
 <li>Serial MP3 Music Player Module V1.3.2, the YX5300-based board also sold under generic UART MP3 player names.</li>
 </ul>
 <p>Generic modules with similar names or layouts are compatible only when they implement the same 10-byte YX5200/YX5300/YX6300 UART protocol.</p>
+<p>GD3300D-based boards can be sold as Serial MP3 Player V1.3.2, but should not be assumed to implement every command. Use separate volume and playback commands rather than relying on combined play-with-volume support.</p>
 <h2 id="documentation">Documentation</h2>
 <p>See the <a href="https://wiki.keyestudio.com/KS0387_keyestudio_YX5200-24SS_MP3_Module">Keyestudio YX5200-24SS documentation</a> and the <a href="https://majicdesigns.github.io/MD_YX5300/">YX5300/YX6300 protocol documentation</a> for module details.</p>
 <h2 id="usage">Usage</h2>
+<p>Folders should be named <code>01</code>, <code>02</code>, <code>03</code>, etc., with files named <code>001.mp3</code>, <code>002.mp3</code>, etc.</p>
+<p>The sample enables <code>SelectFolderBeforeCounting</code> to work around repeated per-folder counts on clone modules: mute playback, play the first file in each folder, wait for selection, and query its count. This behavior is documented for <a href="https://github.com/Makuna/DFMiniMp3/discussions/142">GD3200B clones</a>, and has also been confirmed on a GD3300D-based Serial MP3 Player V1.3.2 board. It changes playback selection and requires a playable first file in every folder. Playback is stopped and the original volume restored after counting. Set the flag to <code>false</code> on modules that honor the folder query parameter directly. The driver's <code>GetFolderFileCount</code> method only queries the module; it does not change playback.</p>
+<p>After counting, the sample uses <code>PlaySpecific(FolderNumber, FileNumber)</code> to address a file in a numbered folder explicitly, rather than <code>PlayTrack</code>'s module-wide index. Command failures include the operation name, status, and device error data; the <code>FileNotFound</code> status (<code>0x40</code>) represents a device error packet and does not by itself establish that a file is missing.</p>
+<p>The sample leaves 100 ms settling gaps before stopping, before restoring volume, and before the following volume change. These gaps are intended to avoid back-to-back cleanup commands on clone modules; an acknowledgement may arrive before the module is ready for its next command. Failures are logged before throwing so a cleanup failure does not hide an earlier command's diagnostics.</p>
 <pre><code class="lang-csharp">using Iot.Device.Yx5300;
 using nanoFramework.Hardware.Esp32;
+using System;
 using System.Diagnostics;
 using System.Threading;
 
 const int FolderNumber = 1;
 const int FileNumber = 1;
+const bool SelectFolderBeforeCounting = true;
 Yx5300 mp3Player;
 
 // Set GPIO functions for COM2 (this is UART2 on ESP32)
@@ -118,19 +133,81 @@ mp3Player = new Yx5300(&quot;COM2&quot;);
 
 // Start player and inspect the TF card
 Thread.Sleep(1000);
-Debug.WriteLine($&quot;Volume: {mp3Player.GetVolume()}&quot;);
-Debug.WriteLine($&quot;Folders: {mp3Player.GetFolderCount()}&quot;);
+int volume = mp3Player.GetVolume();
+Debug.WriteLine($&quot;Volume: {volume}&quot;);
+int folderCount = mp3Player.GetFolderCount();
+Debug.WriteLine($&quot;Folders: {folderCount}&quot;);
 Debug.WriteLine($&quot;Files on card: {mp3Player.GetTotalFileCount()}&quot;);
-Debug.WriteLine($&quot;Files in folder {FolderNumber}: {mp3Player.GetFolderFileCount(FolderNumber)}&quot;);
+if (SelectFolderBeforeCounting)
+{
+    mp3Player.Volume(0);
+    EnsureCommandAccepted(mp3Player, nameof(Yx5300.Volume));
+    Thread.Sleep(100);
+}
 
-// Play a file at half volume
-mp3Player.PlayTrackWithVolume(FileNumber, Yx5300.MaxVolume / 2);
+try
+{
+    for (int folderNumber = 1; folderNumber &lt;= folderCount; folderNumber++)
+    {
+        if (SelectFolderBeforeCounting)
+        {
+            // Some clones report the last-played folder's count regardless of the query parameter.
+            mp3Player.PlaySpecific(folderNumber, FileNumber);
+            EnsureCommandAccepted(mp3Player, $&quot;PlaySpecific(folder {folderNumber}, file {FileNumber})&quot;);
+            Thread.Sleep(500);
+        }
+
+        Debug.WriteLine($&quot;Files in folder {folderNumber}: {mp3Player.GetFolderFileCount(folderNumber)}&quot;);
+    }
+}
+finally
+{
+    if (SelectFolderBeforeCounting)
+    {
+        try
+        {
+            Thread.Sleep(100);
+            mp3Player.Stop();
+            EnsureCommandAccepted(mp3Player, nameof(Yx5300.Stop));
+        }
+        finally
+        {
+            // Allow the module to finish stopping before changing the volume.
+            Thread.Sleep(100);
+            mp3Player.Volume(volume);
+            EnsureCommandAccepted(mp3Player, &quot;Volume(restore)&quot;);
+            Thread.Sleep(100);
+        }
+    }
+}
+
+// Play a file from a numbered folder at half volume
+mp3Player.Volume(Yx5300.MaxVolume / 2);
+EnsureCommandAccepted(mp3Player, nameof(Yx5300.Volume));
+Thread.Sleep(100);
+mp3Player.PlaySpecific(FolderNumber, FileNumber);
+EnsureCommandAccepted(mp3Player, $&quot;PlaySpecific(folder {FolderNumber}, file {FileNumber})&quot;);
+Thread.Sleep(500);
 Debug.WriteLine($&quot;Playing file: {mp3Player.GetPlayingFile()}&quot;);
 
 // Repeat the current file
 mp3Player.Repeat(true);
+EnsureCommandAccepted(mp3Player, nameof(Yx5300.Repeat));
 
-Thread.Sleep(Timeout.Infinite);
+while (true)
+{
+    Thread.Sleep(1000);
+}
+
+static void EnsureCommandAccepted(Yx5300 player, string command)
+{
+    if (player.GetStatusCode() != Yx5300.StatusCode.AcknowledgeOk)
+    {
+        string message = $&quot;{command} failed: status {player.GetStatusCode()}, data {player.GetStatusData()}.&quot;;
+        Debug.WriteLine(message);
+        throw new InvalidOperationException(message);
+    }
+}
 </code></pre>
 
 </article>

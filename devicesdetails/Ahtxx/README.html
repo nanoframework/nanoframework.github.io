@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>AHT10/15/20 - Temperature and humidity sensor modules | .NET nanoFramework Documentation </title>
+      <title>AHT10/15/20/21 - Temperature and humidity sensor modules | .NET nanoFramework Documentation </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="AHT10/15/20 - Temperature and humidity sensor modules | .NET nanoFramework Documentation ">
+      <meta name="title" content="AHT10/15/20/21 - Temperature and humidity sensor modules | .NET nanoFramework Documentation ">
       
       
       <link rel="icon" href="../../favicon.ico">
@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -85,9 +91,11 @@
         </div>
 
         <article data-uid="">
-<h1 id="aht101520---temperature-and-humidity-sensor-modules">AHT10/15/20 - Temperature and humidity sensor modules</h1>
+<h1 id="aht10152021---temperature-and-humidity-sensor-modules">AHT10/15/20/21 - Temperature and humidity sensor modules</h1>
 
-<p>The AHT10/15 and AHT20 sensors are high-precision, calibrated temperature and relative humidity sensor modules with an I2C digital interface.</p>
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Ahtxx/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ahtxx.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
+<p>The AHT10/15, AHT20 and AHT21 sensors are high-precision, calibrated temperature and relative humidity sensor modules with an I2C digital interface. For a combined AHT21 and ENS160 module, see the <a href="../Ens160/README.html">ENS160 sample</a>.</p>
+<p>Learn how to wire and communicate with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <h3 id="supported-devices">Supported Devices</h3>
 <p>The binding supports the following types:</p>
@@ -95,6 +103,7 @@
 <li><a href="http://www.aosong.com/en/products-40.html">AHT10</a></li>
 <li><a href="http://www.aosong.com/en/products-45.html">AHT15</a></li>
 <li><a href="http://www.aosong.com/en/products-32.html">AHT20</a></li>
+<li>AHT21</li>
 </ul>
 <h3 id="functions">Functions</h3>
 <p>The binding supports the following sensor functions:</p>
@@ -125,6 +134,10 @@
 <td>Aht20</td>
 <td>Aht20</td>
 </tr>
+<tr>
+<td>AHT21</td>
+<td>Aht21</td>
+</tr>
 </tbody>
 </table>
 <h2 id="usage">Usage</h2>
@@ -145,9 +158,10 @@ Aht20 sensor = new Aht20(i2cDevice);
 </code></pre>
 <p>The temperature and humidity readings are acquired by using the following methods:</p>
 <pre><code class="lang-csharp">public Temperature GetTemperature()
-public Ratio GetHumidity()
+public RelativeHumidity GetHumidity()
+public void GetMeasurements(out Temperature temperature, out RelativeHumidity humidity)
 </code></pre>
-<p>Refer to the <a href="https://github.com/dotnet/iot/tree/main/src/devices/Ahtxx/samples">sample application</a> for a complete example.</p>
+<p>Use <code>GetMeasurements</code> to obtain both values from one conversion. Allow at least one second between conversions to limit self-heating. See the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Ahtxx/samples/Program.cs">sample application</a>.</p>
 <h2 id="wiring">Wiring</h2>
 <p>The AHTxx sensor is wired to the I2C interface (SDC/SDA) of the MCU. The sensor is supplied with 3.3V to comply with the 3.3V interface level of the MCU.</p>
 <p><img src="../../devicesimages/Ahtxx/Ahtxx_sample.png" alt="Sample wiring"></p>

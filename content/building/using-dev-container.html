@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -97,8 +103,7 @@
 <p>note: that may require a reboot</p>
 </blockquote>
 <ul>
-<li><p><strong>Step 1</strong>: We <strong>DO NOT</strong> recommend to have any application like Docker Desktop installed but rather use directly a clean installation of Docker or Podman directly on a WSL Ubuntu Linux instance.
-The measure performances between native WSL Docker or Podman and using Docker Desktop are about <strong>50 times faster without</strong> and <strong>with the git project also directly cloned in the WSL instance</strong>.</p>
+<li><p><strong>Step 1</strong>: Install a supported container engine. Docker or Podman in WSL is one option; Docker Desktop with its WSL 2 backend is another. For best filesystem performance, keep the cloned repository in the WSL Linux filesystem rather than under a Windows-mounted drive. See <a href="https://code.visualstudio.com/remote/advancedcontainers/improve-performance">Dev Containers performance guidance</a>.</p>
 <ol>
 <li><p>you can install a new version of WSL like the Ubuntu 22.04: <code>wsl --install Ubuntu-22.04</code></p>
 </li>
@@ -122,7 +127,7 @@ sudo apt-get update
 <p>Then make the install and confirm you want to install:</p>
 <pre><code class="lang-shell">sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 </code></pre>
-<p>Add your user to the group who can run docker without elevated priviledges:</p>
+<p>Add your user to the group that can run Docker without elevated privileges:</p>
 <pre><code class="lang-shell">sudo usermod -aG docker $USER
 </code></pre>
 <p>Exit WSL with <code>exit</code></p>
@@ -131,8 +136,8 @@ sudo apt-get update
 </li>
 <li><p><strong>Step 2</strong>: Make sure you have <a href="https://code.visualstudio.com/Download">VS Code</a> installed.</p>
 </li>
-<li><p><strong>Step 3</strong>: Make sure you have the <code>DevContainer</code> extention installed in VS Code: select the extension icon (or File -&gt; Preferences -&gt; Extensions) and search for <code>DevContainer</code>. Install the Microsoft one:</p>
-<p><img src="../../images/building/devcontainer-extension.png" alt="install dev container extention"></p>
+<li><p><strong>Step 3</strong>: Make sure you have the <code>DevContainer</code> extension installed in VS Code: select the extension icon (or File -&gt; Preferences -&gt; Extensions) and search for <code>DevContainer</code>. Install the Microsoft one:</p>
+<p><img src="../../images/building/devcontainer-extension.png" alt="install dev container extension"></p>
 <ol>
 <li>Create a profile in VS Code (File -&gt; Preferences -&gt; Profile -&gt; Create profile), call it for example nanoFramework:</li>
 </ol>
@@ -140,7 +145,7 @@ sudo apt-get update
 <ol>
 <li>Adjust DevContainer options: Go to the settings (File -&gt; Preferences -&gt; Settings) and search for container, set the WSL distribution you just prepared (in our example Ubuntu-22.04):</li>
 </ol>
-<p><img src="../../images/building/devcontainer-wsl-version.png" alt="wsl default istro"></p>
+<p><img src="../../images/building/devcontainer-wsl-version.png" alt="WSL default distribution"></p>
 <p>Adjust as well the commands to be launch in WSL and not from Windows:</p>
 <p><img src="../../images/building/devcontainer-execute-in-container.png" alt="execute command in wsl"></p>
 </li>
@@ -173,20 +178,20 @@ Change the content of your &quot;new&quot; <code>user-tools-repos.json</code> fi
 </li>
 <li><p><strong>Step 10</strong>: At that point, like in the previous illustration, when clicking on the logs, you should see activities. Be patient. Yes, super patient.</p>
 </li>
-<li><p><strong>Step 11</strong>: The prebuild container will be downloaded, depending on your internet bandwith, this may take a little bit of time.</p>
+<li><p><strong>Step 11</strong>: The prebuilt container will be downloaded. Depending on your internet bandwidth, this may take a little while.</p>
 </li>
 <li><p><strong>Step 12</strong>: More patience, yes, all the needed tools and directory are cloned, all the needed settings are cloned as well.</p>
 </li>
 <li><p><strong>Step 13</strong>: It will be over when your VS Code will give you access to the files and will look like this:</p>
 </li>
 </ul>
-<p><img src="../../images/dev-container-vscode-ok.jpg" alt="Docker steetings"></p>
+<p><img src="../../images/dev-container-vscode-ok.jpg" alt="Docker settings"></p>
 <ul>
 <li><strong>Step 14</strong>: Select the target you want to build, if all the previous steps has been done properly, the list will show up:</li>
 </ul>
 <p><img src="../../images/dev-container-selectkit.jpg" alt="select kit unspecified"></p>
 <p>If you select for example the ESP_REV0, you will see it in the taskbar:</p>
-<p><img src="../../images/dev-container-selecttarget.jpg" alt="cmakr select"></p>
+<p><img src="../../images/dev-container-selecttarget.jpg" alt="CMake target selection"></p>
 <p>To select a new image, just click on the name of the target, the menu will pop up again and you can select a new target. Make sure that you clean your build folder first.</p>
 <ul>
 <li><strong>Step 15</strong>: This will actually prepare all what is needed in the <code>build</code>folder.</li>
@@ -230,8 +235,8 @@ this may take up to 1h or more depending on the target and the performance of yo
 </code></pre>
 <h3 id="making-changes-in-your-cmakepresetsjson-or-cmakeuserpresetsjson-file">Making changes in your CMakePresets.json or CMakeUserPresets.json file</h3>
 <p>Every time you make a change in the <code>CMakePresets.json</code> or <code>CMakeUserPresets.json</code> files, you may have to leave the container bit clicking on the bottom left and then select <code>Reopen locally</code> and again select <code>Reopen in dev container</code>.</p>
-<p>You usually do this operation to adjust what you want to add in your target.</p>
-<p>More generally, any change in any of the file from the <code>.vscode</code> folder will require to exit and restart the dev container.</p>
+<p>Use presets for build-system settings; configure target features with the <a href="kconfig-options.html#applying-developer-local-preferences">Kconfig overlay</a>.</p>
+<p>Preset or VS Code setting changes may require reconfiguration or a window reload. Container configuration changes can require a container rebuild.</p>
 <h2 id="advance-scenarios">Advance scenarios</h2>
 <p>A Dev Container consist of a Dockerfile and a <code>devcontainer.json</code> file. You can of course customize both and personalize your environnement. This section will give you couple of hints for this.</p>
 <h3 id="customize-your-devcontainerjson-file">Customize your devcontainer.json file</h3>
@@ -246,12 +251,16 @@ this may take up to 1h or more depending on the target and the performance of yo
 </code></pre>
 <p>You have quite a large number of elements you can customize including the extension that will be installed:</p>
 <pre><code class="lang-json">// Add the IDs of extensions you want installed when the container is created.
-&quot;extensions&quot;: [
-    &quot;ms-vsliveshare.vsliveshare-pack&quot;,
-    &quot;streetsidesoftware.code-spell-checker&quot;,
-    &quot;twxs.cmake&quot;,
-    &quot;ms-vscode.cmake-tools&quot;
-]
+&quot;customizations&quot;: {
+    &quot;vscode&quot;: {
+        &quot;extensions&quot;: [
+            &quot;ms-vsliveshare.vsliveshare-pack&quot;,
+            &quot;streetsidesoftware.code-spell-checker&quot;,
+            &quot;twxs.cmake&quot;,
+            &quot;ms-vscode.cmake-tools&quot;
+        ]
+    }
+}
 </code></pre>
 <h3 id="restricting-the-platforms-you-want-to-download">Restricting the platforms you want to download</h3>
 <p>The <code>Dockerfile</code> contains all the elements needed to build any of the target. If you have a limited bandwidth or you are only interested in a limited number of targets, you can restrict what is cloned and installed.</p>
@@ -263,17 +272,12 @@ this may take up to 1h or more depending on the target and the performance of yo
 </code></pre>
 <p>You will note as well that you have 2 images, one for downloading and expending the tools, the other ones where the core tools are installed and the elements downloaded from the download image are copied. You could of course optimize both images to reduce to the strict minimum you require.</p>
 <p>This is recommended for advance users only having a minimum of understanding of the required components.</p>
-<h3 id="non-root-user">Non root user</h3>
-<p>The default Dev Container is running with root privileges. While this is ok in a context of a simple usage where you are just using it for this task once time to time, if you start using more regularly, you may want to lower the privileges and run thru a standard user.</p>
-<p>For this, you'll have to uncomment the last line:</p>
-<pre><code class="lang-json">// Uncomment to connect as a non-root user. See https: //aka.ms/vscode-remote/containers/non-root.
-,&quot;remoteUser&quot;: &quot;vscode&quot;
+<h3 id="non-root-user">Non-root user</h3>
+<p>All seven current <a href="https://github.com/nanoframework/nf-interpreter/tree/main/.devcontainer">dev container configurations</a> connect VS Code as the non-root <code>vscode</code> user and enable UID/GID alignment with the local user:</p>
+<pre><code class="lang-json">&quot;remoteUser&quot;: &quot;vscode&quot;,
+&quot;updateRemoteUserUID&quot;: true
 </code></pre>
-<p>in the main Dockerfile, uncomment the files and add the script <code>non-root-user.sh</code>:</p>
-<pre><code class="lang-dockerfile">ARG USERNAME=vscode
-ARG USER_UID=1000
-ARG USER_GID=$USER_UID
-</code></pre>
+<p>Their source Dockerfiles also default to <code>USER vscode</code>. Container lifecycle setup can still perform privileged operations using <code>sudo</code>; <code>remoteUser</code> controls the user for VS Code processes. See <a href="https://code.visualstudio.com/remote/advancedcontainers/add-nonroot-user">non-root container users</a>.</p>
 <h3 id="flashing-image">Flashing image</h3>
 <p>Using Docker Desktop from Windows 10 you cannot flash compiled image to your device directly
 because of the limitations of serial port exposal to container.
@@ -284,17 +288,15 @@ document pages here wont work.</p>
 <pre><code class="lang-console">nanoff --update --platform esp32 --serialport COM3 --clrfile nanoCLR.bin
 </code></pre>
 <h3 id="using-podman-as-a-container-engine">Using podman as a container engine</h3>
-<p>If you are using podman as a container engine, you need to adjust couple of more settings:</p>
+<p>Depending on your Podman setup, you can configure user namespace mapping in the dev container settings:</p>
 <p><img src="../../images/building/podman-settings.png" alt="podman settings"></p>
-<p>In the <code>devcontainre.json</code> files, add the following entries:</p>
+<p>For example, the following entries can be added to <code>devcontainer.json</code>:</p>
 <pre><code class="lang-json">    &quot;runArgs&quot;: [&quot;--userns=keep-id&quot;],
     &quot;containerUser&quot;: &quot;vscode&quot;,   
 </code></pre>
-<p>This is needed for the DevContainer to work as a standard user.
-Podman works as a standard user per default compare to Docker which runs as root per default.</p>
+<p>These settings are not required merely to select the VS Code user: the supplied configurations already use <code>remoteUser: vscode</code>. Check your Podman user-namespace and filesystem permissions before applying them.</p>
 <h3 id="using-docker-desktop">Using Docker Desktop</h3>
-<p>We <strong>DO NOT</strong> recommand to use Docker Destop as the performances are not good with it. It does create an overlayer that makes all the commands and traffic to go through Windows.</p>
-<p>If you still want to use it and are happy to pay a performance price, you need to make sure you uncheck the option &quot;Execute in WSL&quot;.</p>
+<p>Docker Desktop can use the WSL 2 backend. For performance, store the repository in the WSL filesystem and follow the <a href="https://code.visualstudio.com/remote/advancedcontainers/improve-performance">Dev Containers performance guidance</a>.</p>
 
 </article>
 

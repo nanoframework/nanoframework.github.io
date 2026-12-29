@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -125,36 +131,36 @@ CONFIG_NF_WP_ENABLE_CRC32=n
 </code></pre>
 <p>This file is git-ignored. Only symbols explicitly listed in the overlay are modified; everything else comes from the board defconfig.</p>
 <h3 id="interactive-configuration-with-menuconfig">Interactive configuration with menuconfig</h3>
-<pre><code class="lang-bash"># Load defconfig into .config
-python -m defconfig targets/ESP32/defconfig/ESP32_PSRAM_REV0_defconfig
+<p>Configure the preset first, then point Kconfig at that preset's binary-directory <code>.config</code>. This example assumes its binary directory is <code>build</code>; use the actual directory from the selected preset if different.</p>
+<pre><code class="lang-bash">cmake --preset ESP32_PSRAM_REV0
+export KCONFIG_CONFIG=build/.config
 
-# Open menu-driven configuration
+# Open and save the selected configuration
 python -m menuconfig
-
-# Build as usual
-cmake --preset ESP32_PSRAM_REV0
+</code></pre>
+<p>Reconfigure after editing: CMake generates <code>nf_config.h</code> and maps symbols to CMake variables, so editing <code>.config</code> alone is not sufficient. The bridge regenerates <code>.config</code> from the board defconfig and optional overlay when it is missing or those inputs or Kconfig schema files are newer. To preserve local changes across regeneration or cleaning, copy the desired <code>CONFIG_</code> assignments from <code>.config</code> into <code>config/user-kconfig.conf</code>; alternatively save a reviewed board configuration as described below. Then reconfigure and build:</p>
+<pre><code class="lang-bash">cmake --preset ESP32_PSRAM_REV0
 cmake --build --preset ESP32_PSRAM_REV0
 </code></pre>
+<p>For PowerShell, set the variable with <code>$env:KCONFIG_CONFIG = &quot;build/.config&quot;</code> instead of <code>export</code>. Avoid copying the entire generated <code>.config</code> to a local overlay unless intentionally overriding all of its values.</p>
 <h3 id="creating-a-new-target">Creating a new target</h3>
 <pre><code class="lang-bash"># Start from closest existing defconfig
 cp targets/ESP32/defconfig/ESP32_PSRAM_REV0_defconfig targets/ESP32/defconfig/MY_BOARD_defconfig
 
-# Edit interactively
-export KCONFIG_CONFIG=build/.config
+# Edit interactively in a separate configuration file
+export KCONFIG_CONFIG=my-board.config
 python -m defconfig targets/ESP32/defconfig/MY_BOARD_defconfig
 python -m menuconfig
 
 # Save minimal defconfig (only non-default values)
 python -m savedefconfig --out targets/ESP32/defconfig/MY_BOARD_defconfig
 </code></pre>
+<p><code>my-board.config</code> remains in the repository root and is not git-ignored, so remove it or do not submit it unless it is intentionally part of the change. Saving with <code>savedefconfig</code> removes header comments and reorders symbols in an existing defconfig, so a saved defconfig may produce a noisy diff. <code>KCONFIG_CONFIG</code> remains set in the shell for subsequent commands.</p>
 <h3 id="modifying-an-existing-target-configuration">Modifying an existing target configuration</h3>
-<pre><code class="lang-bash"># Load and open for editing
-python -m defconfig targets/ChibiOS/ST_STM32F769I_DISCOVERY/defconfig
-python -m menuconfig
-
-# Save back
-python -m savedefconfig --out targets/ChibiOS/ST_STM32F769I_DISCOVERY/defconfig
+<p>First configure the target preset, set <code>KCONFIG_CONFIG</code> to its binary-directory <code>.config</code>, and run <code>python -m menuconfig</code> as above. To make the changes part of the shared board configuration instead of a local overlay, save and review a minimal defconfig:</p>
+<pre><code class="lang-bash">python -m savedefconfig --out targets/ChibiOS/ST_STM32F769I_DISCOVERY/defconfig
 </code></pre>
+<p>Any active local overlay is included in the interactive configuration; avoid unintentionally saving personal preferences into the board defconfig. Reconfigure the preset after saving, then build it.</p>
 <h2 id="directory-structure">Directory Structure</h2>
 <pre><code class="lang-text">nf-interpreter/
 ├── Kconfig                              # Root — sources everything
@@ -796,16 +802,34 @@ python -m savedefconfig --out targets/ChibiOS/ST_STM32F769I_DISCOVERY/defconfig
 </thead>
 <tbody>
 <tr>
-<td><code>ESP32_ETHERNET_INTERFACE</code></td>
-<td>choice</td>
-<td>—</td>
-<td>Ethernet PHY: IP101, LAN8720, RTL8201</td>
+<td><code>ESP32_ETHERNET_PHY_IP101</code></td>
+<td>bool</td>
+<td>n</td>
+<td>Select the IP101 Ethernet PHY</td>
+</tr>
+<tr>
+<td><code>ESP32_ETHERNET_PHY_LAN8720</code></td>
+<td>bool</td>
+<td>n</td>
+<td>Select the LAN8720 Ethernet PHY</td>
+</tr>
+<tr>
+<td><code>ESP32_ETHERNET_PHY_RTL8201</code></td>
+<td>bool</td>
+<td>n</td>
+<td>Select the RTL8201 Ethernet PHY</td>
+</tr>
+<tr>
+<td><code>ESP32_ETHERNET_SPI</code></td>
+<td>bool</td>
+<td>n</td>
+<td>Select an SPI Ethernet interface</td>
 </tr>
 <tr>
 <td><code>ESP32_ETHERNET_PHY_ADDR</code></td>
 <td>int</td>
-<td>1</td>
-<td>Ethernet PHY address</td>
+<td>0</td>
+<td>Ethernet PHY address (not used for SPI)</td>
 </tr>
 <tr>
 <td><code>ESP32_ETHERNET_MDC_GPIO</code></td>
@@ -979,12 +1003,12 @@ CONFIG_API_NANOFRAMEWORK_SYSTEM_TEXT=y
 
 CONFIG_ESP32_RESERVE_SPIRAM_IDF_ALLOCATION_BYTES=262144
 </code></pre>
-<p>Only non-default values appear in the defconfig. Kconfig fills in the rest.</p>
+<p>Defconfigs may also contain explicit default-valued settings. Kconfig fills in settings that are omitted.</p>
 <h2 id="cmake-integration">CMake Integration</h2>
 <p>The Kconfig system integrates with CMake through <code>NF_Kconfig.cmake</code>. During configuration:</p>
 <ol>
-<li><code>scripts/nf_merge_config.py</code> merges the board defconfig with the optional <code>config/user-kconfig.conf</code> overlay into <code>build/.config</code>.</li>
-<li><code>genconfig</code> produces <code>build/.config</code> and <code>build/nf_config.h</code>.</li>
+<li><code>scripts/nf_merge_config.py</code> merges the board defconfig with the optional <code>config/user-kconfig.conf</code> overlay into the selected binary directory's <code>.config</code>.</li>
+<li><code>scripts/nf_genconfig.py</code> generates <code>nf_config.h</code>, including zero-valued definitions for disabled boolean symbols.</li>
 <li><code>NF_Kconfig.cmake</code> parses <code>.config</code> into CMake cache variables.</li>
 </ol>
 <p>Kconfig symbol names are mapped to CMake variable names automatically:</p>

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -100,18 +106,18 @@
 <li><strong>RX (Receive)</strong>: The line that receives data into the device.</li>
 </ul>
 <p>You also need a minimum of a ground line. Additional pins can be needed for <a href="#rts-and-cts-for-hardware-control">hardware control</a>.</p>
-<p>For simplicity reasons and because we will use RS-232 so called Serial Port moving forward.</p>
-<p>Here is an example of a transfer using RS-232 protocol:</p>
+<p>UART describes the serial framing used by many MCU pins. RS-232 is a separate electrical interface with different voltage levels. Do not connect a raw MCU UART pin directly to an RS-232 port: use a suitable transceiver and follow both devices' electrical specifications.</p>
+<p>Here is an example of an asynchronous serial transfer:</p>
 <p><img src="../../images/getting-started/uart-protocol.png" alt="protocol example"></p>
 <p>Following the start bit, the data bits are sent, typically 7 or 8 bits. The least significant bit is sent first, so using <a href="spi-explained.html#lsb-and-msb-communication">LSB</a>.</p>
 <p>After the data bits, an optional parity bit may be sent. The parity bit is used for error checking. If even parity is used, the parity bit is set so that the total number of logic high bits in the data and parity bits is even. If odd parity is used, the parity bit is set so that the total number of logic high bits is odd.</p>
 <p>Finally, one or more stop bits are sent. The stop bit is always a logic high (or '1') signal. This signals the receiver that the data packet has ended. The stop bit also ensures that there is a minimum period of line idle time between data packets.</p>
-<p>The combination of start bit, data bits, parity bit, and stop bit forms a data frame in the RS-232 protocol. The receiver synchronizes itself to the sender with the start bit, then reads in each bit at the specified baud rate, checking the parity bit if used, and finally waits for the stop bit before getting ready to receive the next data frame.</p>
+<p>The combination of start bit, data bits, parity bit, and stop bit forms an asynchronous serial data frame. The receiver synchronizes itself to the sender with the start bit, then reads in each bit at the specified baud rate, checking the parity bit if used, and finally waits for the stop bit before getting ready to receive the next data frame.</p>
 <p>Here is another example of a transmission with 1 start bit, 8 bits, an even parity and 1 stop bit:</p>
 <p><img src="../../images/getting-started/uart-protocol-example.png" alt="another example"></p>
 <div class="TIP">
 <h5>Tip</h5>
-<p>The RX pin of one device connects to the TX pin of the other device and vice versa!</p>
+<p>For compatible logic-level UART devices, connect RX to TX and TX to RX, with a common ground. Verify compatible voltage levels first; RS-232 requires a suitable transceiver.</p>
 </div>
 <h2 id="baud-rate">Baud rate</h2>
 <p>In serial communication, the baud rate refers to the number of signal or symbol changes that occur per second. A symbol can represent one or more bits of data, depending on the specific communication protocol.</p>
@@ -176,31 +182,31 @@ foreach (string port in ports)
 }
 </code></pre>
 <p>You will still need to understand from the MCU data sheet which pins are related to which ports.</p>
-<p>For ESP32 MCU, you can setup most of the pins as SDA or SCL pins. You will need to use the <a href="https://docs.nanoframework.net/api/nanoFramework.Hardware.Esp32.html">ESP32 hardware nuget</a>. Then the code is quite straight forward to define pins:</p>
+<p>For ESP32 MCU, you can configure supported pins for UART RX and TX. You will need to use the <a href="https://docs.nanoframework.net/api/nanoFramework.Hardware.Esp32.html">ESP32 hardware nuget</a>. Then the code is quite straight forward to define pins:</p>
 <pre><code class="lang-csharp">// Here setting pin 32 for RX and pin 33 for TX both on COM2
 Configuration.SetPinFunction(32, DeviceFunction.COM2_RX);
 Configuration.SetPinFunction(33, DeviceFunction.COM2_TX);
 </code></pre>
-<p>The interesting part with SerialPort is the eventing part. You can be called in a call back function once a specific character set is reached. Your code will looks like:</p>
+<p>The interesting part with SerialPort is the eventing part. Add these imports at the top of the file:</p>
 <pre><code class="lang-csharp">using System;
 using System.Diagnostics;
 using System.IO.Ports;
 using System.Text;
 using System.Threading;
-
-// Us the initialization explained before
-
-// setup read timeout
+</code></pre>
+<p>Using the <code>serialPort</code> instance initialized above, add the following inside your application method:</p>
+<pre><code class="lang-csharp">// setup read timeout
 // because we are reading from the UART it's recommended to set a read timeout
 // otherwise the reading operation doesn't return until the requested number of bytes has been read
-SerialPort.ReadTimeout = 2000;
+serialPort.ReadTimeout = 2000;
 // setup an event handler that will fire when a char is received in the serial device input stream
-SerialPort.DataReceived += SerialDevice_DataReceived;
+serialPort.DataReceived += SerialDevice_DataReceived;
 // set a watch char to be notified when it's available in the input stream
-SerialPort.WatchChar = '\r';
+serialPort.WatchChar = '\r';
 Thread.Sleep(Timeout.Infinite);
-
-SerialDevice_DataReceived(object sender, SerialDataReceivedEventArgs e)
+</code></pre>
+<p>Define the handler as a separate method in the same class:</p>
+<pre><code class="lang-csharp">static void SerialDevice_DataReceived(object sender, SerialDataReceivedEventArgs e)
 {
     SerialPort serialDevice = (SerialPort)sender;
 

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,9 +93,9 @@
         <article data-uid="">
 <h1 id="all-what-youve-always-wanted-to-know-about-adc">All what you've always wanted to know about ADC</h1>
 
-<p>This beginner document will explain what is ADC and how to properly use it with concrete examples using .NET nanoFramework. You're in a perfect place if you want to have analogic work done and reading analogic values from a pin.</p>
+<p>This beginner's guide explains what an ADC is and how to use it, with concrete examples using .NET nanoFramework. It covers reading analog values from a pin.</p>
 <h2 id="a-bit-of-theory">A bit of theory</h2>
-<p>An Analog-to-Digital Converter (ADC) in the realm of microcontrollers (MCU) is a fundamental component that translates analog signals, a voltage, into digital data that the MCU can understand and process. That voltag can represent a temperature or humidity coming out of an analog sensor. It enables MCU to interact with and interpret real-world analog signals, converting them into a digital format for analysis, storage, or further manipulation within the digital realm of the MCU. ADC is is opposite of <a href="dac-explained.html">Digital-to-Analog Converter (DAC)</a>.</p>
+<p>An Analog-to-Digital Converter (ADC) translates analog signals, such as a voltage, into digital data that a microcontroller (MCU) can process. For example, the voltage from an analog sensor can represent temperature or humidity. The ADC converts the signal into digital data for analysis, storage or further processing. An ADC performs the opposite conversion to a <a href="dac-explained.html">Digital-to-Analog Converter (DAC)</a>.</p>
 <p>An ADC pin is a special <a href="gpio-explained.html">GPIO</a> pin that is used only in input and can read more values than High and Low.</p>
 <div class="IMPORTANT">
 <h5>Important</h5>
@@ -98,7 +104,7 @@
 <h2 id="a-bit-of-electronics-theory">A bit of electronics theory</h2>
 <p>Like for <a href="gpio-explained.html">GPIO</a>, the Ohms law is the one we will have to use to understand the electronics theory behind all this and how it's working.</p>
 <p>As a reminder, Ohms law states: <code>V = R x I</code>.</p>
-<p>And the typical schema used in such electronics cna be summarize as:</p>
+<p>The typical circuit can be summarized as:</p>
 <p><img src="../../images/getting-started/adc-schema.png" alt="resistor, pin and variable resistor"></p>
 <p>In this schema, we have a first fix resistor between the power and the measuring ADC pin and another variable resistor between the ADC pin and the ground. What we will then measure is the voltage at the ADC pin. This voltage will vary from VCC and Ground. So taking the example of a typical MCU, from 3.3V and 0V. Reality can be more complex as some MCU do have the ability to set different voltages for the VCC and ground for ADC. But the exact same logic will of course apply.</p>
 <p>Applying Ohms law, you will then get:</p>
@@ -133,8 +139,8 @@ Console.WriteLine(&quot;value0=&quot; + value.ToString() + &quot; ratio=&quot; +
 </code></pre>
 <p>Each board and MCU have different channels associated to a specific pin number. It is important to read the documentation to understand which channel is related to which pin number. Keep in mind that the number displayed on your board, the <a href="gpio-explained.html#physical-and-logical-pin-numbering">physical numbering may be different than the logical pin number</a> which is the one used by your MCU!</p>
 <h2 id="how-to-use-adccontroller-and-adcchannel">How to use AdcController and AdcChannel</h2>
-<p>.NET nanoFramework exposes an <code>AdcController</code> which should be unique and represent an <a href="https://docs.nanoframework.net/api/System.Device.Adc.AdcController.html">AdcController</a> class exposing functions to mainly open and gets the channels specificities like the minimum and maximum reference voltage.</p>
-<p>The <code>AdcChannel</code> represent an <a href="https://docs.nanoframework.net/api/System.Device.Adc.AdcChannel.html">AdcChannel</a> that can mainly read values, get the ratio (the percentage of of the value) and the ability to to averaging for a specific number of reads.</p>
+<p>.NET nanoFramework exposes an <a href="https://docs.nanoframework.net/api/System.Device.Adc.AdcController.html">AdcController</a> for opening channels and obtaining their minimum and maximum conversion counts through <code>MinValue</code> and <code>MaxValue</code>. These are not reference voltages; check the board and MCU documentation for the input range, reference voltage and calibration.</p>
+<p>An <a href="https://docs.nanoframework.net/api/System.Device.Adc.AdcChannel.html">AdcChannel</a> can read values, get the ratio (the percentage of the value), and average a specified number of reads.</p>
 <div class="NOTE">
 <h5>Note</h5>
 <p>You need to refer to the documentation of your MCU to understand which channel to use. There may not be the same number as the pin number.</p>

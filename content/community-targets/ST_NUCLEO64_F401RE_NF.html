@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -90,13 +96,13 @@
 <p><img src="https://www.st.com/bin/ecommerce/api/image.PF260000.en.feature-description-include-personalized-no-cpn-medium.jpg" alt="ST Nucleo 64_F401RE NF"></p>
 <hr>
 <p><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/ST_NUCLEO64_F401RE_NF/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/ST_NUCLEO64_F401RE_NF/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></p>
-<p>The board used in this community contribution is the NUCLEO64_F401RE board from ST. The board can be purchased from various sources and should be about 20 euros. Further information on the Nucleo64 boards can be found in the user manual UM1724 over at the <a href="https://www.st.com">ST website</a>. The board used here is of revision c as can be found on the board's lower backside sticker. The board MB1136 C-02 is configured to use ST-LINK MCO as clock input for HSE so we have an HSE of 8 MHz. Plus X2 is mounted so we do have an LSE as well. This is reflected in the mcuconf.h in both nanoBooter and nanoCLR paths. If it is chosen to activate LSE as this is a for more accurate clock for RTC, the board.h file needs to be adjusted accordingly to use 32768 frequency for LSE.</p>
+<p>The board used in this community contribution is the NUCLEO64_F401RE board from ST. See the <a href="https://www.st.com/en/evaluation-tools/nucleo-f401re.html">ST product page</a> and manual UM1724. The board used here is revision C (MB1136 C-02), configured to use ST-LINK MCO as the 8 MHz HSE clock; X2 is mounted for LSE. This is reflected in the nanoBooter and nanoCLR <code>mcuconf.h</code> files. If enabling LSE for RTC, adjust <code>board.h</code> accordingly. Verify the clock and wiring against the schematic of your board revision.</p>
 <p>I prepared a custom made a 4-wire jumper to USB cable by cutting off one end (Type A part) and figuring out the required D+, D-, 5V and GND. These need to be connected as follows:</p>
 <p>USB V5  -&gt;  Can be ignored
 USB GND -&gt;  GND on CN7
 USB D-  -&gt;  PA11 on CN10 (outer row 7th pin from top)
 USB D+  -&gt;  PA12 on CN10 (outer row 6th pin from top)</p>
-<p>Once these are connected and nanoFramework is flashed using the STM32 ST-LINK Utility the device should be visible in the Printf via SWO viewer function in the ST-LINK utility. Please set the frequency to match to what has been set in mcuconf.h (for the STM32F401RE it is 84MHz) and the Stimulus port to 0 and than hit start. If the board doesn't show then a reset (Black button on board) should do it.</p>
+<p>Flash the matching image using <a href="../stm32/flash-cube-programmer.html">STM32CubeProgrammer</a> or <a href="https://github.com/nanoframework/nanoFirmwareFlasher">nanoff</a>. As a legacy alternative, the older STM32 ST-LINK Utility provides a Printf via SWO viewer: set the frequency to match <code>mcuconf.h</code> (84 MHz for this configuration) and stimulus port to 0, then start it. A reset may be needed. The ST-LINK Utility is not recommended for new designs; follow ST's current tool guidance.</p>
 <p>We can now fire up Visual Studio and view the Device explorer window the board should be visible there as well. Select the board (if not done already) and hit the device capabilities button. The board specifics can than be seen in the output window.</p>
 <p>Now you can start your adventure in the nanoFramework world and use one of the samples and adjust to the board specific features. Try to make a sample of yourself and publish it, for example, on <a href="https://www.hackster.io">Hackster.IO</a> to show your achievement.</p>
 <p>For your convenience I've listed below the features and on what pins they can be found to help you out for an easy start.</p>

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -104,9 +110,9 @@ The build system is based on CMake tool to ease the development in all major pla
 <li>Visual Studio Code Extensions
 . <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools">C/C++</a> - C/C++ IntelliSense, debugging, and code browsing (by Microsoft)
 . <a href="https://marketplace.visualstudio.com/items?itemName=ms-vscode.cmake-tools">CMake Tools</a> - Extended CMake support in Visual Studio Code (by Microsoft)</li>
-<li><a href="https://cmake.org/download/">CMake</a> (Minimum required version is 3.21)</li>
+<li><a href="https://cmake.org/download/">CMake</a> (minimum version 3.30 for the current interpreter)</li>
 <li>A build system for CMake to generate the build files to. We recommend <a href="https://github.com/ninja-build/ninja/releases">Ninja</a>.</li>
-<li><a href="https://www.python.org/downloads/">Python 3.8</a> or later. Required for the Kconfig target configuration system and various build scripts.
+<li><a href="https://www.python.org/downloads/">Python 3.8</a> or later. Required for the Kconfig target configuration system and various build scripts; choose a supported release compatible with the tools used for your target.
 <ul>
 <li>Install kconfiglib: <code>pip install kconfiglib</code></li>
 </ul>
@@ -115,7 +121,7 @@ The build system is based on CMake tool to ease the development in all major pla
 <li>OpenOCD. We suggest <a href="https://github.com/microsoft/openocd">Microsoft build</a> which provides a Windows distribution including convenient fixes for working with Azure RTOS.</li>
 <li><a href="https://www.chibios.org/dokuwiki/doku.php">ChibiOS</a> - Technically you do not need to download this, the build scripts will do this automatically if you do not specify a path to ChibiOS in the <code>CHIBIOS_SOURCE_FOLDER</code> build option (more info in the <a href="#set-up-visual-studio-code">Set up Visual Studio Code section</a>).</li>
 </ul>
-<p>All the the above can be installed by the Power Shell script <code>.\install-nf-tools.ps1 -TargetSeries STM32</code> from the <code>install-scripts</code> folder within the <a href="https://github.com/nanoFramework/nf-interpreter"><code>nf-interpreter</code></a> project (cloned or downloaded). If you prefer you can do it manually (NOT RECOMMENDED for obvious reasons).</p>
+<p>All of the above can be installed by the PowerShell script <code>.\install-nf-tools.ps1 -TargetSeries STM32</code> from the <code>install-scripts</code> folder within the <a href="https://github.com/nanoFramework/nf-interpreter"><code>nf-interpreter</code></a> project (cloned or downloaded). If you prefer, you can do it manually (NOT RECOMMENDED for obvious reasons).</p>
 <h2 id="overview">Overview</h2>
 <p>To simplify: this guide we will put all our tools and source in easily accessible folders and not at the default install paths (you do not have to do the same).</p>
 <ol>
@@ -157,10 +163,10 @@ The script will download the zips and installers into the repository <code>zips<
 <pre><code class="lang-ps">.\install-nf-tools.ps1 -TargetSeries STM32
 </code></pre>
 <p>You can force the environment variables to be updated by adding <code>-Force</code> to the command line.</p>
-<p>The script will create the following sub-folders (see manual install below):</p>
+<p>The script creates tool sub-folders, for example:</p>
 <ul>
 <li><code>C:\nftools</code></li>
-<li><code>C:\nftools\GNU_Tools_ARM_Embedded\8-2019-q3-update</code></li>
+<li>An Arm toolchain directory under <code>C:\nftools\GNU_Tools_ARM_Embedded</code> (the version depends on the installer)</li>
 <li><code>C:\nftools\ninja</code></li>
 <li><code>C:\nftools\hex2dfu</code></li>
 <li><code>C:\nftools\openocd</code></li>
@@ -168,7 +174,7 @@ The script will download the zips and installers into the repository <code>zips<
 <p>The following Environment Variables will be created for the current Windows User.</p>
 <ul>
 <li><code>NF_TOOLS_PATH = C:\nftools</code></li>
-<li><code>GNU_GCC_TOOLCHAIN_PATH = C:\nftools\GNU_Tools_ARM_Embedded\8-2019-q3-update</code></li>
+<li><code>GNU_GCC_TOOLCHAIN_PATH</code> points to the installed Arm toolchain directory.</li>
 <li><code>HEX2DFU_PATH = C:\nftools\hex2dfu</code></li>
 <li><code>NINJA_PATH = C:\nftools\ninja</code></li>
 </ul>
@@ -243,7 +249,7 @@ In this case deleting the contents of the <code>build</code> folder should allow
 <li>Stop the debug session.</li>
 <li>Choose the launch configuration for nanoCLR corresponding to your target.</li>
 <li>Click on the <code>Start Debugging</code> (green arrow).
-(this will flash the nanoBooter into the target's flash memory)</li>
+(this will flash the nanoCLR into the target's flash memory)</li>
 <li>Stop the debug session.</li>
 </ol>
 <blockquote>

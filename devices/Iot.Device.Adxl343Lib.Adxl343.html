@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -89,7 +95,8 @@
 
 
   <h1 id="Iot_Device_Adxl343Lib_Adxl343" data-uid="Iot.Device.Adxl343Lib.Adxl343" class="text-break">
-Class Adxl343  
+    <span dir="auto">Class Adxl343</span>
+  
   </h1>
 
   <div class="facts text-secondary">
@@ -128,10 +135,10 @@ Class Adxl343
 </h2>
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343__ctor_" data-uid="Iot.Device.Adxl343Lib.Adxl343.#ctor*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343__ctor_" data-uid="Iot.Device.Adxl343Lib.Adxl343.#ctor*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343__ctor_System_Device_I2c_I2cDevice_Iot_Device_Adxl343Lib_GravityRange_" data-uid="Iot.Device.Adxl343Lib.Adxl343.#ctor(System.Device.I2c.I2cDevice,Iot.Device.Adxl343Lib.GravityRange)">
-  Adxl343(I2cDevice, GravityRange)
+    <span dir="auto">Adxl343(I2cDevice, GravityRange)</span>
   
   </h3>
 
@@ -168,10 +175,10 @@ Class Adxl343
 </h2>
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetAcceleration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetAcceleration*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetAcceleration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetAcceleration*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetAcceleration_System_Numerics_Vector3__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetAcceleration(System.Numerics.Vector3@)">
-  TryGetAcceleration(ref Vector3)
+    <span dir="auto">TryGetAcceleration(ref Vector3)</span>
   
   </h3>
 
@@ -217,84 +224,10 @@ of sequential registers.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetActTapStatus_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActTapStatus*"></a>
-
-  <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetActTapStatus_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActTapStatus(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TryGetActTapStatus(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)
-  
-  </h3>
-
-  <div class="markdown level1 summary"><p>
-ACT_x Source and TAP_x Source Bits
-These bits indicate the first axis involved in a tap or activity event.
-A setting of 1 corresponds to involvement in the event, and a
-setting of 0 corresponds to no involvement. When new data is
-available, these bits are not cleared but are overwritten by the
-new data.The ACT_TAP_STATUS register should be read before
-clearing the interrupt.Disabling an axis from participation clears the
-corresponding source bit when the next activity or single tap/double
-tap event occurs.
-</p>
-<p>
-Asleep Bit
-A setting of 1 in the asleep bit indicates that the part is asleep,
-and a setting of 0 indicates that the part is not asleep.This bit
-toggles only if the device is configured for auto sleep. See the
-AUTO_SLEEP Bit section for more information on autosleep mode.
-</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public bool TryGetActTapStatus(ref bool actXSource, ref bool actYSource, ref bool actZSource, ref bool asleep, ref bool tapXSource, ref bool tapYSource, ref bool tapZSource)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>actXSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Active X Source.</p>
-</dd>
-    <dt><code>actYSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Active Y Source.</p>
-</dd>
-    <dt><code>actZSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Active Z Source.</p>
-</dd>
-    <dt><code>asleep</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Asleep.</p>
-</dd>
-    <dt><code>tapXSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Tap X Source.</p>
-</dd>
-    <dt><code>tapYSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Tap Y Source.</p>
-</dd>
-    <dt><code>tapZSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>Tap Z Source.</p>
-</dd>
-  </dl>
-
-  <h4 class="section">Returns</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="../api/System.Boolean.html">bool</a></dt>
-    <dd><p>True if Full Transfer result, false if any other result.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetActiveInactiveControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActiveInactiveControl*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetActiveInactiveControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActiveInactiveControl*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetActiveInactiveControl_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActiveInactiveControl(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TryGetActiveInactiveControl(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)
+    <span dir="auto">TryGetActiveInactiveControl(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)</span>
   
   </h3>
 
@@ -375,10 +308,84 @@ all participating axes are below the threshold for the specified time.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetBWRate_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetBWRate*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetActTapStatus_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActTapStatus*" data-overload></a>
+
+  <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetActTapStatus_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetActTapStatus(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
+    <span dir="auto">TryGetActTapStatus(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)</span>
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>
+ACT_x Source and TAP_x Source Bits
+These bits indicate the first axis involved in a tap or activity event.
+A setting of 1 corresponds to involvement in the event, and a
+setting of 0 corresponds to no involvement. When new data is
+available, these bits are not cleared but are overwritten by the
+new data.The ACT_TAP_STATUS register should be read before
+clearing the interrupt.Disabling an axis from participation clears the
+corresponding source bit when the next activity or single tap/double
+tap event occurs.
+</p>
+<p>
+Asleep Bit
+A setting of 1 in the asleep bit indicates that the part is asleep,
+and a setting of 0 indicates that the part is not asleep.This bit
+toggles only if the device is configured for auto sleep. See the
+AUTO_SLEEP Bit section for more information on autosleep mode.
+</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool TryGetActTapStatus(ref bool actXSource, ref bool actYSource, ref bool actZSource, ref bool asleep, ref bool tapXSource, ref bool tapYSource, ref bool tapZSource)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>actXSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Active X Source.</p>
+</dd>
+    <dt><code>actYSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Active Y Source.</p>
+</dd>
+    <dt><code>actZSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Active Z Source.</p>
+</dd>
+    <dt><code>asleep</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Asleep.</p>
+</dd>
+    <dt><code>tapXSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Tap X Source.</p>
+</dd>
+    <dt><code>tapYSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Tap Y Source.</p>
+</dd>
+    <dt><code>tapZSource</code> <a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>Tap Z Source.</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="../api/System.Boolean.html">bool</a></dt>
+    <dd><p>True if Full Transfer result, false if any other result.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetBWRate_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetBWRate*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetBWRate_System_Boolean__Iot_Device_Adxl343Lib_OutputDataRate__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetBWRate(System.Boolean@,Iot.Device.Adxl343Lib.OutputDataRate@)">
-  TryGetBWRate(ref bool, ref OutputDataRate)
+    <span dir="auto">TryGetBWRate(ref bool, ref OutputDataRate)</span>
   
   </h3>
 
@@ -427,10 +434,10 @@ low communication speed results in samples being discarded.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetDataFormat_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDataFormat*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetDataFormat_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDataFormat*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetDataFormat_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__Iot_Device_Adxl343Lib_GravityRange__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDataFormat(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,Iot.Device.Adxl343Lib.GravityRange@)">
-  TryGetDataFormat(ref bool, ref bool, ref bool, ref bool, ref bool, ref GravityRange)
+    <span dir="auto">TryGetDataFormat(ref bool, ref bool, ref bool, ref bool, ref bool, ref GravityRange)</span>
   
   </h3>
 
@@ -507,10 +514,10 @@ D1      D0      g Range
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetDeviceId_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDeviceId*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetDeviceId_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDeviceId*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetDeviceId_System_Int32__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDeviceId(System.Int32@)">
-  TryGetDeviceId(ref int)
+    <span dir="auto">TryGetDeviceId(ref int)</span>
   
   </h3>
 
@@ -546,10 +553,10 @@ D1      D0      g Range
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetDuration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDuration*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetDuration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDuration*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetDuration_UnitsNet_Duration__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetDuration(UnitsNet.Duration@)">
-  TryGetDuration(ref Duration)
+    <span dir="auto">TryGetDuration(ref Duration)</span>
   
   </h3>
 
@@ -589,10 +596,10 @@ functions.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetFifoControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetFifoControl*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetFifoControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetFifoControl*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetFifoControl_Iot_Device_Adxl343Lib_FifoMode__System_Boolean__System_Int32__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetFifoControl(Iot.Device.Adxl343Lib.FifoMode@,System.Boolean@,System.Int32@)">
-  TryGetFifoControl(ref FifoMode, ref bool, ref int)
+    <span dir="auto">TryGetFifoControl(ref FifoMode, ref bool, ref int)</span>
   
   </h3>
 
@@ -662,10 +669,10 @@ buffer before a trigger event.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetFifoStatus_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetFifoStatus*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetFifoStatus_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetFifoStatus*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetFifoStatus_System_Boolean__System_Int32__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetFifoStatus(System.Boolean@,System.Int32@)">
-  TryGetFifoStatus(ref bool, ref int)
+    <span dir="auto">TryGetFifoStatus(ref bool, ref int)</span>
   
   </h3>
 
@@ -715,10 +722,10 @@ filter of the device.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetInterruptEnable_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetInterruptEnable*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetInterruptEnable_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetInterruptEnable*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetInterruptEnable_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetInterruptEnable(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TryGetInterruptEnable(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)
+    <span dir="auto">TryGetInterruptEnable(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)</span>
   
   </h3>
 
@@ -779,10 +786,10 @@ configured before enabling their outputs.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetInterruptMap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetInterruptMap*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetInterruptMap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetInterruptMap*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetInterruptMap_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetInterruptMap(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TryGetInterruptMap(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)
+    <span dir="auto">TryGetInterruptMap(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)</span>
   
   </h3>
 
@@ -841,10 +848,10 @@ to the INT2 pin.All selected interrupts for a given pin are OR’ed.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetLatent_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetLatent*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetLatent_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetLatent*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetLatent_System_TimeSpan__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetLatent(System.TimeSpan@)">
-  TryGetLatent(ref TimeSpan)
+    <span dir="auto">TryGetLatent(ref TimeSpan)</span>
   
   </h3>
 
@@ -884,10 +891,10 @@ factor is 1.25 ms/LSB.A value of 0 disables the double tap function.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetOffsetAdjustments_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetOffsetAdjustments*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetOffsetAdjustments_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetOffsetAdjustments*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetOffsetAdjustments_System_Numerics_Vector3__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetOffsetAdjustments(System.Numerics.Vector3@)">
-  TryGetOffsetAdjustments(ref Vector3)
+    <span dir="auto">TryGetOffsetAdjustments(ref Vector3)</span>
   
   </h3>
 
@@ -928,10 +935,10 @@ undesirable behavior if single tap/double tap interrupts are enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetPowerControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetPowerControl*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetPowerControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetPowerControl*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetPowerControl_System_Boolean__System_Boolean__System_Boolean__System_Boolean__Iot_Device_Adxl343Lib_WakeUpBits__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetPowerControl(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,Iot.Device.Adxl343Lib.WakeUpBits@)">
-  TryGetPowerControl(ref bool, ref bool, ref bool, ref bool, ref WakeUpBits)
+    <span dir="auto">TryGetPowerControl(ref bool, ref bool, ref bool, ref bool, ref WakeUpBits)</span>
   
   </h3>
 
@@ -1042,10 +1049,10 @@ D1      D0      Setting
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetTapAxes_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTapAxes*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetTapAxes_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTapAxes*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetTapAxes_System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTapAxes(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TryGetTapAxes(ref bool, ref bool, ref bool, ref bool)
+    <span dir="auto">TryGetTapAxes(ref bool, ref bool, ref bool, ref bool)</span>
   
   </h3>
 
@@ -1097,10 +1104,10 @@ detection.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdActivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdActivity*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdActivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdActivity*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdActivity_UnitsNet_Mass__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdActivity(UnitsNet.Mass@)">
-  TryGetThresholdActivity(ref Mass)
+    <span dir="auto">TryGetThresholdActivity(ref Mass)</span>
   
   </h3>
 
@@ -1141,10 +1148,10 @@ enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdFreeFall*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdFreeFall*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdFreeFall_UnitsNet_Mass__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdFreeFall(UnitsNet.Mass@)">
-  TryGetThresholdFreeFall(ref Mass)
+    <span dir="auto">TryGetThresholdFreeFall(ref Mass)</span>
   
   </h3>
 
@@ -1186,10 +1193,10 @@ free-fall interrupt is enabled.Values between 300 mg and 600 mg
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdInactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdInactivity*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdInactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdInactivity*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdInactivity_UnitsNet_Mass__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdInactivity(UnitsNet.Mass@)">
-  TryGetThresholdInactivity(ref Mass)
+    <span dir="auto">TryGetThresholdInactivity(ref Mass)</span>
   
   </h3>
 
@@ -1230,10 +1237,10 @@ interrupt is enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdTap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdTap*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdTap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdTap*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetThresholdTap_UnitsNet_Mass__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetThresholdTap(UnitsNet.Mass@)">
-  TryGetThresholdTap(ref Mass)
+    <span dir="auto">TryGetThresholdTap(ref Mass)</span>
   
   </h3>
 
@@ -1274,10 +1281,10 @@ undesirable behavior if single tap/double tap interrupts are enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetTimeFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTimeFreeFall*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetTimeFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTimeFreeFall*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetTimeFreeFall_System_TimeSpan__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTimeFreeFall(System.TimeSpan@)">
-  TryGetTimeFreeFall(ref TimeSpan)
+    <span dir="auto">TryGetTimeFreeFall(ref TimeSpan)</span>
   
   </h3>
 
@@ -1318,10 +1325,10 @@ and 350 ms (0x14 to 0x46) are recommended.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetTimeInactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTimeInactivity*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetTimeInactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTimeInactivity*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetTimeInactivity_System_Int32__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetTimeInactivity(System.Int32@)">
-  TryGetTimeInactivity(ref int)
+    <span dir="auto">TryGetTimeInactivity(ref int)</span>
   
   </h3>
 
@@ -1368,10 +1375,10 @@ register.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetWindow_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetWindow*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TryGetWindow_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetWindow*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TryGetWindow_System_TimeSpan__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TryGetWindow(System.TimeSpan@)">
-  TryGetWindow(ref TimeSpan)
+    <span dir="auto">TryGetWindow(ref TimeSpan)</span>
   
   </h3>
 
@@ -1411,10 +1418,10 @@ value of 0 disables the double tap function.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetActiveInactiveControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetActiveInactiveControl*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetActiveInactiveControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetActiveInactiveControl*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetActiveInactiveControl_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetActiveInactiveControl(System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
-  TrySetActiveInactiveControl(bool, bool, bool, bool, bool, bool, bool, bool)
+    <span dir="auto">TrySetActiveInactiveControl(bool, bool, bool, bool, bool, bool, bool, bool)</span>
   
   </h3>
 
@@ -1495,10 +1502,10 @@ all participating axes are below the threshold for the specified time.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetBWRates_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetBWRates*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetBWRates_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetBWRates*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetBWRates_System_Boolean_Iot_Device_Adxl343Lib_OutputDataRate_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetBWRates(System.Boolean,Iot.Device.Adxl343Lib.OutputDataRate)">
-  TrySetBWRates(bool, OutputDataRate)
+    <span dir="auto">TrySetBWRates(bool, OutputDataRate)</span>
   
   </h3>
 
@@ -1547,10 +1554,10 @@ low communication speed results in samples being discarded.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetDataFormat_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetDataFormat*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetDataFormat_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetDataFormat*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetDataFormat_System_Boolean_System_Boolean_System_Boolean_System_Boolean_System_Boolean_Iot_Device_Adxl343Lib_GravityRange_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetDataFormat(System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,Iot.Device.Adxl343Lib.GravityRange)">
-  TrySetDataFormat(bool, bool, bool, bool, bool, GravityRange)
+    <span dir="auto">TrySetDataFormat(bool, bool, bool, bool, bool, GravityRange)</span>
   
   </h3>
 
@@ -1627,10 +1634,10 @@ D1      D0      g Range
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetDuration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetDuration*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetDuration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetDuration*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetDuration_UnitsNet_Duration_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetDuration(UnitsNet.Duration)">
-  TrySetDuration(Duration)
+    <span dir="auto">TrySetDuration(Duration)</span>
   
   </h3>
 
@@ -1676,10 +1683,10 @@ functions.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetFifoControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetFifoControl*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetFifoControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetFifoControl*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetFifoControl_Iot_Device_Adxl343Lib_FifoMode_System_Boolean_System_Byte_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetFifoControl(Iot.Device.Adxl343Lib.FifoMode,System.Boolean,System.Byte)">
-  TrySetFifoControl(FifoMode, bool, byte)
+    <span dir="auto">TrySetFifoControl(FifoMode, bool, byte)</span>
   
   </h3>
 
@@ -1755,10 +1762,10 @@ buffer before a trigger event.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetInterruptEnable_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetInterruptEnable*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetInterruptEnable_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetInterruptEnable*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetInterruptEnable_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetInterruptEnable(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TrySetInterruptEnable(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)
+    <span dir="auto">TrySetInterruptEnable(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)</span>
   
   </h3>
 
@@ -1819,10 +1826,10 @@ configured before enabling their outputs.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetInterruptMap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetInterruptMap*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetInterruptMap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetInterruptMap*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetInterruptMap_System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__System_Boolean__" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetInterruptMap(System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@,System.Boolean@)">
-  TrySetInterruptMap(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)
+    <span dir="auto">TrySetInterruptMap(ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool, ref bool)</span>
   
   </h3>
 
@@ -1881,10 +1888,10 @@ to the INT2 pin.All selected interrupts for a given pin are OR’ed.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetLatent_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetLatent*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetLatent_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetLatent*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetLatent_System_TimeSpan_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetLatent(System.TimeSpan)">
-  TrySetLatent(TimeSpan)
+    <span dir="auto">TrySetLatent(TimeSpan)</span>
   
   </h3>
 
@@ -1930,10 +1937,10 @@ factor is 1.25 ms/LSB.A value of 0 disables the double tap function.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetOffsetAdjustments_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetOffsetAdjustments*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetOffsetAdjustments_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetOffsetAdjustments*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetOffsetAdjustments_System_Numerics_Vector3_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetOffsetAdjustments(System.Numerics.Vector3)">
-  TrySetOffsetAdjustments(Vector3)
+    <span dir="auto">TrySetOffsetAdjustments(Vector3)</span>
   
   </h3>
 
@@ -1986,10 +1993,10 @@ undesirable behavior if single tap/double tap interrupts are enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetPowerControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetPowerControl*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetPowerControl_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetPowerControl*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetPowerControl_System_Boolean_System_Boolean_System_Boolean_System_Boolean_Iot_Device_Adxl343Lib_WakeUpBits_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetPowerControl(System.Boolean,System.Boolean,System.Boolean,System.Boolean,Iot.Device.Adxl343Lib.WakeUpBits)">
-  TrySetPowerControl(bool, bool, bool, bool, WakeUpBits)
+    <span dir="auto">TrySetPowerControl(bool, bool, bool, bool, WakeUpBits)</span>
   
   </h3>
 
@@ -2100,10 +2107,10 @@ D1      D0      Setting
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetTapAxes_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTapAxes*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetTapAxes_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTapAxes*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetTapAxes_System_Boolean_System_Boolean_System_Boolean_System_Boolean_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTapAxes(System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
-  TrySetTapAxes(bool, bool, bool, bool)
+    <span dir="auto">TrySetTapAxes(bool, bool, bool, bool)</span>
   
   </h3>
 
@@ -2155,10 +2162,10 @@ detection.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdActivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdActivity*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdActivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdActivity*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdActivity_UnitsNet_Mass_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdActivity(UnitsNet.Mass)">
-  TrySetThresholdActivity(Mass)
+    <span dir="auto">TrySetThresholdActivity(Mass)</span>
   
   </h3>
 
@@ -2205,10 +2212,10 @@ enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdFreeFall*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdFreeFall*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdFreeFall_UnitsNet_Mass_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdFreeFall(UnitsNet.Mass)">
-  TrySetThresholdFreeFall(Mass)
+    <span dir="auto">TrySetThresholdFreeFall(Mass)</span>
   
   </h3>
 
@@ -2256,10 +2263,10 @@ free-fall interrupt is enabled.Values between 300 mg and 600 mg
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdInactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdInactivity*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdInactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdInactivity*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdInactivity_UnitsNet_Mass_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdInactivity(UnitsNet.Mass)">
-  TrySetThresholdInactivity(Mass)
+    <span dir="auto">TrySetThresholdInactivity(Mass)</span>
   
   </h3>
 
@@ -2306,10 +2313,10 @@ interrupt is enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdTap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdTap*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdTap_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdTap*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetThresholdTap_UnitsNet_Mass_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetThresholdTap(UnitsNet.Mass)">
-  TrySetThresholdTap(Mass)
+    <span dir="auto">TrySetThresholdTap(Mass)</span>
   
   </h3>
 
@@ -2356,10 +2363,10 @@ undesirable behavior if single tap/double tap interrupts are enabled.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetTimeFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTimeFreeFall*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetTimeFreeFall_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTimeFreeFall*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetTimeFreeFall_System_TimeSpan_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTimeFreeFall(System.TimeSpan)">
-  TrySetTimeFreeFall(TimeSpan)
+    <span dir="auto">TrySetTimeFreeFall(TimeSpan)</span>
   
   </h3>
 
@@ -2406,10 +2413,10 @@ and 350 ms (0x14 to 0x46) are recommended.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetTimeInactactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTimeInactactivity*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetTimeInactactivity_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTimeInactactivity*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetTimeInactactivity_System_Byte_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetTimeInactactivity(System.Byte)">
-  TrySetTimeInactactivity(byte)
+    <span dir="auto">TrySetTimeInactactivity(byte)</span>
   
   </h3>
 
@@ -2456,10 +2463,10 @@ register.</p>
 
 
 
-  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetWindow_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetWindow*"></a>
+  <a id="Iot_Device_Adxl343Lib_Adxl343_TrySetWindow_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetWindow*" data-overload></a>
 
   <h3 id="Iot_Device_Adxl343Lib_Adxl343_TrySetWindow_System_TimeSpan_" data-uid="Iot.Device.Adxl343Lib.Adxl343.TrySetWindow(System.TimeSpan)">
-  TrySetWindow(TimeSpan)
+    <span dir="auto">TrySetWindow(TimeSpan)</span>
   
   </h3>
 

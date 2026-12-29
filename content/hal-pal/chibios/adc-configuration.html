@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -90,105 +96,99 @@
 <h2 id="about-this-document">About this document</h2>
 <p>This document describes how to configure the ADC and respective GPIO pins for a STM32 target board based in ChibiOS HAL/PAL.</p>
 <h2 id="assumptions-and-design">Assumptions and design</h2>
-<p>The STM32 parts can have up to 19 multiplexed channels (being 16 from external sources). Those can be grouped for special conversion scenarios that we are not going to use.
+<p>Available ADC blocks, channels and internal sources vary by STM32 part. Consult the specific MCU datasheet and board schematic.
 Each ADC channel can be exposed in one or more GPIO pins. Despite this providing more flexibility to a system designer it poses an additional complication at the time of configuring the ADC.
 Considering that the heavy-lifting on the ADC configuration and initial setup is performed by ChibiOS, we've tried to make the remaining configuration as simple as possible, which is pretty much mapping the GPIO pins.</p>
-<p>For the remaining of this document we'll be using ST STM32F769I_DISCOVERY reference target and will configure the ADC to use the ADC channels exposed through the CN14 connector. From the schematics of the board (mb1225 F769I-DISCO schematic.pdf downloadable from ST web site) one can see that the following channels exposed:</p>
+<p>The following example uses the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/ST_STM32F769I_DISCOVERY/target_system_device_adc_config.cpp">ST_STM32F769I_DISCOVERY target configuration</a>. Its first five entries expose these CN14 inputs. Managed channel numbers are zero-based indexes into the configuration array, not the hardware ADC input numbers.</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: center;">pad</th>
+<th style="text-align: center;">Managed channel</th>
+<th style="text-align: center;">Pad</th>
 <th style="text-align: center;">GPIO pin</th>
-<th style="text-align: center;">ADC channel</th>
+<th style="text-align: center;">ADC input</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td style="text-align: center;">0</td>
 <td style="text-align: center;">A0</td>
 <td style="text-align: center;">PA6</td>
 <td style="text-align: center;">ADC1_IN6</td>
 </tr>
 <tr>
+<td style="text-align: center;">1</td>
 <td style="text-align: center;">A1</td>
 <td style="text-align: center;">PA4</td>
 <td style="text-align: center;">ADC1_IN4</td>
 </tr>
 <tr>
+<td style="text-align: center;">2</td>
 <td style="text-align: center;">A2</td>
 <td style="text-align: center;">PC2</td>
 <td style="text-align: center;">ADC1_IN12</td>
 </tr>
 <tr>
+<td style="text-align: center;">3</td>
 <td style="text-align: center;">A3</td>
 <td style="text-align: center;">PF10</td>
-<td style="text-align: center;">ADC1_IN8</td>
+<td style="text-align: center;">ADC3_IN8</td>
 </tr>
 <tr>
+<td style="text-align: center;">4</td>
 <td style="text-align: center;">A4</td>
 <td style="text-align: center;">PF8</td>
 <td style="text-align: center;">ADC3_IN6</td>
 </tr>
-<tr>
-<td style="text-align: center;">A5</td>
-<td style="text-align: center;">PB8</td>
-<td style="text-align: center;">ADC3_IN7</td>
-</tr>
 </tbody>
 </table>
-<p>To fully take advantage of the ADC hardware we are going to enable the internal ADC sources. These ones have to be mapped to ADC1.</p>
+<p>The target also maps these internal sources to ADC1:</p>
 <table>
 <thead>
 <tr>
-<th style="text-align: center;">pad</th>
-<th style="text-align: center;">GPIO pin</th>
-<th style="text-align: center;">ADC channel</th>
+<th style="text-align: center;">Managed channel</th>
+<th style="text-align: center;">ADC source</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: center;">N.A.</td>
-<td style="text-align: center;">N.A.</td>
-<td style="text-align: center;">ADC1_TEMP_SENSOR</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">Temperature sensor</td>
 </tr>
 <tr>
-<td style="text-align: center;">N.A.</td>
-<td style="text-align: center;">N.A.</td>
-<td style="text-align: center;">ADC1_VREFINT</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">VREFINT</td>
 </tr>
 <tr>
-<td style="text-align: center;">N.A.</td>
-<td style="text-align: center;">N.A.</td>
-<td style="text-align: center;">ADC1_VBAT</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">VBAT</td>
 </tr>
 </tbody>
 </table>
 <h2 id="configurations">Configurations</h2>
-<p>The configurations are all concentrated in the <code>target_windows_devices_adc_config.cpp</code> file in the reference target folder.
-This source file is added to the CMake target only if the <code>API_Windows.Devices.Adc</code> option is set to ON. See the target CMakeList.txt.</p>
+<p>The configuration is in <code>target_system_device_adc_config.cpp</code> in the reference target folder. Enable <code>CONFIG_API_SYSTEM_DEVICE_ADC=y</code> in the target defconfig or a local Kconfig overlay; see <a href="../../building/kconfig-options.html">Kconfig target configuration</a>. The Kconfig bridge maps this to the <code>API_System.Device.Adc</code> CMake option.</p>
 <p>There is a global <code>NF_PAL_ADC_PORT_PIN_CHANNEL</code> array for the ADC controller. On each entry there are the configurations for the ADC block, the GPIO port and pin along with the ADC internal channel reference.
-Note that for the internal sources channels the GPIO port and pin are to be set to <code>NULL</code> and those are only available on ADC1.
+For the internal sources in this target, the GPIO port is <code>NULL</code> and the pin value is <code>0</code>.
 All the naming come from existing ChibiOS defines.</p>
 <p>The configuration array will look like:</p>
-<pre><code class="lang-C">const NF_PAL_ADC_PORT_PIN_CHANNEL AdcPortPinConfig[] = {
+<pre><code class="lang-C">const NF_PAL_ADC_PORT_PIN_CHANNEL c_AdcPortPinConfig[] = {
 
     // ADC1
     {1, GPIOA, 6, ADC_CHANNEL_IN6},
     {1, GPIOA, 4, ADC_CHANNEL_IN4},
     {1, GPIOC, 2, ADC_CHANNEL_IN12},
-    {1, GPIOF, 10, ADC_CHANNEL_IN8},
-
     // ADC3
+    {3, GPIOF, 10, ADC_CHANNEL_IN8},
     {3, GPIOF, 8, ADC_CHANNEL_IN6},
-    {3, GPIOB, 8, ADC_CHANNEL_IN7},
 
     // these are the internal sources, available only at ADC1
-    {1, NULL, NULL, ADC_CHANNEL_SENSOR},
-    {1, NULL, NULL, ADC_CHANNEL_VREFINT},
-    {1, NULL, NULL, ADC_CHANNEL_VBAT},
+    {1, NULL, 0, ADC_CHANNEL_SENSOR},
+    {1, NULL, 0, ADC_CHANNEL_VREFINT},
+    {1, NULL, 0, ADC_CHANNEL_VBAT},
 };
 </code></pre>
 <p>There is also a variable with the channel count, like this:
-<code>const int AdcChannelCount = ARRAYSIZE(AdcPortPinConfig);</code></p>
+<code>const int c_AdcChannelCount = ARRAYSIZE(c_AdcPortPinConfig);</code></p>
 <p>To complete the configuration one has to enable ADC1 and ADC3 for ChibiOS HAL. Remember those were the ADC blocks used in the configuration above. This is done by editing the <code>mcuconf.h</code> file inside the target nanoCLR folder. Search for <code>STM32_ADC_USE_ADC1</code> and <code>STM32_ADC_USE_ADC3</code> and set those to <code>TRUE</code>.</p>
 
 </article>

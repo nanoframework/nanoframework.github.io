@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Raspberry Pi Pico and Pico 2 pinout | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Raspberry Pi Pico and Pico 2 pinout | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/content/rpipico/rp2040-rp2350_pin_out.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="raspberry-pi-pico-and-pico-2-pinout">Raspberry Pi Pico and Pico 2 pinout</h1>
+
+<p>The Raspberry Pi Pico and Pico W use RP2040; Pico 2 and Pico 2 W use RP2350. These boards share the same 40-pin header layout, with 26 user-accessible GPIO pins (GP0–GP22, GP26–GP28). GPIO numbering in .NET <strong>nanoFramework</strong> matches the GP numbers directly — <code>GpioPin pin = gpio.OpenPin(16)</code> opens GP16.</p>
+<p>Select firmware for the exact board: <code>PICO_RP2040</code>, <code>PICO_RP2040_W</code>, <code>PICO2_RP2350</code> or <code>PICO2_RP2350_W</code>. Hardware pin functions do not guarantee that a particular firmware version exposes every feature.</p>
+<p>The official pinout diagrams are available from Raspberry Pi:</p>
+<ul>
+<li><a href="https://www.raspberrypi.com/documentation/microcontrollers/images/pico-pinout.svg">Pico / Pico H pinout diagram (SVG)</a></li>
+<li><a href="https://www.raspberrypi.com/documentation/microcontrollers/images/picow-pinout.svg">Pico W / Pico WH pinout diagram (SVG)</a></li>
+<li><a href="https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf">Pico 2 board datasheet, including pinout</a></li>
+<li><a href="https://www.raspberrypi.com/documentation/microcontrollers/images/pico2w-pinout.svg">Pico 2 W pinout diagram (SVG)</a></li>
+</ul>
+<h2 id="full-pin-table">Full pin table</h2>
+<p>This table lists hardware alternate functions on the Pico and Pico 2 headers, not necessarily the pins selected by nanoFramework firmware. Check the target defaults below and avoid assigning the same pin to multiple peripherals.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Physical Pin</th>
+<th style="text-align: center;">GPIO</th>
+<th style="text-align: left;">Primary function</th>
+<th style="text-align: left;">SPI</th>
+<th style="text-align: left;">I2C</th>
+<th style="text-align: left;">UART</th>
+<th style="text-align: left;">PWM</th>
+<th style="text-align: left;">ADC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">GP0</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART0 TX</td>
+<td style="text-align: left;">PWM0 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">GP1</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 CSn</td>
+<td style="text-align: left;">I2C0 SCL</td>
+<td style="text-align: left;">UART0 RX</td>
+<td style="text-align: left;">PWM0 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">GP2</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART0 CTS</td>
+<td style="text-align: left;">PWM1 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">GP3</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 TX</td>
+<td style="text-align: left;">I2C1 SCL</td>
+<td style="text-align: left;">UART0 RTS</td>
+<td style="text-align: left;">PWM1 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">GP4</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART1 TX</td>
+<td style="text-align: left;">PWM2 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">GP5</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 CSn</td>
+<td style="text-align: left;">I2C0 SCL</td>
+<td style="text-align: left;">UART1 RX</td>
+<td style="text-align: left;">PWM2 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">GP6</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART1 CTS</td>
+<td style="text-align: left;">PWM3 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">GP7</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 TX</td>
+<td style="text-align: left;">I2C1 SCL</td>
+<td style="text-align: left;">UART1 RTS</td>
+<td style="text-align: left;">PWM3 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">GP8</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART1 TX</td>
+<td style="text-align: left;">PWM4 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;">GP9</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 CSn</td>
+<td style="text-align: left;">I2C0 SCL</td>
+<td style="text-align: left;">UART1 RX</td>
+<td style="text-align: left;">PWM4 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">GP10</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART1 CTS</td>
+<td style="text-align: left;">PWM5 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">GP11</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 TX</td>
+<td style="text-align: left;">I2C1 SCL</td>
+<td style="text-align: left;">UART1 RTS</td>
+<td style="text-align: left;">PWM5 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">GP12</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART0 TX</td>
+<td style="text-align: left;">PWM6 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">17</td>
+<td style="text-align: center;">GP13</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 CSn</td>
+<td style="text-align: left;">I2C0 SCL</td>
+<td style="text-align: left;">UART0 RX</td>
+<td style="text-align: left;">PWM6 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">19</td>
+<td style="text-align: center;">GP14</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART0 CTS</td>
+<td style="text-align: left;">PWM7 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;">GP15</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI1 TX</td>
+<td style="text-align: left;">I2C1 SCL</td>
+<td style="text-align: left;">UART0 RTS</td>
+<td style="text-align: left;">PWM7 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">21</td>
+<td style="text-align: center;">GP16</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART0 TX</td>
+<td style="text-align: left;">PWM0 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">22</td>
+<td style="text-align: center;">GP17</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 CSn</td>
+<td style="text-align: left;">I2C0 SCL</td>
+<td style="text-align: left;">UART0 RX</td>
+<td style="text-align: left;">PWM0 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">23</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">24</td>
+<td style="text-align: center;">GP18</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART0 CTS</td>
+<td style="text-align: left;">PWM1 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">25</td>
+<td style="text-align: center;">GP19</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 TX</td>
+<td style="text-align: left;">I2C1 SCL</td>
+<td style="text-align: left;">UART0 RTS</td>
+<td style="text-align: left;">PWM1 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">26</td>
+<td style="text-align: center;">GP20</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART1 TX</td>
+<td style="text-align: left;">PWM2 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">27</td>
+<td style="text-align: center;">GP21</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 CSn</td>
+<td style="text-align: left;">I2C0 SCL</td>
+<td style="text-align: left;">UART1 RX</td>
+<td style="text-align: left;">PWM2 B</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">28</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">29</td>
+<td style="text-align: center;">GP22</td>
+<td style="text-align: left;">GPIO</td>
+<td style="text-align: left;">SPI0 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART1 CTS</td>
+<td style="text-align: left;">PWM3 A</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">30</td>
+<td style="text-align: center;">RUN</td>
+<td style="text-align: left;">Reset</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">31</td>
+<td style="text-align: center;">GP26</td>
+<td style="text-align: left;">GPIO/ADC</td>
+<td style="text-align: left;">SPI1 SCK</td>
+<td style="text-align: left;">I2C1 SDA</td>
+<td style="text-align: left;">UART1 CTS</td>
+<td style="text-align: left;">PWM5 A</td>
+<td style="text-align: left;">ADC0</td>
+</tr>
+<tr>
+<td style="text-align: center;">32</td>
+<td style="text-align: center;">GP27</td>
+<td style="text-align: left;">GPIO/ADC</td>
+<td style="text-align: left;">SPI1 TX</td>
+<td style="text-align: left;">I2C1 SCL</td>
+<td style="text-align: left;">UART1 RTS</td>
+<td style="text-align: left;">PWM5 B</td>
+<td style="text-align: left;">ADC1</td>
+</tr>
+<tr>
+<td style="text-align: center;">33</td>
+<td style="text-align: center;">AGND</td>
+<td style="text-align: left;">Analogue ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">34</td>
+<td style="text-align: center;">GP28</td>
+<td style="text-align: left;">GPIO/ADC</td>
+<td style="text-align: left;">SPI1 RX</td>
+<td style="text-align: left;">I2C0 SDA</td>
+<td style="text-align: left;">UART0 TX</td>
+<td style="text-align: left;">PWM6 A</td>
+<td style="text-align: left;">ADC2</td>
+</tr>
+<tr>
+<td style="text-align: center;">35</td>
+<td style="text-align: center;">ADC_VREF</td>
+<td style="text-align: left;">ADC reference voltage</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">36</td>
+<td style="text-align: center;">3V3(OUT)</td>
+<td style="text-align: left;">3.3 V regulated output</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">37</td>
+<td style="text-align: center;">3V3_EN</td>
+<td style="text-align: left;">3.3 V enable (pull low to disable)</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">38</td>
+<td style="text-align: center;">GND</td>
+<td style="text-align: left;">Ground</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">39</td>
+<td style="text-align: center;">VSYS</td>
+<td style="text-align: left;">1.8 V – 5.5 V system input; see board electrical limits</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;">40</td>
+<td style="text-align: center;">VBUS</td>
+<td style="text-align: left;">5 V USB input</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!Note]: GP23, GP24, GP25 and GP29 are used internally on these boards:</p>
+<ul>
+<li><strong>GP23</strong> — controls SMPS power save mode on Pico and Pico 2; enables the wireless chip's regulator on the W boards</li>
+<li><strong>GP24</strong> — VBUS sense (USB power detection) on non-W boards; wireless data and interrupt on the W boards</li>
+<li><strong>GP25</strong> — on-board LED on non-W boards; wireless chip select on the W boards</li>
+<li><strong>GP29</strong> — used to monitor VSYS / 3; on W boards it is also the wireless SPI clock</li>
+</ul>
+</blockquote>
+<h2 id="on-board-led">On-board LED</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Board</th>
+<th style="text-align: left;">LED GPIO</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Pico / Pico H / Pico 2</td>
+<td style="text-align: left;">GP25</td>
+<td style="text-align: left;">Direct GPIO output</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pico W / Pico WH / Pico 2 W</td>
+<td style="text-align: left;">WL_GPIO0</td>
+<td style="text-align: left;">Driven via CYW43439 wireless chip; not accessible as a standard GPIO</td>
+</tr>
+</tbody>
+</table>
+<h2 id="adc">ADC</h2>
+<p>The RP2040 and RP2350 each have four ADC inputs on these boards and an internal temperature sensor. The header exposes three inputs; GP29 is connected internally. The current <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/PICO_RP2040/target_system_device_adc_config.cpp">Pico</a> and <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/PICO2_RP2350/target_system_device_adc_config.cpp">Pico 2</a> target configurations, including their W variants, use these managed channel indexes:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">ADC channel</th>
+<th style="text-align: center;">GPIO</th>
+<th style="text-align: left;">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">ADC0</td>
+<td style="text-align: center;">GP26</td>
+<td style="text-align: left;">Pin 31</td>
+</tr>
+<tr>
+<td style="text-align: center;">ADC1</td>
+<td style="text-align: center;">GP27</td>
+<td style="text-align: left;">Pin 32</td>
+</tr>
+<tr>
+<td style="text-align: center;">ADC2</td>
+<td style="text-align: center;">GP28</td>
+<td style="text-align: left;">Pin 34</td>
+</tr>
+<tr>
+<td style="text-align: center;">ADC3</td>
+<td style="text-align: center;">GP29</td>
+<td style="text-align: left;">VSYS / 3; shared with wireless clock on W boards</td>
+</tr>
+<tr>
+<td style="text-align: center;">ADC4</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;">Internal temperature sensor</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>ADC inputs must stay within the board's ADC reference and electrical limits. <code>ADC_VREF</code> is normally supplied from 3.3 V; check the specific board design if changing the reference. On Pico W and Pico 2 W, GP29 measurements require coordination with the wireless driver; do not assume a normal managed ADC read handles that sharing. Consult the board datasheet before applying voltage, particularly to ADC-capable pins when the board is unpowered.</p>
+</blockquote>
+<h2 id="pwm">PWM</h2>
+<p>The RP2040 has 8 PWM slices and the RP2350 has 12, each with two channels (A and B). On these boards, the header GPIOs map to slices 0–7 on both chips; the extra RP2350 slices are not exposed through these headers. Pins on the same slice share a frequency, and pins mapped to the same slice <strong>and</strong> channel share the output signal. This is a <a href="https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2_common/hardware_pwm/include/hardware/pwm.h">hardware mapping</a>, not a guarantee of managed-driver support for every combination.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">PWM</th>
+<th style="text-align: left;">Channel A</th>
+<th style="text-align: left;">Channel B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Slice 0</td>
+<td style="text-align: left;">GP0, GP16</td>
+<td style="text-align: left;">GP1, GP17</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 1</td>
+<td style="text-align: left;">GP2, GP18</td>
+<td style="text-align: left;">GP3, GP19</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 2</td>
+<td style="text-align: left;">GP4, GP20</td>
+<td style="text-align: left;">GP5, GP21</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 3</td>
+<td style="text-align: left;">GP6, GP22</td>
+<td style="text-align: left;">GP7</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 4</td>
+<td style="text-align: left;">GP8</td>
+<td style="text-align: left;">GP9</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 5</td>
+<td style="text-align: left;">GP10, GP26</td>
+<td style="text-align: left;">GP11, GP27</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 6</td>
+<td style="text-align: left;">GP12, GP28</td>
+<td style="text-align: left;">GP13</td>
+</tr>
+<tr>
+<td style="text-align: center;">Slice 7</td>
+<td style="text-align: left;">GP14</td>
+<td style="text-align: left;">GP15</td>
+</tr>
+</tbody>
+</table>
+<h2 id="spi-default-mapping">SPI default mapping</h2>
+<p>Both chips have two SPI controllers. The current Pico and Pico 2 targets, including their W variants, use the following default data pins. Managed bus IDs are <strong>1-based</strong>: hardware SPI0 is bus 1 and hardware SPI1 is bus 2.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Hardware bus</th>
+<th style="text-align: center;">Clock (SCK)</th>
+<th style="text-align: center;">MOSI (TX)</th>
+<th style="text-align: center;">MISO (RX)</th>
+<th style="text-align: center;">Example chip-select GPIO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">SPI0</td>
+<td style="text-align: center;">GP18</td>
+<td style="text-align: center;">GP19</td>
+<td style="text-align: center;">GP16</td>
+<td style="text-align: center;">GP17</td>
+</tr>
+<tr>
+<td style="text-align: center;">SPI1</td>
+<td style="text-align: center;">GP10</td>
+<td style="text-align: center;">GP11</td>
+<td style="text-align: center;">GP12</td>
+<td style="text-align: center;">GP9</td>
+</tr>
+</tbody>
+</table>
+<p>Chip select is selected by the application, not fixed by the target SPI pin configuration. GP9 is also the default UART1 RX pin, so choose a different available pin if using both. These defaults can vary by target build; check the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/PICO_RP2040/target_system_device_spi_config.cpp">Pico</a> or <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/PICO2_RP2350/target_system_device_spi_config.cpp">Pico 2</a> SPI configuration for the selected firmware.</p>
+<h2 id="i2c-default-mapping">I2C default mapping</h2>
+<p>Both chips have two I2C controllers. Managed bus IDs are <strong>1-based</strong>: hardware I2C0 is bus 1 and hardware I2C1 is bus 2. The four current targets use the following default pin mapping:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Bus</th>
+<th style="text-align: center;">SDA</th>
+<th style="text-align: center;">SCL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">I2C0</td>
+<td style="text-align: center;">GP4</td>
+<td style="text-align: center;">GP5</td>
+</tr>
+<tr>
+<td style="text-align: center;">I2C1</td>
+<td style="text-align: center;">GP6</td>
+<td style="text-align: center;">GP7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="uart-default-mapping">UART default mapping</h2>
+<p>Both chips have two UART controllers. The four current targets use these defaults:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Hardware port</th>
+<th style="text-align: center;">Managed port</th>
+<th style="text-align: center;">TX</th>
+<th style="text-align: center;">RX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">UART0</td>
+<td style="text-align: center;">COM1</td>
+<td style="text-align: center;">GP0</td>
+<td style="text-align: center;">GP1</td>
+</tr>
+<tr>
+<td style="text-align: center;">UART1</td>
+<td style="text-align: center;">COM2</td>
+<td style="text-align: center;">GP8</td>
+<td style="text-align: center;">GP9</td>
+</tr>
+</tbody>
+</table>
+<p>UART support is enabled in the current Pico and Pico 2 target configurations. Check the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/PICO_RP2040/target_system_io_ports_config.cpp">Pico</a> or <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ChibiOS/PICO2_RP2350/target_system_io_ports_config.cpp">Pico 2</a> serial configuration for the selected firmware revision.</p>
+<h2 id="pico-w-and-pico-2-w--wireless-chip-pin-sharing">Pico W and Pico 2 W — wireless chip pin sharing</h2>
+<p>On the Pico W and Pico 2 W, the CYW43439 wireless chip uses an SPI interface to the microcontroller. The following GPIOs are shared with the wireless subsystem and are <strong>not available</strong> as user GPIO on these boards:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">GPIO</th>
+<th style="text-align: left;">Usage on Pico W and Pico 2 W</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">GP23</td>
+<td style="text-align: left;">Wireless regulator enable</td>
+</tr>
+<tr>
+<td style="text-align: center;">GP24</td>
+<td style="text-align: left;">Wireless interrupt / data</td>
+</tr>
+<tr>
+<td style="text-align: center;">GP25</td>
+<td style="text-align: left;">Wireless SPI chip-select</td>
+</tr>
+<tr>
+<td style="text-align: center;">GP29</td>
+<td style="text-align: left;">Wireless SPI clock / VSYS voltage monitor</td>
+</tr>
+</tbody>
+</table>
+<p>On both W boards, SMPS mode is controlled by WL_GPIO1 on the wireless chip, not GP23.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/content/rpipico/rp2040-rp2350_pin_out.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

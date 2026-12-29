@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -94,8 +100,96 @@
 <p>To access the application managed resources the project has to have to reference <code>nanoFramework.Runtime.Native</code> and make sure you have the nanoFramework Resources nuget installed.</p>
 </div>
 <p>The sample is <a href="https://github.com/nanoframework/Samples/tree/main/samples/ManagedResources/Program.cs">located here</a>.</p>
+<p>The solution also includes <a href="https://github.com/nanoframework/Samples/tree/main/samples/ManagedResources/ManagedResources.Graphics/Program.cs">ManagedResources.Graphics</a>, which shows how to use images (BMP, JPG and GIF) and fonts (.tinyfnt) as managed resources. These require a reference to <code>nanoFramework.Graphics</code>.</p>
+<h2 id="resource-types-covered">Resource types covered</h2>
+<p>Depending on the Visual Studio version, the resource editor declares the same file with different types in the .resx. Both projects include each variant, so the solution can be used to check managed resource generation.</p>
+<table>
+<thead>
+<tr>
+<th>Project</th>
+<th>Resource</th>
+<th>File</th>
+<th>Declared type</th>
+<th>Generated as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ManagedResources</td>
+<td><code>String1</code>, <code>String2</code></td>
+<td>(inline)</td>
+<td>string</td>
+<td><code>StringResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources</td>
+<td><code>textFile</code></td>
+<td>sample.txt</td>
+<td><code>System.String</code></td>
+<td><code>StringResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources</td>
+<td><code>nano-Framework-logo-32-border-trans</code></td>
+<td>.png</td>
+<td><code>System.Drawing.Bitmap</code></td>
+<td><code>BinaryResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources</td>
+<td><code>legacyPng</code></td>
+<td>.png</td>
+<td><code>System.Byte[]</code></td>
+<td><code>BinaryResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources</td>
+<td><code>favicon</code></td>
+<td>.ico</td>
+<td><code>System.Drawing.Icon</code></td>
+<td><code>BinaryResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources</td>
+<td><code>beep</code></td>
+<td>.wav</td>
+<td><code>System.IO.MemoryStream</code></td>
+<td><code>BinaryResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources.Graphics</td>
+<td><code>SoccerBall</code>, <code>Waterfall</code>, <code>Checker</code></td>
+<td>.gif, .jpg, .bmp</td>
+<td><code>System.Drawing.Bitmap</code></td>
+<td><code>BitmapResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources.Graphics</td>
+<td><code>WaterfallLegacy</code></td>
+<td>.jpg</td>
+<td><code>System.Byte[]</code></td>
+<td><code>BitmapResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources.Graphics</td>
+<td><code>Small</code></td>
+<td>.tinyfnt</td>
+<td><code>System.Byte[]</code></td>
+<td><code>FontResources</code></td>
+</tr>
+<tr>
+<td>ManagedResources.Graphics</td>
+<td><code>SmallNew</code></td>
+<td>.tinyfnt</td>
+<td><code>System.IO.MemoryStream</code></td>
+<td><code>FontResources</code></td>
+</tr>
+</tbody>
+</table>
+<p>Resource names that aren't valid C# identifiers (like <code>nano-Framework-logo-32-border-trans</code>) are generated with <code>_</code> in place of the invalid characters.</p>
 <h2 id="hardware-requirements">Hardware requirements</h2>
 <p>Any hardware device running a nanoFramework image.</p>
+<p>ManagedResources.Graphics requires a nanoFramework image with graphics support.</p>
 <h2 id="related-topics">Related topics</h2>
 <h3 id="reference">Reference</h3>
 <ul>

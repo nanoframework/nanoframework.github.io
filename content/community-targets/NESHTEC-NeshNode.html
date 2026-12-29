@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,19 +93,17 @@
         <article data-uid="">
 <h1 id="neshtec-neshnode">NESHTEC NeshNode</h1>
 
-<p>NeshNode is a flexible, high performance board featuring a powerful STM32F7 dual core RISC based microcontroller, on-board ethernet, battery charger, lots of I/Os, two MikroE® Click™ sockets and a lot of tiny details, like a robust USB-C connector.</p>
-<p>Furthermore, our board has been extensively tested by the independent testing institute <a href="https://www.tuev-nord.de/">TÜV Nord</a> for EMC/EMI (electromagnetic compatibility / interference), which means that it is fully compliant with EU regulations (CE).</p>
+<p>NeshNode is a flexible, high performance board featuring an STM32F7 single-core Cortex-M7 microcontroller, on-board ethernet, battery charger, lots of I/Os, two MikroE® Click™ sockets and a lot of tiny details, like a robust USB-C connector.</p>
+<p>For EMC/EMI test results and applicable declarations of conformity, request documentation for the specific board revision from the board owner.</p>
 <p><img src="../../images/community-targets/NESHTEC-NeshNode-STM32F7-1.1-nf.png" alt="NESHTEC NeshNode"></p>
 <hr>
 <p><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images-community-targets/packages/detail/raw/NESHTEC_NESHNODE_V1/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images-community-targets/raw/NESHTEC_NESHNODE_V1/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></p>
 <h2 id="how-to-get-one">How to get one?</h2>
-<p>Just check out our shop, we'll ship the board from Germany:
-<a href="https://neshtec.eu/products/neshnode-controllerplatine">https://neshtec.eu/products/neshnode-controllerplatine</a></p>
-<p>(We are working on a English translation, sorry about that)</p>
+<p>Contact the board owner about current availability. The <a href="https://github.com/nanoframework/nf-Community-Targets/tree/main/ChibiOS/NESHTEC_NESHNODE_V1">community target</a> provides firmware-related information.</p>
 <h2 id="hardware">Hardware</h2>
 <p>NeshNode was designed to be used as flexible as possible in professional projects, without having to develop a new board every time. The board is powerful enough for extensive cryptographic tasks, cloud connectivity (like Microsoft Azure IoT Hub) and offers a lot of interfaces.</p>
 <h3 id="stm32f765vgt6-microcontroller">STM32F765VGT6 microcontroller</h3>
-<p>The board currently uses an ARM Cortex-M7 RISC core based STM32F765VGT6 MCU in a 100 pin package which operates at up to 216 MHz, 2 MB of persistent flash, 512KB SRAM, features a dedicated double precision FPU and also implements a full set of DSP instructions. To increase application security, it also features a MPU (memory protection unit).</p>
+<p>The original board description identifies an STM32F765VGT6 in a 100-pin package, with a Cortex-M7 core running at up to 216 MHz, 512KB SRAM, double-precision FPU, DSP instructions and an MPU. ST specifies <strong>1 MB</strong> flash for the VG part, conflicting with the previously stated 2 MB. Confirm the actual MCU marking and firmware memory map with the board owner before selecting an image or flash layout.</p>
 <p>See here for more details: <a href="https://www.st.com/en/microcontrollers-microprocessors/stm32f765vg.html">https://www.st.com/en/microcontrollers-microprocessors/stm32f765vg.html</a></p>
 <h3 id="ethernet">Ethernet</h3>
 <p>Ethernet is supplied by a Microchip LAN8720A, which is a high performance 10BASE-T/100BASE-TX transceiver delivering up to 100 MBit/s, working on a large temperature range: <a href="https://www.microchip.com/en-us/product/lan8720a">https://www.microchip.com/en-us/product/lan8720a</a></p>
@@ -115,7 +119,7 @@
 <h3 id="external-i2c-connector">External I2C connector</h3>
 <p>There's a dedicated connector sporting 3V3, GND, SCL, SDA and RST on the rear side of the board. This is supposed to be used for I2C, but you may also reconfigure the pins to act as GPIO.</p>
 <h3 id="battery-support">Battery support</h3>
-<p>The power management controller (<a href="#ltc3586-power-management">see below, LTC3586</a>) supports LiIon- and LiPo-Batteries. You may use one, but you don't have to. The board automatically detects any installed battery and starts using and charging it, if a sufficent external power supply is available.</p>
+<p>The power management controller (<a href="#ltc3586-power-management">see below, LTC3586</a>) supports Li-ion and LiPo batteries. You may use one, but you don't have to. The board automatically detects an installed battery and starts using and charging it if sufficient external power is available.</p>
 <h3 id="ltc3586-power-management">LTC3586 power management</h3>
 <p>We use a LTC®3586 (LTC3586) from Linear Technology, which is a highly efficient USB power management and battery charger IC for LiIon and LiPo batteries.</p>
 <h3 id="buttons-leds-power-switch">Buttons, LEDs, power switch</h3>

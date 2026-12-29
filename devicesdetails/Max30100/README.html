@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,7 +93,9 @@
         <article data-uid="">
 <h1 id="max30100-pulse-oximeter-and-heart-rate-sensor">MAX30100 pulse oximeter and heart-rate sensor</h1>
 
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Max30100/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Max30100.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
 <p>The MAX30100 integrates red and infrared LEDs, a photodetector, optical elements, and low-noise electronics for pulse-oximetry and heart-rate signal acquisition. This binding configures the sensor and reads its raw red and infrared FIFO samples. The ESP32 sample processes those samples and displays the estimated heart rate and blood oxygen saturation (SpO₂).</p>
+<p>Learn how to wire and communicate with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a>.</p>
 <p>The sensor must be <a href="#oxygen-saturation-calibration">calibrated</a> against a suitable trusted reference before its SpO₂ results can be relied upon. Without calibration, the displayed oxygen-saturation values are experimental estimates and cannot be fully trusted. The supplied LED currents and processing defaults produced stable results on only a small number of tested sensors and fingers; different modules, optical covers, mounting arrangements, and users may require different settings and calibration. This binding and sample as is are not suitable for medical use.</p>
 <h2 id="documentation">Documentation</h2>
 <ul>
@@ -131,6 +139,95 @@
 </tbody>
 </table>
 <p>Use 3.3 V logic. Some breakout boards include voltage regulators and I2C pull-ups; check the specifications of your module before connecting it.</p>
+<h2 id="esp32-s3-box-lite-screen-sample">ESP32-S3-BOX-Lite screen sample</h2>
+<p>The <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Max30100/samples/Max30100.Esp32S3BoxLite/">ESP32-S3-BOX-Lite sample</a> presents the complete measurement flow on the board's 320 by 240 display. It asks the user to place and steady a finger, shows analysis-window progress while acquiring data, and then presents heart rate and SpO₂ in separate high-contrast panels. The footer always identifies the result as experimental and reminds the user that calibration is required.</p>
+<h3 id="screen-previews">Screen previews</h3>
+<p>These generated UI previews reproduce the sample layout and colors. They are documentation illustrations rather than photographs of the physical LCD.</p>
+<table>
+<thead>
+<tr>
+<th>Acquiring a signal</th>
+<th>Live measurement</th>
+<th>Sensor unplugged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="../../devicesimages/Max30100/images/esp32-s3-box-lite-acquiring.png" alt="Box Lite acquiring a pulse-oximeter signal"></td>
+<td><img src="images/esp32-s3-box-lite-measurement.png" alt="Box Lite displaying heart rate and oxygen saturation"></td>
+<td><img src="images/esp32-s3-box-lite-unplugged.png" alt="Box Lite reporting an unplugged MAX30100"></td>
+</tr>
+</tbody>
+</table>
+<p>The sample preserves reliable acquisition by draining the MAX30100 FIFO on the highest-priority thread. Screen rendering runs on a normal-priority thread while FIFO acquisition remains at highest priority. It checks for display changes four times per second. With the ESP32-S3 OCTAL firmware, the complete 320 by 240 layout is composed directly in a persistent managed RGB565 array. Solid regions write directly into that array, while text is rendered through one reusable 300 by 32 bitmap and copied into the frame. This avoids allocating a full-screen graphics bitmap from the firmware-limited 128 KB graphics heap. Each screen layout is redrawn only when the acquisition state changes, and the display is refreshed only when a displayed value changes. The firmware currently grants a maximum 128 KB native display-driver buffer, which cannot contain the 153,600-byte RGB565 screen in one write. The already prepared 153,600-byte managed RGB565 frame is submitted with one <code>DisplayControl.Write</code>, so no managed pixel conversion occurs while the display is refreshing. The native managed-graphics driver streams that submitted frame internally using its fixed eight-row SPI blocks at 40 MHz. The application requests the firmware maximum 128 KB graphics heap, reports the size actually allocated, and verifies that it is large enough for one native eight-row transfer block. A compact NinaB resource supplies basic ASCII symbols omitted from the Segoe UI tiny font, including the percent sign in measurement text and the hyphen in the calibration warning; Segoe UI remains the normal label font.</p>
+<p>The board must run the <strong>ESP32-S3 OCTAL</strong> .NET nanoFramework firmware variant built with the <strong>managed generic graphics driver</strong>. The BOX-Lite has 16 MB of QSPI flash and 8 MB of Octal PSRAM; the OCTAL firmware name refers to its PSRAM interface. Do not use the ESP32-S3 QUAD PSRAM variant for this board. The built-in ST7789(V) display uses these fixed board connections:</p>
+<table>
+<thead>
+<tr>
+<th>Display signal</th>
+<th>ESP32-S3-BOX-Lite pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MOSI</td>
+<td>GPIO6</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>GPIO7</td>
+</tr>
+<tr>
+<td>Chip select</td>
+<td>GPIO5</td>
+</tr>
+<tr>
+<td>Data/command</td>
+<td>GPIO4</td>
+</tr>
+<tr>
+<td>Reset</td>
+<td>GPIO48</td>
+</tr>
+<tr>
+<td>Backlight</td>
+<td>GPIO45</td>
+</tr>
+</tbody>
+</table>
+<p>Connect the external MAX30100 separately:</p>
+<table>
+<thead>
+<tr>
+<th>MAX30100</th>
+<th>ESP32-S3-BOX-Lite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VIN</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO41 (PMOD1 IO8)</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO40 (PMOD1 IO7)</td>
+</tr>
+<tr>
+<td>INT</td>
+<td>Not required by this sample</td>
+</tr>
+</tbody>
+</table>
+<p>GPIO40 and GPIO41 do not conflict with the built-in display. The sample configures them as I2C bus 1 immediately before creating the MAX30100 device. The BOX-Lite does not populate I2C pull-up resistors on these PMOD pins, so the MAX30100 breakout must provide pull-ups or external pull-ups must be added to SDA and SCL. Incomplete I2C transfers and sensor reset timeouts are treated as disconnection: the screen reports that the sensor is unplugged, processing is reset, and the sample retries the complete identity-check, reset, and configuration sequence once per second.</p>
+<p>Deploy <code>samples/Max30100.Esp32S3BoxLite/Max30100.Esp32S3BoxLite.nfproj</code> to run the screen sample. Its displayed SpO₂ value uses the same experimental defaults as the standard ESP32 sample and must be calibrated against a trusted reference before it can be relied upon.</p>
 <h2 id="usage">Usage</h2>
 <p>Configure the ESP32 I2C pins before creating the I2C device:</p>
 <pre><code class="lang-csharp">Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);

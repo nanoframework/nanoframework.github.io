@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -88,7 +94,7 @@
 <h1 id="working-with-visual-studio-extension">Working with Visual Studio extension</h1>
 
 <h2 id="i-have-a-solution-with-several-class-library-projects-that-are-referenced-in-the-application-project-after-a-few-debug-sessions-vs-complains-that-it-cant-access-one-of-them-because-the-file-is-locked-by-another-process">I have a Solution with several class library projects that are referenced in the application project. After a few debug sessions VS complains that it can't access one of them because the file is locked by another process</h2>
-<p>This occurs because the debugger or de deployment provider have locked that DLL on a previous debug session.
+<p>This occurs because the debugger or the deployment provider has locked that DLL during a previous debug session.
 To prevent this from happening, you have to open the &quot;Configuration Manager&quot; dialog for the Solution and un-check the &quot;Deploy&quot; option for all projects <em>except</em> the executable.
 To remove the lock on that file open a PowerShell console and execute the following command, being NNNN the process number that shows at the very end of the VS message:
 <code>Stop-Process -id NNNNN</code>.</p>
@@ -98,16 +104,14 @@ Start by restoring the NuGet packages by right clicking on the Solution (in Solu
 If that doesn't work, you can try clean the solution and then close and open the Solution again.
 In case that still doesn't work: close the solution and manually delete the <code>bin</code>, <code>obj</code> and <code>.vs</code> folders. Then open it again, restore the NuGet packages and rebuild. That should take care of it.</p>
 <h2 id="when-i-build-a-projectsolutions-it-fails-with-an-error-nfmdp-error-0x81010009-what-is-this">When I build a project/solutions it fails with an error <code>NFMDP: Error 0x81010009</code>. What is this</h2>
-<p>This happens when you are using a C# feature that is not currently supported by nanoFramework. The most common cases are generics or a complicated Linq expression.
+<p>This can happen when you use a C# feature not supported by the selected nanoFramework toolchain or firmware, such as a complicated LINQ expression. Generics require the separate <a href="https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md">public preview</a>; the stable pre-generics toolchain does not support them. The preview requires matching firmware, extension and libraries.
 There is currently no way to point you exactly where the issue is. The best suggestion is to build often so you can spot this as early as possible. It can also help if you comment the code that you've added recently and start uncomment as you run the build. This way you'll have a general guidance on where the root cause could be.</p>
 <h2 id="when-deploying-an-application-i-get-a-message-like-couldnt-find-a-valid-native-assembly-required-by-complaining-that-it-cant-find-a-native-assembly-what-can-i-do-to-fix-this">When deploying an application I get a message like <code>Couldn't find a valid native assembly required by...</code> complaining that it can't find a native assembly. What can I do to fix this</h2>
 <p>This occurs when you are deploying a project that is referencing one (or more) libraries for which the target image doesn't have support or are of a different version.
-Make sure you have your NuGet updated and that the target device is flashed with the appropriate image.
-It could be that you are referencing preview versions of the NuGet packages but the target device is flashed with an older stable image and is &quot;behind&quot;.
-For a detailed explanation please check <a href="https://www.nanoframework.net/nuget-assembly-and-native-versions/">this blog post</a> with the details.</p>
+Check that the target includes the required native assembly and that the NuGet packages, firmware and tools are compatible. In particular, do not mix stable and generics-preview libraries or pair them with firmware from the other family.
+For a detailed explanation please check <a href="https://www.nanoframework.net/nuget-assembly-and-native-versions/?ref=docs">this blog post</a> with the details.</p>
 <h2 id="im-having-issues-with-nuget-package-manager-complaining-that-it-cant-resolve-dependencies-for-a-package">I'm having issues with NuGet package manager complaining that it can't resolve dependencies for a package</h2>
-<p>This is occurring because you're probably referencing a preview version of a NuGet package that is published only on .NET <strong>nanoFramework</strong> development feed. The same can occur if the package is referencing another package that its only available there.
-When working with preview packages, make sure that you register nanoFramework Azure DevOps NuGet feed by adding the package source in Visual Studio. Follow our blog post with instructions <a href="https://nanoframework.net/setup-visual-studio-to-access-preview-versions-feed/">here</a>.</p>
+<p>Check the package's dependencies, enabled NuGet sources and <strong>Include prerelease</strong> setting. The generics-preview packages described in the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md">preview guide</a> are published on NuGet.org; some other development builds may require a separate feed. Do not assume that every prerelease package belongs to the generics-preview family.</p>
 <h2 id="after-starting-a-debug-session-it-end-abruptly-with-a-message-like-error-device-stopped-after-type-resolution-failure-what-can-i-do-to-fix-this">After starting a debug session it end abruptly with a message like <code>Error: Device stopped after type resolution failure</code>. What can I do to fix this</h2>
 <p>This happens when there is a problem with type resolution on the deployed application. Usually happens after one of these situations:</p>
 <ul>
@@ -124,7 +128,7 @@ When working with preview packages, make sure that you register nanoFramework Az
 </ol>
 <h2 id="im-having-issues-installing-the-visual-studio-extension">I'm having issues installing the Visual Studio extension</h2>
 <ul>
-<li>Our extension is maintained and kept up to date with the current version of VS2022 and VS2019. Generally only the latest version of Visual Studio is guaranteed to be supported. If you experience difficulties installing the extension, check that you are running the latest VS.NET version. If you need an older version for a specific VS version, you can download it from the <a href="https://github.com/nanoframework/nf-Visual-Studio-extension/releases">Visual Studio extension releases on GitHub</a>.</li>
+<li>Check the <a href="https://github.com/nanoframework/nf-Visual-Studio-extension#build-status">supported Visual Studio editions</a> and install the matching extension. If you need an older version, see the <a href="https://github.com/nanoframework/nf-Visual-Studio-extension/releases">Visual Studio extension releases</a>.</li>
 </ul>
 <h2 id="i-want-to-exclude-certain-com-ports-from-being-scanned-by-device-explorer">I want to exclude certain COM ports from being scanned by Device Explorer</h2>
 <ol>

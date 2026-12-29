@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -100,28 +106,23 @@
 <li>Some STM32 devices need to use two USB cables - one for power and one for serial/COM. See <a href="getting-started-managed.html">Getting Started Guide for managed code (C#)</a>.</li>
 </ul>
 <h2 id="when-you-attempt-to-debug-you-get-a-deployment-error-and-you-see-a-message-couldnt-find-a-valid-assembly-required-by-mscorlib-in-the-output-windownet-nanoframework-extension">When you attempt to debug you get a deployment error and you see a message &quot;Couldn't find a valid assembly required by mscorlib...&quot; in the Output Window/.NET nanoFramework Extension</h2>
+<p>The application's managed assemblies and the device firmware may not be compatible. Check the Visual Studio Output window for the assembly name and the specific diagnostic. <code>nanoFramework.CoreLibrary</code> supplies <code>mscorlib</code>, which is commonly reported because it loads early.</p>
+<p>Some versions of the extension report these compatibility problems before deployment (wording and checks vary by tool version):</p>
 <ul>
-<li><p>The managed assemblies of the application and the firmware of the device are not aligned. Before deploying, the extension compares the PE files with what the firmware reports and the Output Window/.NET nanoFramework Extension shows what is wrong:</p>
-<ul>
-<li><em>The target has the wrong version for the following assembly(ies)</em>: the PE file requires a native contract hash that is different from the one of the native assembly in the firmware. The message shows both hashes.</li>
-<li><em>The target does not have support for the following assembly(ies)</em>: the firmware doesn't have the native assembly that the PE file needs. Check if the firmware image was built to include it.</li>
-<li><em>The target can't load the following PE file(s), they have the wrong format</em>: the PE files are from the previous generation (v1) and the firmware is v2, or the other way around. Update the firmware, or the NuGet packages and the Visual Studio extension, so they are of the same generation.</li>
-<li><em>The following assembly reference(s) can't be resolved</em>: an assembly references another one with a major or minor version that is not the one being deployed. The NuGet packages of the project are not consistent.</li>
+<li><strong>The target has the wrong version for the following assembly(ies):</strong> the firmware's native implementation does not match the managed assembly's requirement. Compare the values reported for the assembly and device using the v1 or v2 guidance below.</li>
+<li><strong>The target does not have support for the following assembly(ies):</strong> the firmware is missing a required native assembly. Select or build firmware that includes it.</li>
+<li><strong>The target can't load the following PE file(s), they have the wrong format:</strong> the firmware and PE files use different generations. Use firmware, packages and tools for the same generation.</li>
+<li><strong>The following assembly reference(s) can't be resolved:</strong> a required managed assembly is missing or its major/minor version does not match. Check that the dependent NuGet packages resolve consistently and rebuild the project.</li>
 </ul>
-</li>
-<li><p>The C# and native C++ assemblies are not aligned. That's determined by the NuGet package version of the component you selected and by the firmware installed on the device. nanoFramework.CoreLibrary is the most common problem seen since it tends to load early.</p>
-</li>
-<li><p>The description of the NuGet package will contain the native contract hash that is required (and it's also in the package tags, as <code>nfnc-</code> followed by the hash).</p>
-</li>
-<li><p>See <a href="../architecture/guide-version-checksums.html">Guide for package and assembly versions and the native contract hash</a> for more info.</p>
-</li>
-<li><p>Use the <strong>Device Capabilities</strong> button <img src="../../images/getting-started-guides/device-capabilities.png" alt="Device Capabilities"> on the <strong>Device Explorer</strong> to see what native assemblies and native contract hashes are installed on the device as part of the firmware.</p>
-</li>
-<li><p>If you are changing a nanoFramework component and you change the declaration of a native method or the layout of the fields in the C# code (and the C++ stubs with it), the native contract hash changes and you will get this kind of error until the firmware and the library are rebuilt together. There is no native version to bump: the hash is generated automatically.</p>
-</li>
-<li><p>The hash only reflects the declarations of the native methods and the layout of the fields, not what a native method does. A change in the behavior of native code is not detected by it and has to be reviewed for compatibility on its own: the native code is not allowed to break the contract (see the <a href="../contributing/versioning-policy.html">versioning policy</a>).</p>
-</li>
-</ul>
+<p>Use the <strong>Device Capabilities</strong> button <img src="../../images/getting-started-guides/device-capabilities.png" alt="Device Capabilities"> in Device Explorer to inspect the firmware and native assemblies it reports. Make sure the project, firmware, libraries and tools use compatible generations. For generics, follow the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md">public preview prerequisites</a>; do not mix pre-generics libraries with preview libraries.</p>
+<h3 id="stable-v1">Stable v1</h3>
+<p>Stable v1 libraries with native code use a native methods checksum and a native version, separate from the managed package version. Compare the required native version and checksum with those reported for the device. Some package descriptions include the required native version and checksum.</p>
+<p>If you maintain the library, follow its <code>AssemblyNativeVersion</code> policy, regenerate the native stubs as needed, and rebuild and test the matching managed library and firmware.</p>
+<h3 id="v2-generics-preview">V2 generics preview</h3>
+<p>The newer v2 development toolchain uses a generated <strong>native contract hash</strong> instead of the v1 native-version and checksum workflow. A compatible extension can report the required hash and the hash in the firmware; a mismatch means the managed assembly and native implementation were built for different contracts. If the device has no matching native assembly, use firmware that includes it. Check the selected preview release: older preview revisions can use a different native compatibility mechanism.</p>
+<p>Some v2 packages include the required hash in their description and an <code>nfnc-</code> hash tag. Check the package metadata and the diagnostic or device capabilities reported by your tool version; not every package or tool necessarily exposes these values in the same way.</p>
+<p>When changing native method declarations or included field layouts, regenerate the stubs and rebuild and test the managed library and firmware together. The generated hash can change when the native contract changes; it does not verify native behavior, and CRC32 collisions are possible. Review native behavior separately to preserve compatibility with managed callers.</p>
+<p>See <a href="../architecture/guide-version-checksums.html">package, assembly and native versions</a> and the <a href="../contributing/versioning-policy.html">versioning policy</a>.</p>
 <h2 id="nanoff-does-not-load-correct-version-of-firmware">nanoff does not load correct version of firmware</h2>
 <ul>
 <li>Clear the cache at [username]\.nanoFramework\[device-name] - or just delete all of the cache folders.</li>
@@ -146,7 +147,8 @@
 <ul>
 <li>This is due to the nanoff will try to read and backup config partition before the actual flash.</li>
 <li>If the chip is flashed with something else before (e.g. Arduino), it will cause a read error and stop the process.</li>
-<li>Add <code>--masserase</code> to bypass the backup process and erase the flash.</li>
+<li>If you do not need to preserve the existing configuration, add <code>--nobackupconfig</code> to the update command to skip its backup. Existing network and device settings may need to be configured again after flashing.</li>
+<li>Use <code>--masserase</code> only when a full erase is needed. It erases the flash, including application data and configuration; back up anything you need first.</li>
 </ul>
 <h2 id="nanoff-failed-to-read-from-esp32-chip-e4000">nanoff failed to read from ESP32 chip (E4000)</h2>
 <ul>

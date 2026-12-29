@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -88,48 +94,56 @@
 <h1 id="container-maintenance">Container maintenance</h1>
 
 <h2 id="adjusting-the-dockerfile-images">Adjusting the Dockerfile images</h2>
-<p>The Dockerfile source images are located in <code>.devcontainer/sources</code>. Whenever you need to adjust something, please check the following:</p>
+<p>The Dockerfile source images are located in the platform directories under <code>.devcontainer</code> in <code>nf-interpreter</code>. For example, <code>.devcontainer/All/Dockerfile.All.SRC</code> and <code>.devcontainer/TI/Dockerfile.TI.SRC</code> are the source Dockerfiles for All and TI, and their consumer Dockerfiles, <code>Dockerfile.All</code> and <code>Dockerfile.TI</code>, live alongside them. The repository also has separate source and consumer Dockerfiles for the other platforms, including ChibiOS, ChibiOS-RP, ESP32, FreeRTOS-NXP, and ThreadX.</p>
+<p>When changing a dependency or SDK version:</p>
 <ul>
-<li>[ ] when you adjust a version for a cloned repository, please check <strong>all</strong> the Dockerfile</li>
-<li>[ ] in <code>.github/workflows</code> change the version for the generated image</li>
-<li>[ ] in the <code>.devcontainer</code> adjust the version of the corresponding Dockerfile</li>
+<li>[ ] Update every source Dockerfile that clones or otherwise uses the changed repository or SDK.</li>
+<li>[ ] Select a new version for each changed image and update its consumer Dockerfile. Do not assume that all image versions move together.</li>
+<li>[ ] Check the matching workflow for each changed image. The workflow reads the version from the consumer Dockerfile and publishes the source image under the repository owner's GHCR namespace. Do not add or change a hard-coded container version in the workflow.</li>
+<li>[ ] Confirm that the workflow is triggered by the consumer Dockerfile change and that the repository variable <code>PUBLISH_DOCKER_IMAGE</code> is set to <code>true</code>. If needed, use the approved manual workflow dispatch.</li>
+<li>[ ] Verify the published tag, rebuild the affected dev container, and test the affected platform.</li>
 </ul>
-<p>Example:</p>
+<p>Increase the minor version for a normal dependency or SDK update, for example <code>v1.5</code> to <code>v1.6</code>. Use a major version bump for a genuinely breaking or major change. Different images may have different current versions.</p>
+<h3 id="worked-example-changing-the-ti-simplelink-sdk">Worked example: changing the TI SimpleLink SDK</h3>
 <ul>
-<li>[X] when you adjust a version for a cloned repository, please check <strong>all</strong> the Dockerfile
+<li>[X] Update every source Dockerfile that uses the SDK.
 <ul>
-<li>You change the file <code>targets/TI-SimpleLin/CMakeLists.txt</code>and adjust the version in <code>set(TI_SL_CC13x2_26x2_SDK_TAG &quot;4.40.04.04&quot; CACHE INTERNAL &quot;TI CC13x2_26x2 SDK tag&quot;)</code></li>
-<li>You need to adjust this version as well in <code>.devcontainer/sources/Dockerfile.All</code> and adjust it here <code>git clone --branch 4.40.04.04 https://github.com/nanoframework/SimpleLink_CC13x2_26x2_SDK.git --depth 1 ./sources/SimpleLinkCC13 \</code></li>
-<li>You need to adjust this version as well in <code>.devcontainer/sources/Dockerfile.TI</code> and adjust it here <code>git clone --branch 4.40.04.04 https://github.com/nanoframework/SimpleLink_CC13x2_26x2_SDK.git --depth 1 ./sources/SimpleLinkCC13 \</code></li>
-<li>Be aware that some cloned repositories are present in almost all the files. So make sure you adjust all of them.</li>
-</ul>
-</li>
-<li>[X] in <code>.github/workflows</code> change the version for the generated image
-<ul>
-<li>change the version of the container in <code>all.yaml</code> by increasing the minor version (major if this is a real major change), for example if it was 1.5 to <code>GCR_VERSION: v1.6</code></li>
-<li>change the version of the container in <code>ti.yaml</code> by increasing the minor version (major if this is a real major change), for example if it was 1.2 to <code>GCR_VERSION: v1.3</code></li>
-<li>Be aware that versions of the different containers can be different depending on the changes made</li>
+<li>Update <code>TI_SL_CC13x2_26x2_SDK_TAG</code> in the relevant target <code>CMakeLists.txt</code>, for example to <code>4.40.04.04</code>.</li>
+<li>Find every <code>git clone --branch 4.40.04.04 https://github.com/nanoframework/SimpleLink_CC13x2_26x2_SDK.git</code> in the source Dockerfiles and update the matching clone in the All source Dockerfile, the TI source Dockerfile, and any other affected source Dockerfiles.</li>
+<li>Some cloned repositories are referenced by almost every image, so check all source Dockerfiles and do not stop after updating All and TI.</li>
 </ul>
 </li>
-<li>[X] in the <code>.devcontainer</code> adjust the version of the corresponding Dockerfile
+<li>[X] Select a new version for each changed image and update its consumer Dockerfile.
 <ul>
-<li>Change the version accordingly in <code>Dockerfile.All</code> to <code>FROM ghcr.io/ellerbach/dev-container-all:v1.6</code></li>
-<li>Change the version accordingly in <code>Dockerfile.TI</code> to <code>FROM ghcr.io/ellerbach/dev-container-all:v1.6</code></li>
+<li>For All, change <code>FROM ghcr.io/nanoframework/dev-container-all:&lt;previous-tag&gt;</code> to <code>FROM ghcr.io/nanoframework/dev-container-all:&lt;new-tag&gt;</code>.</li>
+<li>For TI, change <code>FROM ghcr.io/nanoframework/dev-container-ti:&lt;previous-tag&gt;</code> to <code>FROM ghcr.io/nanoframework/dev-container-ti:&lt;new-tag&gt;</code>.</li>
+<li>Update the consumer Dockerfile for every other changed image using its corresponding <code>ghcr.io/nanoframework/dev-container-&lt;name&gt;:&lt;tag&gt;</code> image.</li>
+</ul>
+</li>
+<li>[X] Check the matching workflows.
+<ul>
+<li>The <a href="https://github.com/nanoframework/nf-interpreter/blob/main/.github/workflows/devcontainer-all.yaml">All workflow</a> builds <code>.devcontainer/All/Dockerfile.All.SRC</code>, and the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/.github/workflows/devcontainer-ti.yaml">TI workflow</a> builds <code>.devcontainer/TI/Dockerfile.TI.SRC</code>.</li>
+<li>The workflows read the version from <code>Dockerfile.All</code> or <code>Dockerfile.TI</code>; they do not contain a hard-coded container version that needs updating.</li>
+<li>Check the workflow for every other changed platform.</li>
+</ul>
+</li>
+<li>[X] Publish and verify.
+<ul>
+<li>Automatic builds run only for a push to <code>main</code> that changes a matching consumer Dockerfile, such as <code>**Dockerfile.All</code> or <code>**Dockerfile.TI</code>. Changing only a <code>.SRC</code> file does not trigger a build.</li>
+<li>Publishing is enabled only when the <code>PUBLISH_DOCKER_IMAGE</code> repository variable is set to <code>true</code>. The workflow can also be started manually with <strong>Run workflow</strong> when manual publication is approved.</li>
+<li>Verify the newly published tag in GHCR and rebuild and test each affected dev container.</li>
 </ul>
 </li>
 </ul>
 <h2 id="publishing-a-new-package">Publishing a new package</h2>
-<p>Buy default a new package has a private visibility. You will need to adjust the visibility of the potential new dev containers by:</p>
+<p>A newly published package may be private. After its first successful publication:</p>
 <ol>
-<li>Go to <a href="https://github.com/orgs/nanoframework/packages">https://github.com/orgs/nanoframework/packages</a></li>
-<li>Select the package</li>
-<li>Click <code>Connect Repository</code></li>
-<li>Select <code>nf-interpreter</code></li>
-<li>Click <code>View all tagged versions</code></li>
-<li>Click <code>Options</code></li>
-<li>Adjust the visibility to public</li>
-<li>Check as well <code>Inherit access from source repository</code></li>
+<li>Open the <a href="https://github.com/orgs/nanoframework/packages">organization's packages</a>, select the package, and open <strong>Package settings</strong>.</li>
+<li>If the package belongs to <code>nf-interpreter</code>, select <strong>Connect repository</strong> to associate it with the source repository.</li>
+<li>Review access settings and, if policy requires it, enable <strong>Inherit access from repository</strong>. This changes permissions, not visibility.</li>
+<li>Keep the package private if publication policy requires it. Only for a public package, use <strong>Danger Zone &gt; Change visibility</strong>, confirm the package name, and make it public.</li>
 </ol>
+<p><strong>Making a package public cannot be undone.</strong> Public GHCR packages can be pulled anonymously. Verify repository association and tags afterward.</p>
 
 </article>
 

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,6 +93,7 @@
         <article data-uid="">
 <h1 id="text2speech-for-net-nanoframework">Text2Speech for .NET nanoFramework</h1>
 
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Text2Speech/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Text2Speech.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
 <p>A managed, integer-only formant speech synthesizer for constrained .NET nanoFramework devices. The language-neutral core and the compact English and Phase 1 French frontends are distributed as separate assemblies and packages.</p>
 <h2 id="features">Features</h2>
 <ul>
@@ -94,6 +101,7 @@
 <li>Integer-only formant synthesis suitable for microcontrollers without an FPU.</li>
 <li>Division-free per-sample rendering with fixed-point interpolation and 24-bit oscillator phases.</li>
 <li>2 kHz control-rate updates for pitch, formants, envelopes, and transitions while oscillators and noise remain at 8 kHz.</li>
+<li>Continuous oscillator phases and envelopes across adjoining voiced phonemes, with an explicit legacy mode for comparison.</li>
 <li>Reused parser and renderer workspaces to reduce repeated allocations and garbage collection.</li>
 <li>Built-in English and French spelling-to-phoneme rules, number expansion, punctuation pauses, and statement/question intonation.</li>
 <li>French support for precomposed accents, oral and rounded vowels, four approximate nasal vowels, French consonants and glides, cardinal integers through 999,999,999, and accentual-group prosody.</li>
@@ -178,6 +186,51 @@ TtsSynthesizer synthesizer = new TtsSynthesizer(language, voice);
 byte[] pcm = synthesizer.Speak(&quot;Hello from Text2Speech.&quot;);
 byte[] header = WavPcm8Mono8000.CreateHeader(pcm.Length);
 </code></pre>
+<h3 id="low-cost-voiced-continuity">Low-cost voiced continuity</h3>
+<p>Voiced continuity is enabled by default, including calls to the existing
+six-parameter <code>VoiceOptions</code> constructor. Adjacent <code>Voiced</code> phonemes retain
+their pitch and formant oscillator phases instead of restarting each phoneme.
+Attack and release envelopes, including the final midpoint fade, remain at the
+outer boundaries of a voiced run rather than creating a silence dip inside
+every vowel or voiced consonant.</p>
+<p>With transition smoothing enabled, neighboring formant trajectories meet at
+their midpoint, including diphthong glide endpoints. Coarticulation now uses
+immediate voiced neighbors only: it does not reach across pauses, stops,
+fricatives, or voiced fricatives. Those excitation paths retain their existing
+PCM generation and break voiced continuity. Each <code>Speak</code> call, including one
+following a sink exception, starts from reset renderer state.</p>
+<p>For an A/B comparison using otherwise identical controls:</p>
+<pre><code class="lang-csharp">TtsSynthesizer continuous = new TtsSynthesizer(
+    EnglishTtsLanguage.Instance, new VoiceOptions());
+TtsSynthesizer legacy = new TtsSynthesizer(
+    EnglishTtsLanguage.Instance, new VoiceOptions(continuousVoicing: false));
+</code></pre>
+<p>The explicit boolean overload also accepts all existing pitch, speed, formant,
+intonation, noise, and smoothing arguments. <code>continuousVoicing: false</code> restores
+the original phases, per-phoneme envelopes, and across-gap formant lookup.
+<code>transitionSmoothingPercent: 0</code> disables formant blending independently; it does
+not disable phase or envelope continuity.</p>
+<p>The implementation adds four integer state fields per renderer and one boolean
+per voice-options instance. Actual heap overhead depends on the runtime's field
+storage and object layout. It adds no arrays, lookup tables, buffered utterance,
+floating-point DSP, or per-block allocations. The same 2,048-byte output buffer
+is reused, output remains 8 kHz, and phase/envelope decisions are made outside
+the per-sample oscillator loop. Sample counts and speaking durations are
+unchanged. This is not the heavier oversampled desktop source/filter renderer.</p>
+<p>On the simulator, regression tests compare a repeated voiced sequence
+sample-for-sample with one sustained tone away from the outer fades. They also
+check legacy golden PCM, boundary resets, partial control blocks, Nyquist
+formants, streamed/buffered equivalence, buffer reuse, and recovery after a sink
+failure. These checks do not establish perceptual quality or ESP32 throughput.
+The acoustic/pronunciation tables are deliberately unchanged.</p>
+<p>Before deploying widely, compare the same English and French sentences on the
+target board with continuity enabled and disabled, keeping every other voice
+control, firmware, and playback mode identical. Use the existing buffered
+sample's synthesis-time and real-time-speed measurements to separate generation
+cost from I2S writes. The <code>BothLanguagesRetainSampleBudgetAndReportStreamingTimings</code>
+test also prints <code>[tts-continuity]</code> timing totals over eight interleaved runs per
+mode after warm-up; its tick values are 100 ns units. Timing is diagnostic, not
+a desktop-derived performance guarantee or a noisy wall-clock test assertion.</p>
 <h3 id="language-frontends">Language frontends</h3>
 <p>The core has no default language dependency. Install the core package plus at least one language package, select the language explicitly, and pass the same definition to <code>TtsSynthesizer</code> and <code>TtsSegmenter</code>:</p>
 <pre><code class="lang-csharp">ITtsLanguage language = EnglishTtsLanguage.Instance;
@@ -395,7 +448,18 @@ nuget pack Languages\French\Text2Speech.French.nuspec -Version 1.0.0 -Properties
 </code></pre>
 <h2 id="tests">Tests</h2>
 <p>The test project uses <code>nanoFramework.TestFramework</code>, <code>nanoFramework.UnitTestLauncher</code>, and the nanoFramework VSTest adapter. Build the Release solution first, then run <code>tests\Text2Speech.Tests\bin\Release\NFUnitTest.dll</code> using <code>tests\Text2Speech.Tests\nano.runsettings</code>. The checked-in settings use the nanoCLR simulator (<code>IsRealHardware=False</code>).</p>
-<p>Tests cover format constants, deterministic synthesis, buffered/streamed equivalence, number expansion, frontend rules, invalid input, WAV headers, and malformed/truncated WAV rejection.</p>
+<p>Tests cover format constants, deterministic synthesis, buffered/streamed equivalence, number expansion, frontend rules, invalid input, WAV headers, and malformed/truncated WAV rejection.
+Voicing-continuity tests additionally cover the legacy switch, unchanged sample
+budgets, sustained oscillator phase, local formant joins, consonant/pause
+boundaries, diphthong fallbacks, short phonemes, and reused streaming buffers.</p>
+<p>If the VSTest adapter is unavailable, an already installed nanoCLR CLI can run
+the built PE assemblies directly:</p>
+<pre><code class="lang-powershell">$assemblies = Get-ChildItem .\tests\Text2Speech.Tests\bin\Release\*.pe |
+    Select-Object -ExpandProperty FullName
+nanoclr run -a $assemblies --resolve
+</code></pre>
+<p>Confirm every <code>Test passed</code>/<code>Test failed</code> result and the final <code>Done.</code> line:
+the CLI exit code alone is not proof that all test assertions passed.</p>
 <h2 id="constraints">Constraints</h2>
 <ul>
 <li>The separately packaged English and French frontends are intentionally compact; other languages require their own <code>ITtsLanguage</code> and <code>ITtsLanguageFrontend</code> implementation, phoneme inventory, normalization, spelling, stress, and intonation rules.</li>

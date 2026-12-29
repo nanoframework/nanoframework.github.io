@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -129,7 +135,7 @@ the PR.</p>
 <h2 id="contributor-license-agreement">Contributor License Agreement</h2>
 <h3 id="why-a-cla">Why a CLA</h3>
 <p>The Contributor License Agreement helps ensure everyone that .NET <strong>nanoFramework</strong> is here to stay.
-Specifically, our Contributor License Agreements (CLAs) grant the contributor and .NET <strong>nanoFramework</strong> joint copyright interest in contributed code. Further, it provides assurance from the contributor that contributions are original work that does not violate any third-party license agreement. The agreement between contributors and project is explicit, so developers and users can be confident in the legal status of the source code and their right to use it.</p>
+The <a href="https://github.com/dotnet-foundation/.github/blob/main/CLA/dotnetfoundation.yml">.NET Foundation CLA</a> grants copyright and patent licenses under its terms and includes contributor representations about the contribution. Consult the agreement itself for the authoritative terms; it does not transfer joint copyright ownership.</p>
 <h3 id="our-clas">Our CLA's</h3>
 <p>All contributions to .NET <strong>nanoFramework</strong> (no matter if that's code, bug fixes, configuration changes, documentation, or anything else) requires that the contributor(s) complete and sign a Contributor License Agreement. You can read it in the <a href="cla.html">CLA documentation</a>.</p>
 <p>.NET <strong>nanoFramework</strong> team and community members will provide feedback on your change. Community feedback is highly valued. You will often see the absence of team feedback if the community has already provided good review feedback.</p>
@@ -158,18 +164,18 @@ Also don't think that comments and requests for changes means that your contribu
 <li>Clearly state that you are going to take on implementing it, if that's the case. You can request that the issue be assigned to you. Note: The issue filer and the implementer don't have to be the same person.</li>
 </ul>
 </li>
-<li><p>Create a personal fork of the repository on GitHub (if you already have one you can jump straight to step 5 bellow).</p>
+<li><p>Create a personal fork of the repository on GitHub (if you already have one, you can jump straight to step 5 below).</p>
 <p>Forking the repository is a simple click on the &quot;Fork&quot; button (at the top right corner) on the repositories page in GitHub.</p>
 </li>
 <li><p>Clone that new fork to your local system.</p>
 <p>This operation depends heavily on what local client you are going to use in order to manage your local clone. There are a number of clients, from Git command line to more sophisticated and GUI clients.</p>
 <ul>
 <li>GitHub has it's own <a href="https://desktop.github.com/">desktop client</a>.</li>
-<li>There is an extension for <a href="https://marketplace.visualstudio.com/items?itemName=GitHub.GitHubExtensionforVisualStudio">Visual Studio</a>.</li>
+<li>Visual Studio 2022 and later include Git integration.</li>
 <li>Visual Studio Code has it's owned Git client baked in.</li>
 <li>There is also the popular <a href="https://www.fork.dev/">Fork</a> and many others.</li>
 </ul>
-<p>If you are using a GUI client don't bother with the the git command lines shown bellow.</p>
+<p>If you are using a GUI client, you can ignore the Git commands shown below.</p>
 <p>Cloning locally is a simple click on the green &quot;Clone or Download&quot; button (at the top right corner) that shows on your personal fork in GitHub.</p>
 <p>You can also perform this operation locally. Directly from your Git client or from the git command line:</p>
 <p><code>git clone https://github.com/&lt;your-github-id-here&gt;/&lt;nf-repo-name-here&gt;.git</code></p>
@@ -177,12 +183,12 @@ Also don't think that comments and requests for changes means that your contribu
 <li><p>Configure a remote upstream to the master repository.</p>
 <p><code>git remote add upstream https://github.com/nanoframework/&lt;nf-repo-name-here&gt;.git</code></p>
 </li>
-<li><p>Make sure that your main branch is in sync with the upstream  <strong>main</strong> branch.</p>
-<p><code>git checkout main</code></p>
-<p><code>git pull upstream main</code></p>
+<li><p>Identify the target repository's contribution branch (for example <code>main</code>, <code>develop</code>, or this documentation repository's <code>pages-source</code>) and synchronize your local copy. Substitute its name for <code>&lt;base-branch&gt;</code> below.</p>
+<p><code>git checkout &lt;base-branch&gt;</code></p>
+<p><code>git pull upstream &lt;base-branch&gt;</code></p>
 </li>
-<li><p>Create a branch off of <strong>main</strong> branch.</p>
-<p><code>git checkout -b &lt;branch-name-here&gt; main</code></p>
+<li><p>Create a branch from the selected contribution branch.</p>
+<p><code>git checkout -b &lt;branch-name-here&gt; &lt;base-branch&gt;</code></p>
 <p>We suggest that you name the branch so that it clearly communicates your intentions, such as <em>issue-123</em> or <em>githubhandle-issue</em>.
 Don't use a branch name starting with <em>develop</em> because that may be mistaken with the <em>develop</em> branches on the upstream repository.</p>
 <p>Branches are useful since they isolate your changes from incoming changes from upstream. They also enable you to create multiple PRs from the same fork.</p>
@@ -201,17 +207,18 @@ Don't use a branch name starting with <em>develop</em> because that may be mista
 <li>Make sure that the tests are all passing, including any new tests that you've added.</li>
 </ul>
 </li>
-<li><p>If you've been working in this branch and changes have been made in upstream main, you should rebase the working branch on the upstream main branch so that your work shows on top of any other changes. If you have just created your working branch you can skip this step.</p>
-<p><code>git rebase upstream/main</code></p>
+<li><p>If upstream has changed, fetch it and rebase your working branch on the selected base branch. Coordinate before rewriting a shared branch.</p>
+<p><code>git fetch upstream</code></p>
+<p><code>git rebase upstream/&lt;base-branch&gt;</code></p>
 </li>
 <li><p>Push your changes to your fork on GitHub (if you haven't already).</p>
 <p><code>git push origin &lt;branch-name-here&gt;</code></p>
 </li>
-<li><p>Create a pull request (PR) against the upstream repository's <strong>main</strong> branch.</p>
+<li><p>Create a pull request (PR) against the upstream repository's contribution branch.</p>
 <p>Creating a PR is a simple click on the &quot;Pull Request&quot; button that shows on your personal fork in GitHub.</p>
 <p>There is a template for the PR message. We ask you to follow it. It has the required topics and placeholders for what is required to make it clear. Also acts as a check list for you as the submitter.</p>
 <p>When starting a PR GitHub will show you if you repo is up to date with the master one and if a merge is OK. If there are differences showing you have to go back to you local clone and merge those into your local clone. After doing that it's advisable to re-run the build and tests because there could have been changed brought in that affected your code.
-After the above succeeds you have to push the changes up to origin repeating step 10 above.</p>
+After the above succeeds, push the updated branch to origin as in step 11. If you rebased a branch already pushed to your fork, use a safe force-push such as <code>git push --force-with-lease</code> after checking that nobody else's work will be overwritten.</p>
 </li>
 </ol>
 <p>Note 1: It is OK for your PR to include a large number of commits. If that's the case, once your change is accepted, you can be asked to squash your commits into one or some appropriately small number of commits before your PR is merged.</p>

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -88,52 +94,60 @@
 <h1 id="running-unit-tests-on-net-nanoframework">Running Unit Tests on .NET <strong>nanoFramework</strong></h1>
 
 <p>You first need to setup your .NET <strong>nanoFramework</strong> Unit Test project. For this, you have 2 options, either you create a <code>NFUnitTest</code> project from Visual Studio, either you add a the nanoFramework.TestFramework NuGet to your class library project.</p>
+<p>Use a test template, TestFramework package, adapter, class libraries and firmware that support the same stable or generics-preview project family. Do not mix stable and preview libraries; consult the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md">generics preview prerequisites</a> and the selected test tooling's instructions.</p>
 <h2 id="setting-up-through-visual-studio-project-template">Setting up through Visual Studio project template</h2>
 <p>You can as well simply create a new Visual Studio NFUnitTest project that will already contains all the needed elements.</p>
 <p><img src="../../images/test-project-template.png" alt="test VS project"></p>
-<h3 id="setting-up-unit-test-through-nuget">Setting up Unit Test through NuGet</h3>
-<p>The .NET <strong>nanoFramework</strong> Unit Test platform is available thru a NuGet and comes with all the needed element. The only thing you need to do it to add it to your .NET <strong>nanoFramework</strong> project:</p>
+<h3 id="setting-up-unit-tests-through-nuget">Setting up Unit Tests through NuGet</h3>
+<p>Add the <code>nanoFramework.TestFramework</code> NuGet package to your .NET <strong>nanoFramework</strong> test project:</p>
 <p><img src="../../images/test-nuget-test-framework.jpg" alt="add test NuGet"></p>
-<p>Make sure you have in the main directory of your sln file or in the same directory as your nfproj a <code>.runsettings</code> and the minium elements you need are:</p>
+<p>For the Visual Studio adapter, start with the runsettings file supplied by your selected package. For example, the <a href="https://github.com/nanoframework/nanoFramework.TestFramework/blob/v3.0.87/source/runsettings/nano.runsettings">v3.0.87 template</a> contains:</p>
 <pre><code class="lang-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
 &lt;RunSettings&gt;
    &lt;!-- Configurations that affect the Test Framework --&gt;
    &lt;RunConfiguration&gt;
-       &lt;MaxCpuCount&gt;1&lt;/MaxCpuCount&gt;
        &lt;ResultsDirectory&gt;.\TestResults&lt;/ResultsDirectory&gt;&lt;!-- Path relative to solution directory --&gt;
        &lt;TestSessionTimeout&gt;120000&lt;/TestSessionTimeout&gt;&lt;!-- Milliseconds --&gt;
-       &lt;TargetFrameworkVersion&gt;Framework40&lt;/TargetFrameworkVersion&gt;
+       &lt;TargetFrameworkVersion&gt;net48&lt;/TargetFrameworkVersion&gt;
+       &lt;TargetPlatform&gt;x64&lt;/TargetPlatform&gt;
    &lt;/RunConfiguration&gt;
    &lt;nanoFrameworkAdapter&gt;
     &lt;Logging&gt;None&lt;/Logging&gt;
     &lt;IsRealHardware&gt;False&lt;/IsRealHardware&gt;
+    &lt;RealHardwarePort&gt;COM3&lt;/RealHardwarePort&gt;
+    &lt;CLRVersion&gt;&lt;/CLRVersion&gt;
+    &lt;PathToLocalCLRInstance&gt;&lt;/PathToLocalCLRInstance&gt;
    &lt;/nanoFrameworkAdapter&gt;
 &lt;/RunSettings&gt;
 </code></pre>
-<p>The most important part is the <code>&lt;TargetFrameworkVersion&gt;Framework40&lt;/TargetFrameworkVersion&gt;</code> as this is what trigger the discovery of the tests.</p>
+<p>These settings configure the <strong>host test runner</strong>, not the target device's framework version. Follow the selected package's settings rather than treating <code>Framework40</code> as a universal discovery requirement.</p>
+<p>In Visual Studio, select <strong>Test &gt; Configure Run Settings &gt; Select Solution Wide runsettings File</strong> and choose the file, including if it is named <code>nano.runsettings</code>. Alternatively, a file named <code>.runsettings</code> at the solution root can be detected when automatic detection is enabled. Merely placing a file beside an <code>.nfproj</code> does not ensure it is selected. See <a href="https://learn.microsoft.com/en-us/visualstudio/test/configure-unit-tests-by-using-a-dot-runsettings-file">Visual Studio runsettings configuration</a>.</p>
+<p>VS Code has its own testing integration and settings; see the <a href="https://github.com/nanoframework/nf-VSCodeExtension/blob/main/docs/testing.md">VS Code testing guide</a>.</p>
 <h2 id="discover-the-tests">Discover the tests</h2>
-<p>Once you'll build your project, the tests will be discovered automatically:</p>
+<p>With the compatible Visual Studio adapter installed and the settings selected, build the project to discover its tests:</p>
 <p><img src="../../images/test-discovered.jpg" alt="test discover"></p>
 <p>This is automatic and you just need to build. If any issue, you can try the <code>Rebuild</code> option, it will force a rediscovery of the tests.</p>
 <h2 id="running-the-tests-on-a-real-hardware">Running the tests on a real hardware</h2>
 <p>You'll have to adjust the <code>.runsettings</code> file entry <code>IsRealHardware</code> to true:</p>
 <pre><code class="lang-xml">&lt;IsRealHardware&gt;True&lt;/IsRealHardware&gt;
 </code></pre>
-<p>Once you'll run the rests, they will be deployed into the device attached to your machine.</p>
+<p>Set <code>&lt;RealHardwarePort&gt;</code> to the device's port. <code>COM3</code> in the v3.0.87 template is an example: replace it with your port, or leave it empty to let the adapter detect devices and use the first available one. Ensure the selected settings file is active before running; the tests are then deployed to the device.</p>
 <h2 id="running-the-tests">Running the tests</h2>
-<p>Simply press the play button for all the tests or just the test you want to run. In case of success, you'll see something like this:</p>
+<p>In Visual Studio, press the play button for all tests or select a test. In case of success, you'll see something like this:</p>
+<p>In VS Code, selecting an individual test still runs the full deployed suite internally and reports the selected result; see its <a href="https://github.com/nanoframework/nf-VSCodeExtension/blob/main/docs/testing.md#known-limitations">known limitations</a>.</p>
 <p><img src="../../images/test-success.jpg" alt="test success"></p>
 <p>In case one of your test will fail, you'll see this:</p>
 <p><img src="../../images/test-failed.jpg" alt="test failed"></p>
 <p>Some tests may be skipped, they will appear like this:</p>
 <p><img src="../../images/test-skipped.jpg" alt="test skipped"></p>
-<h2 id="test-coverage-and-code-highlighting">Test coverage and code highlighting</h2>
-<p>As you can expect in your code, you'll get the covered tests on the tests methods but as well on the methods that have been called:</p>
+<h2 id="test-results-and-code-highlighting">Test results and code highlighting</h2>
+<p>Visual Studio can show test results alongside test methods and related code:</p>
 <p><img src="../../images/test-code-highlight.jpg" alt="test highlight"></p>
 <p>In case of failure, you'll get the same:</p>
 <p><img src="../../images/test-integration-vs-failed.jpg" alt="test failed"></p>
+<p>These indicators are not measured code coverage. The nanoFramework CLR does not support coverage instrumentation; see the <a href="https://github.com/nanoframework/nf-VSCodeExtension/blob/main/docs/testing.md#known-limitations">testing limitations</a>.</p>
 <h2 id="running-the-tests-in-a-pipeline">Running the tests in a pipeline</h2>
-<p>The tests can be run in a pipeline using <code>vstest.Console.exe</code>. The adapter to use is <code>nanoFramework.TestAdapter.dll</code>. You'll find all this into the NuGet package.</p>
+<p>The tests can be run in a pipeline using <code>vstest.Console.exe</code> and the <code>nanoFramework.TestAdapter.dll</code> from the package. Specify the settings file with <code>/Settings:path\to\nano.runsettings</code> and configure the adapter path for the installed package; see <a href="https://learn.microsoft.com/en-us/visualstudio/test/vstest-console-options">VSTest command-line options</a>. The file paths and available runner depend on the build environment.</p>
 <h2 id="updating-the-nuget">Updating the NuGet</h2>
 <p>When you are updating the NuGet if you've done changes into your <code>.runsettings</code> file, you will be prompt to replace the file, depending on the choices you have done, you may want to save your choices and merge them into the new file. We do recommend to use the new file and adjust it.</p>
 <p><img src="../../images/test-replace-runsettings.jpg" alt="replace NuGet"></p>

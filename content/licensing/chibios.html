@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -89,34 +95,33 @@
 
 <h2 id="about-this-document">About this document</h2>
 <p>This document provides a general overview of the licensing options available when using <a href="https://chibios.org">ChibiOS</a> as the .NET <strong>nanoFramework</strong> RTOS component.
-The nanoFramework team have been in contact with the ChibiOS sales team to ensure accuracy of the following information at time of print (October 2017).</p>
-<p>For details or to discuss your particular situation, we strongly recommend getting in touch with the ChibiOS <a href="https://chibios.org/dokuwiki/doku.php?id=chibios:licensing:quote">sales team</a>.</p>
+The original guidance was discussed with ChibiOS sales in October 2017. The summary below has been updated against the published licensing information, but has not been reviewed with the rights holder for a particular product. It is not legal advice.</p>
+<p>For current terms and your particular situation, consult the <a href="https://www.chibios.org/dokuwiki/doku.php?id=chibios:licensing:start">ChibiOS licensing matrix and FAQ</a>, contact <a href="https://www.chibios.org/dokuwiki/doku.php?id=chibios:forms:requestquote">ChibiOS for a commercial quote</a>, and seek qualified legal advice where appropriate.</p>
 <h2 id="what-exactly-is-being-used-from-chibios-in-net-nanoframework-firmware">What exactly is being used from ChibiOS in .NET <strong>nanoFramework</strong> firmware</h2>
-<p>.NET <strong>nanoFramework</strong> is built against <em>unmodified</em> ChibiOS sources via a mirror (for stability). It's using:</p>
+<p>Some .NET <strong>nanoFramework</strong> targets use ChibiOS components, including:</p>
 <ul>
-<li>The <a href="https://chibios.org/dokuwiki/doku.php?id=chibios:product:hal:start">HAL</a>, which is released under Apache License 2.0 meaning that it's 100% free to use or distribute without royalties for any purpose.</li>
-<li>The <a href="https://chibios.org/dokuwiki/doku.php?id=chibios:product:rt:start">RT</a>, is released under GPL3. See below for the licensing options which maybe different depending on your particular use.</li>
+<li>ChibiOS/HAL, listed under Apache License 2.0 in the ChibiOS licensing matrix.</li>
+<li>ChibiOS/RT, for which the matrix lists GPLv3 and commercial licensing options.</li>
 </ul>
+<p>The interpreter also contains a <a href="https://github.com/nanoframework/nf-interpreter/tree/main/targets/ChibiOS/_nf-overlay">ChibiOS overlay</a>. Identify the exact ChibiOS version, components, ports and any changes used in your firmware, and check their applicable license notices. Do not assume every target uses the same components or that all sources are unmodified.</p>
 <h2 id="can-i-use-chibios-freely-for-my-hobby-or-personal-development-at-home">Can I use ChibiOS freely for my hobby or personal development at home</h2>
-<p>Yes, using ChibiOS in a Free and Open Source Software project or for personal use is perfectly fine.</p>
+<p>ChibiOS lists its free and open-source option for evaluation, hobby, learning and open-source projects. Check the licenses for the components and versions you use, including any conditions that apply to distribution.</p>
 <h2 id="can-i-use-chibios-freely-if-im-developing-a-commercial-product">Can I use ChibiOS freely if I'm developing a commercial product</h2>
-<p>Yes but if you modify the ChibiOS source code in any way please be aware of the following options:</p>
+<p>Commercial use is possible under an applicable license. ChibiOS describes these options in its <a href="https://www.chibios.org/dokuwiki/doku.php?id=chibios:licensing:start">licensing matrix and FAQ</a>:</p>
 <ul>
-<li>you must comply with the <a href="https://www.gnu.org/licenses/gpl.html">GPL3</a> licensing terms. Basically you <strong>MUST</strong> keep the ChibiOS part open source.</li>
+<li><strong>Open source:</strong> use components under their applicable GPLv3 or Apache 2.0 terms. Understand the obligations for the distributed firmware combination; they are not determined solely by whether you changed ChibiOS sources.</li>
+<li><strong>Free commercial license:</strong> request a license if eligible. ChibiOS describes it as read-only, with advertising requirements, a limit of 500 deployed cores, and restrictions on some features. Its <a href="https://www.chibios.org/dokuwiki/doku.php?id=chibios:forms:requestlicense">request form</a> also specifies a single product and other eligibility conditions.</li>
+<li><strong>Paid commercial license:</strong> request a quote for the components, ports and deployment volume needed. ChibiOS lists several volume options.</li>
 </ul>
-<p>OR</p>
-<ul>
-<li>are okay with ChibiOS publicizing your use of it <em>and</em> you clearly mention that your product is using ChibiOS you may keep your additions closed source.</li>
-</ul>
+<p>Publicizing the use of ChibiOS alone is not a license to modify its sources or distribute a proprietary product. Check the actual license agreement and confirm your intended use with ChibiOS.</p>
 <h2 id="can-i-use-chibios-components-licensing">Can I use ChibiOS 'components licensing'</h2>
-<p>'Components Licensing' is when you buy only parts of ChibiOS, for example the RT kernel with the CM4 port. This option <strong>MUST</strong> be discussed it with the ChibiOS sales team.</p>
+<p>'Components licensing' can cover selected parts of ChibiOS, for example the RT kernel and a processor port. Discuss the available options and terms with <a href="https://www.chibios.org/dokuwiki/doku.php?id=chibios:forms:requestquote">ChibiOS sales</a>.</p>
 <h2 id="what-is-a-runtime-license">What is a 'runtime license'</h2>
-<p>The 'runtime license' is an option for the use of parts of ChibiOS in software products that are sold to 3rd parties. This option <strong>MUST</strong> be discussed with the ChibiOS sales team.</p>
+<p>The 'runtime license' is an option for the use of parts of ChibiOS in software products distributed to third parties. Ask <a href="https://www.chibios.org/dokuwiki/doku.php?id=chibios:forms:requestquote">ChibiOS sales</a> which license and deployment terms apply to your product.</p>
 <h2 id="what-about-the-net-nanoframework-firmware">What about the .NET <strong>nanoFramework</strong> firmware</h2>
-<p>The <a href="https://github.com/nanoframework/nf-interpreter">nanoframwork firmware</a> is released under MIT license and has no implications of using ChibiOS as the RTOS.</p>
+<p>The <a href="https://github.com/nanoframework/nf-interpreter">nanoFramework interpreter</a> is released under the MIT license. That license does not replace the licenses of ChibiOS or other third-party components included in a firmware build; review the combination and its distribution terms.</p>
 <h2 id="what-about-managed-apps-c-running-on-net-nanoframework">What about managed apps (C#) running on .NET <strong>nanoFramework</strong></h2>
-<p>Applications (the C# code) that are <em>loaded</em> into and <em>executed by</em> the <a href="https://github.com/nanoframework/nf-interpreter">nanoframwork firmware</a> firmware image are not compiled or built by it due to the fact that it is interpreted on the fly from memory. As such, it can be deemed as a seperate component and <em>your</em> C# managed code from a licensing perspective can be deemed seperate from the firmware. For discussion sake imagine that you won't ever load a managed app on the firmware image. .NET <strong>nanoFramework</strong> would still be perfectly working software, just not doing much.
-As such this means that ChibiOS licensing doesn't apply to C# managed apps and it's use is not affected by the ChibiOS licensing terms.</p>
+<p>Managed C# applications are built separately and loaded for execution by the nanoFramework interpreter. This architectural distinction alone does not determine the licensing obligations for a particular application, firmware combination or distribution. Discuss your deployment and any license questions with the rights holder or qualified counsel.</p>
 
 </article>
 

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,10 +93,9 @@
         <article data-uid="">
 <h1 id="versioning-policy">Versioning policy</h1>
 
-<p>.NET <strong>nanoFramework</strong> has several things with a version or a version-like value: the NuGet packages of the class libraries, the firmware, the PE format and the native contract of each native assembly. This page says who sets each one and when it has to change. How they are generated and checked is explained in <a href="../architecture/guide-version-checksums.html">Package and assembly versions and the native contract hash</a>.</p>
+<p>.NET <strong>nanoFramework</strong> class libraries, native implementations, firmware and PE files have related but distinct versions and compatibility markers. This page explains the v2 native contract hash and the stable v1 native methods checksum and native version.</p>
 <h2 id="the-rule-in-one-line">The rule in one line</h2>
-<p><strong>The native implementation never breaks the contract that the managed code was built for.</strong> Bug fixes and improvements in the native code are fine. Breaking changes are not allowed there: when a breaking change is needed, it <strong>starts in the C# API</strong>.</p>
-<p>The rest of this page explains what that means in practice.</p>
+<p><strong>The native implementation must never break the contract that the managed code was built for.</strong> Bug fixes and improvements are allowed. A breaking change starts in the C# API.</p>
 <h2 id="summary">Summary</h2>
 <table>
 <thead>
@@ -102,69 +107,81 @@
 </thead>
 <tbody>
 <tr>
-<td>Version of a class library (the assembly and the NuGet package)</td>
-<td>The developer sets major and minor in the <code>version.json</code> of the repository; the last number is automatic</td>
-<td>Major and minor: a deliberate managed breaking change (see below). Last number: every commit.</td>
+<td>Class-library assembly and NuGet package version</td>
+<td>The repository's <code>version.json</code> prefix; NBGV generates the height</td>
+<td>Bump major/minor for managed binary compatibility changes according to the library policy; the generated height advances with commits</td>
 </tr>
 <tr>
-<td>Native contract hash of an assembly</td>
-<td>Nobody. It's computed by the metadata processor at build time</td>
-<td>The native methods or the field layout of the assembly change, which means that the C# declarations changed</td>
+<td>v2 native contract hash</td>
+<td>Metadata processor</td>
+<td>A native method signature or a field layout used by native code changes</td>
 </tr>
 <tr>
-<td>Firmware (nanoCLR) version</td>
-<td>The firmware repository</td>
-<td>Every firmware build</td>
+<td>v1 native methods checksum</td>
+<td>Metadata processor</td>
+<td>The v1 native methods contract changes</td>
+</tr>
+<tr>
+<td>v1 <code>AssemblyNativeVersion</code></td>
+<td>Library maintainer</td>
+<td>Bump according to the library's v1 release policy when the native methods checksum changes</td>
+</tr>
+<tr>
+<td>Firmware version</td>
+<td>Firmware repository/build</td>
+<td>According to the firmware repository's release process</td>
 </tr>
 <tr>
 <td>PE format</td>
-<td>The framework generation</td>
+<td>Framework generation</td>
 <td>v2 PE files (<code>NFMRK2</code>) are loaded by nanoCLR 2.x and later</td>
 </tr>
 </tbody>
 </table>
-<p>The versions are independent from each other. The firmware version doesn't tell if a package works with it, and the package version doesn't tell if a firmware works with it. What tells that is the native contract hash, and only within the same PE generation: the package and the firmware also have to use the same PE format (v2 PE files with nanoCLR 2.x and later). The hash tells about the native compatibility between them once that's the case.</p>
-<h2 id="class-libraries">Class libraries</h2>
+<p>These values are not interchangeable. The firmware and package versions alone do not prove compatibility. The package and firmware must use the same PE generation, and their native contract markers must match when the library contains native methods.</p>
+<h2 id="class-library-package-versions">Class-library package versions</h2>
 <ul>
-<li>The last number of the version is generated by the build and always increases. Nothing to do.</li>
-<li><strong>Minor version</strong>: bump it when you make a <em>managed binary breaking change</em>: changing or removing a public API that other libraries and applications use, so they have to be updated and rebuilt. An assembly reference is resolved by name and by the <strong>major and minor</strong> numbers, so after the bump the dependents must be rebuilt against the new package, and the tools report it before deploying.</li>
-<li><strong>Major version</strong>: for a new generation of the library or a big breaking change. It breaks references like a minor bump does.</li>
-<li>A change in the native code never needs a version bump, because the native code is not allowed to break the contract (see below). A breaking change starts in the C# API and is, therefore, a managed change.</li>
+<li>The last version component is generated from the repository's commit height by Nerdbank.GitVersioning (NBGV). Do not manually increment it for each build.</li>
+<li>Bump the <strong>minor</strong> version for a managed binary breaking change: a public API change that requires dependent libraries or applications to rebuild. Assembly references are resolved by name and major/minor version, so dependents must be rebuilt against the new package.</li>
+<li>Use a <strong>major</strong> version for a new generation or a major breaking change, following the repository's release policy.</li>
+<li>A change only to native implementation behavior does not require a managed package version bump if the managed contract stays unchanged.</li>
 </ul>
-<h2 id="native-code">Native code</h2>
-<p>The native implementation of a library has to keep doing what the managed code, and the applications that use it, expect. The managed code that is already published and deployed can't be told that the native code behaves differently, and nothing in the tools detects it: the native contract hash only covers the signatures of the native methods and the layout of the fields, not what the native code does. If native code was allowed to break the contract, the compatibility between libraries and firmware couldn't be maintained.</p>
+<h2 id="v2-native-contract">v2 native contract</h2>
+<p>The metadata processor computes the native contract hash. It changes when a native method is added, removed or has its signature changed, or when field layout that native code can access changes. Adding managed methods or changing method bodies does not change it.</p>
+<p>Static field indexes are assembly-wide. Adding a static field or reordering types that have static fields can change indexes and the hash, even when no native method was edited. Review field access in native code and regenerate affected stubs.</p>
+<p>The native code cannot break the contract that published managed code was built against. The hash does not encode behavior: it cannot detect a change to an existing native method's argument meaning, return value, side effects or use of managed fields. Therefore, a matching hash does not make a behavior-breaking native change safe.</p>
 <table>
 <thead>
 <tr>
-<th>Allowed in the native code</th>
-<th>Not allowed in the native code</th>
+<th>Allowed in native code</th>
+<th>Not allowed in native code</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Bug fixes</td>
-<td>Changing what an existing native method does so the managed code behaves differently (meaning of the arguments, return values, side effects the managed code relies on)</td>
+<td>Changing an existing native method's behavior in a way managed callers can observe</td>
 </tr>
 <tr>
-<td>Improvements: performance, memory use, code size, robustness</td>
-<td>Using the fields of a class in a different way from what the managed code expects</td>
+<td>Improvements to performance, memory use, code size or robustness</td>
+<td>Using managed fields differently from what the managed code expects</td>
 </tr>
 <tr>
 <td>Support for more targets or peripherals behind the same managed API</td>
-<td>Removing, or replacing by a different one, a native method that published managed assemblies call</td>
+<td>Removing or replacing a native method called by already-published managed assemblies</td>
 </tr>
 </tbody>
 </table>
-<p>In short, existing managed code must not be able to tell the new native code from the previous one, except that it's better.</p>
+<p>Existing managed code should not be able to distinguish the new native implementation from the previous one, except that it works better.</p>
 <h3 id="when-a-breaking-change-is-needed">When a breaking change is needed</h3>
-<p>A breaking change has to start from the C# API call. The steps are:</p>
+<p>Start from the C# API:</p>
 <ol>
-<li><strong>Add the new API call to the C# library</strong>: a new method or a new type. If it needs native code, it gets its own <code>extern</code> method, with its own name and signature. The existing native method stays as it is.</li>
-<li><strong>Keep the existing API working.</strong> If the existing API also has to change or be removed, that's a managed breaking change: bump the minor (or major) version of the library as described above, so the dependents are made aware and are forced to update their libraries and references.</li>
-<li><strong>Implement the new native method</strong> in the firmware. The native contract hash changes by itself (there's a new native method), and the new package and the new firmware are released together.</li>
+<li>Add a new C# API call. If native support is needed, give it a new <code>extern</code> method with its own name and signature; keep the existing native method unchanged.</li>
+<li>Keep the existing API working. If the public C# API must change or be removed, bump the managed library's minor or major version so dependent assemblies are forced to update.</li>
+<li>Implement the new native method in the firmware. The generated contract hash changes with the new method; release the new package and firmware together.</li>
 </ol>
-<p>Never change the behavior of an existing native method and rely on the version, or on anything else, to tell the consumers.</p>
-<h3 id="what-needs-a-new-package-or-a-new-firmware">What needs a new package or a new firmware</h3>
+<p>Never change an existing native method's behavior and rely on a version number or hash to alert consumers; neither identifies behavior changes.</p>
+<h3 id="when-a-package-or-firmware-must-be-rebuilt">When a package or firmware must be rebuilt</h3>
 <table>
 <thead>
 <tr>
@@ -175,33 +192,31 @@
 </thead>
 <tbody>
 <tr>
-<td>Managed code only (bug fix, new managed API, refactoring), the hash does not change</td>
-<td>yes</td>
-<td>no</td>
+<td>Managed-only change; native hash unchanged</td>
+<td>Yes, if the package is distributed</td>
+<td>No</td>
 </tr>
 <tr>
-<td>Native code only (bug fix, improvement), the signatures and the fields do not change</td>
-<td>no</td>
-<td>yes</td>
+<td>Native bug fix or improvement; method signatures and fields unchanged</td>
+<td>No</td>
+<td>Yes</td>
 </tr>
 <tr>
-<td>The contract changes (native method or field layout), because of a change in the C# API</td>
-<td>yes</td>
-<td>yes</td>
+<td>Native contract changes because the C# declarations or field layout changed</td>
+<td>Yes</td>
+<td>Yes; release matching artifacts together</td>
 </tr>
 </tbody>
 </table>
-<ul>
-<li>Static field indexes are assembly-wide: a managed change that adds a static field, or reorders types that have static fields, changes the contract and the hash, even if no native method is touched. See <a href="../architecture/pe-file/NativeContractHash.html#field-constants">Field constants</a>.</li>
-<li>A bug fix or an improvement in the native code doesn't need a new package, and the packages that already exist keep working with the new firmware.</li>
-<li>A change in the contract needs a new package <strong>and</strong> a new firmware, which are released together. The native declaration in nf-interpreter is updated before, or together with, the package. The latest firmware always works with the latest packages.</li>
-<li>Enums that are shared with native code are not part of the contract: never renumber existing members, only append.</li>
-<li>When the contract of an assembly changes, check the assemblies that have types deriving from types of that assembly: their stubs have to be regenerated in the same change. See <a href="../architecture/pe-file/NativeContractHash.html#types-in-different-assemblies">Native Contract Hash</a>.</li>
-</ul>
-<h2 id="firmware-and-class-libraries">Firmware and class libraries</h2>
-<p>A firmware works with a library if both are of the same PE generation (v2 PE files for nanoCLR 2.x and later) and the firmware has the native contract hash that the library requires, or the library has no native code. The hash only tells about the native compatibility within that generation: the v1 checksum and the v2 hash are computed in different ways and are never compared with each other. To find a package version for the firmware you have, look for the hash of the native assembly in the <code>native_assemblies.json</code> that is published with the firmware (or in the <strong>Device Capabilities</strong> of the <strong>Device Explorer</strong>) and look for the package that has it in its description and in its <code>nfnc-</code> tag.</p>
-<h2 id="pe-format">PE format</h2>
-<p>The PE format version is part of the generation of the framework. The nanoCLR 2.x and later only load v2 PE files (<code>NFMRK2</code>) and the tools infer the format to use from the nanoCLR version that the device reports. A v1 PE file can't be loaded by a v2 firmware and the other way around, and a deployment can't mix them.</p>
+<p>Enums shared with native code are not represented by the native contract hash. Never renumber existing values; append new values only. When an assembly contract changes, also check assemblies that derive from its types across assembly boundaries and regenerate their stubs as needed.</p>
+<p>Libraries with native code carry the required native contract in the NuGet description and <code>nfnc-0x...</code> tag. The generated <code>.nuspec</code> uses <code>nfnc-$nativeContractHash$</code>. Firmware publishes <code>native_assemblies.json</code> with the native assemblies and hashes it contains. Compare the package tag with the firmware metadata or Device Explorer capabilities to find compatible artifacts. Class-library CI checks pull requests for native contract changes and flags when the firmware-side native declaration must be updated.</p>
+<h2 id="stable-v1-native-version-and-checksum">Stable v1 native version and checksum</h2>
+<p>The stable v1 toolchain uses a native methods checksum and the <code>AssemblyNativeVersion</code> attribute rather than the v2 native contract hash. The checksum describes native methods; the native version is maintained separately by the library maintainer. When changing the v1 native methods contract, regenerate the native stubs and checksum, update the native declaration, and bump <code>AssemblyNativeVersion</code> according to that library's release process.</p>
+<p>The v1 native version and checksum are separate from the managed package version. Do not compare a v1 checksum or native version to a v2 contract hash. See the <a href="https://www.nanoframework.net/nuget-assembly-and-native-versions/">v1 native-version explanation</a> for the previous-generation workflow.</p>
+<h2 id="firmware-libraries-and-pe-format">Firmware, libraries and PE format</h2>
+<p>A library and firmware are compatible only when they use the same PE generation and, for a library with native methods, the firmware contains the corresponding native implementation and matching generation-specific marker. v2 PE files (<code>NFMRK2</code>) are loaded by nanoCLR 2.x and later; v1 and v2 PE files cannot be mixed in one deployment. Deployment tools infer the PE format from the device firmware and report format mismatches.</p>
+<p>For v2, use the native contract hash to match a package to firmware. For v1, use the native methods checksum and <code>AssemblyNativeVersion</code>. A library without native methods does not require a native implementation, but still must use a compatible PE format and assembly references.</p>
+<p>See <a href="../architecture/guide-version-checksums.html">package, assembly and native versions</a> for how the markers are generated and checked, and the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md">generics preview prerequisites</a> for selecting a compatible preview toolchain.</p>
 
 </article>
 

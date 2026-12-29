@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -88,17 +94,18 @@
 <h1 id="using-ninja-to-build-net-nanoframework-firmware">Using Ninja to build .NET <strong>nanoFramework</strong> firmware</h1>
 
 <h2 id="inside-vs-code-using-cmake-tools">Inside VS Code using CMake Tools</h2>
-<p>To setup the CMake tools to build using Ninja you have to follow the following steps:</p>
+<p>For the interpreter's preset-based build, install Ninja and select a configure preset that specifies <code>generator: &quot;Ninja&quot;</code>. Ensure <code>ninja</code> is on <code>PATH</code>, or set <code>CMAKE_MAKE_PROGRAM</code> in that configure preset's <code>cacheVariables</code> to the full executable path. See <a href="../cmake-presets.html">CMake presets</a>.</p>
+<p>When CMake Tools uses presets, it ignores the <code>cmake.generator</code> and <code>cmake.configureSettings</code> VS Code settings. The following settings apply only to a non-preset/legacy workflow:</p>
 <ol>
 <li>Download and place the Ninja executable in a folder.</li>
 <li>Edit the <code>settings.json</code> file that VS Code places inside the .vscode folder</li>
 <li>Find a line for <code>&quot;cmake.generator&quot;</code>. If you don't have one just add it like this: <code>&quot;cmake.generator&quot;: &quot;Ninja&quot;,</code></li>
-<li>Find a line for <code>&quot;cmake.configureSettings&quot;</code>. This is were the full path to the Nina executable should be set. Mind the forward slashes.
+<li>Find a line for <code>&quot;cmake.configureSettings&quot;</code>. This is where the full path to the Ninja executable should be set. Mind the forward slashes.
 If you don't have one just add a block like this: <code>&quot;cmake.configureSettings&quot;: { &quot;CMAKE_MAKE_PROGRAM&quot;: &quot;E:/ninja/ninja.exe&quot; },</code></li>
 </ol>
 <p>And that is it! Hit <kbd>F7</kbd> or click the build configuration options for CMake Tools at the bottom toolbar.</p>
 <h2 id="performance-comparison">Performance comparison</h2>
-<p>A simple test to compare the performance of NMake and Ninja was carried. It's a complete build (nanoBooter and nanoCLR) for a STM32F429I_DISCOVERY target with debugger and GPIO enabled.</p>
+<p>A historical test compared NMake and Ninja for a complete build (nanoBooter and nanoCLR) for a STM32F429I_DISCOVERY target with debugger and GPIO enabled. Results vary by machine and configuration.</p>
 <table>
 <thead>
 <tr>

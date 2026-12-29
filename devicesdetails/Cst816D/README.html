@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>CST816D - Capacitive touch controller | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="CST816D - Capacitive touch controller | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Cst816D/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="cst816d---capacitive-touch-controller">CST816D - Capacitive touch controller</h1>
+
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Cst816D/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Cst816D.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
+<p>The CST816D is a single-point I2C capacitive touch controller, used on the
+<a href="https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-2">Waveshare ESP32-S3-Touch-LCD-2</a>.
+Its 7-bit I2C address is <strong>0x15</strong>, and its chip identifier is <strong>0xB6</strong>.</p>
+<p>Learn how to wire and communicate with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a>.</p>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li><a href="https://www.waveshare.com/wiki/ESP32-S3-Touch-LCD-2">Board documentation and vendor examples</a></li>
+<li><a href="https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2/ESP32-S3-Touch-LCD-2-SchDoc.pdf">Board schematic</a></li>
+<li><a href="https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-2/ESP32-S3-Touch-LCD-2-Demo.zip">Vendor driver and register definitions (demo archive)</a></li>
+</ul>
+<h2 id="wiring">Wiring</h2>
+<p>The Waveshare ESP32-S3-Touch-LCD-2 already connects the controller to these pins:</p>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>ESP32-S3 GPIO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO48</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO47</td>
+</tr>
+</tbody>
+</table>
+<p>These are board-specific pins. Always set them up on ESP32.
+The vendor's example polls the controller and does not configure a touch reset GPIO
+(<code>EXAMPLE_PIN_NUM_TP_RST = -1</code>). This sample follows that approach and does not require
+an interrupt pin. For a separate module, use its documented reset/power-up sequence,
+3.3 V power, common ground and I2C pull-ups. Configure the actual SDA/SCL pins before
+creating the I2C device. On STM32, use the target's preset I2C pins instead.</p>
+<h2 id="usage">Usage</h2>
+<p>Install the binding (which depends on <code>nanoFramework.Graphics.Core</code>) and, for ESP32
+pin configuration, <code>nanoFramework.Hardware.Esp32</code>.</p>
+<pre><code class="lang-csharp">using System.Device.I2c;
+using System.Diagnostics;
+using System.Threading;
+using Iot.Device.Cst816D;
+using nanoFramework.Hardware.Esp32;
+using nanoFramework.UI;
+
+Configuration.SetPinFunction(48, DeviceFunction.I2C1_DATA);
+Configuration.SetPinFunction(47, DeviceFunction.I2C1_CLOCK);
+
+I2cConnectionSettings settings = new I2cConnectionSettings(1, Cst816D.DefaultI2cAddress);
+using Cst816D touch = new Cst816D(new I2cDevice(settings), 240, 320, DisplayOrientation.Portrait);
+
+while (true)
+{
+    Point point = touch.GetPoint();
+    if (point.IsTouched)
+    {
+        Debug.WriteLine($&quot;X: {point.X}, Y: {point.Y}, Event: {point.Event}&quot;);
+    }
+
+    Thread.Sleep(20);
+}
+</code></pre>
+<p><code>GetPoint()</code> reads touch count, X, Y and event in one contiguous I2C transaction.
+<code>IsTouched</code> indicates current contact; release reports can contain the last position,
+so do not infer contact from nonzero coordinates or the event alone. Polling may
+miss brief transitions between reads.</p>
+<h2 id="display-orientation">Display orientation</h2>
+<p>Use <code>nanoFramework.UI.DisplayOrientation</code> from <code>nanoFramework.Graphics.Core</code> to
+match your display. Supply the touch area's <strong>portrait</strong> width and height to the
+constructor (240 x 320 for this board), even when using a landscape orientation.
+You can change <code>touch.Orientation</code> at runtime.</p>
+<table>
+<thead>
+<tr>
+<th>Orientation</th>
+<th>Returned X</th>
+<th>Returned Y</th>
+<th>Output size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Portrait</code></td>
+<td>x</td>
+<td>y</td>
+<td>width x height</td>
+</tr>
+<tr>
+<td><code>Portrait180</code></td>
+<td>width - 1 - x</td>
+<td>height - 1 - y</td>
+<td>width x height</td>
+</tr>
+<tr>
+<td><code>Landscape</code></td>
+<td>height - 1 - y</td>
+<td>x</td>
+<td>height x width</td>
+</tr>
+<tr>
+<td><code>Landscape180</code></td>
+<td>y</td>
+<td>width - 1 - x</td>
+<td>height x width</td>
+</tr>
+</tbody>
+</table>
+<p>Coordinates are zero-based; landscape is a 90-degree clockwise coordinate rotation
+and landscape180 is a 90-degree counterclockwise coordinate rotation. Touch state
+and event are unchanged. No clipping or scaling is applied, so dimensions must
+match the panel's native coordinate space. Release coordinates are rotated too.</p>
+<p>The original constructor without dimensions preserves raw portrait coordinates.
+Selecting a non-portrait orientation without dimensions makes <code>GetPoint()</code> throw
+<code>InvalidOperationException</code>. Unsupported orientation values throw
+<code>ArgumentOutOfRangeException</code> when reading; width and height must each be 1 to 4096.</p>
+<p>The driver reuses its I2C buffers and is not thread-safe. Serialize access if reading
+from multiple threads or GPIO callbacks. Failed I2C transfers throw
+<code>InvalidOperationException</code> rather than returning a false no-touch report. If your
+module uses controller sleep modes, wake/reset it according to its documentation
+before accessing I2C; the binding does not change power or interrupt settings.</p>
+<p>Disposing the controller also disposes the supplied I2C device by default. Pass
+<code>shouldDispose: false</code> to retain ownership of that device. The board's I2C bus is
+shared with other peripherals; create separate I2C devices with their own addresses.</p>
+<h2 id="sample-and-tests">Sample and tests</h2>
+<p><a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Cst816D/samples/Program.cs">The sample</a> polls the Waveshare board and logs contact and release.
+Build <code>Cst816D.sln</code> with NuGet restore and nanoFramework MSBuild support.
+<a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Cst816D/tests/Cst816DTests.cs">The tests</a> cover report decoding, all four orientations, coordinate boundaries and null-device validation
+without physical I2C hardware. Run them using the nanoFramework Test Adapter and
+<a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Cst816D/tests/nano.runsettings">emulator runsettings</a>. Real-board validation is still needed
+for electrical communication, power-up and display orientation.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Cst816D/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+

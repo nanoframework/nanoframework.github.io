@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -150,14 +156,14 @@ Make sure you properly <strong>always</strong> do those kind of math and <strong
 <li>Low = 0 = False</li>
 </ul>
 <p>Note that in the quantum world of electrons, it's the opposite!</p>
-<p>We will assume in the following code that the pin number is 25. We will explain in more details the code in a further section. For now the code will be like this in case of the pin as power:</p>
+<p>We will assume in the following code that the pin number is 25. Place each independent example in an application entry point and import <code>System.Device.Gpio</code>. We will explain in more details the code in a further section. For now the code will be like this in case of the pin as power:</p>
 <pre><code class="lang-csharp">GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.Output);
+GpioPin led = gpio.OpenPin(25, PinMode.Output);
 led.Write(PinValue.High);
 </code></pre>
 <p>And in the case of the pin as ground:</p>
 <pre><code class="lang-csharp">GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.Output);
+GpioPin led = gpio.OpenPin(25, PinMode.Output);
 led.Write(PinValue.Low);
 </code></pre>
 <p>Without going too much in the details of the code, the pin is open as output as we want to write on it, meaning, we want to change its status. And then, depending on the case, to light up the LED, we either write a high value, meaning we apply power, either we write a low value, meaning apply ground.</p>
@@ -191,10 +197,11 @@ led.Write(PinValue.Low);
 <p>Software Debouncing: This method involves implementing code algorithms to filter out erratic signals. For example, a delay can be introduced after detecting a change in the signal, ignoring further changes within that period to ensure stability.</p>
 <p>Hardware Debouncing: Using external components like capacitors, resistors, or dedicated debounce ICs (Integrated Circuits) can help smooth out the transition of the input signal. These components can filter out the noise or rapid fluctuations, providing a clean and stable signal to the GPIO pin.</p>
 <p>.NET nanoFramework supports debounce. If you are using a mechanical input like a button or a switch and wants to use events with changes, we do recommend you to use it. The following example shows how to open the pin 25 as input with Pull-up and sets a debounce of 200 milliseconds.</p>
-<pre><code class="lang-csharp">using System.Device.Gpio;
+<pre><code class="lang-csharp">using System;
+using System.Device.Gpio;
 
 GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.InputPullUp);
+GpioPin led = gpio.OpenPin(25, PinMode.InputPullUp);
 // Sets a debounce time of 200 milliseconds
 led.DebounceTimeout = TimeSpan.FromMilliseconds(200);
 </code></pre>
@@ -218,9 +225,10 @@ led.DebounceTimeout = TimeSpan.FromMilliseconds(200);
 <h2 id="how-to-use-gpiocontroller-and-gpiopin">How to use GpioController and GpioPin</h2>
 <p>In the previous example we have been using some code. Let's bring again the example and let's assume we are still using our pin 25 and we are connecting it as the power in our example. To blink the LED, the code will now be:</p>
 <pre><code class="lang-csharp">using System.Device.Gpio;
+using System.Threading;
 
 GpioController gpio = new GpioController();
-GpioPin = led = gpio.OpenPin(25, PinMode.Output);
+GpioPin led = gpio.OpenPin(25, PinMode.Output);
 while (true)
 {
     led.Toggle();

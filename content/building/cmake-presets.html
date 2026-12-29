@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -113,7 +119,7 @@ The build can be managed and configured using a command prompt or directly from 
 <li><code>BUILD_VERSION</code>: <code>N.N.N.N</code>
 <ul>
 <li>This can be used <a href="../faq/automatic-firmware-updates.html">to prevent a board from updating if working on a custom firmware</a>.</li>
-<li>This can be used to work around the &quot;<a href="build-instructions.html#preparation">Found assemblies mismatches when checking for deployment pre-check</a>&quot; error during deployment.</li>
+<li>This can be used to work around the &quot;<a href="build-instructions.html#build_version-matching">Found assemblies mismatches when checking for deployment pre-check</a>&quot; error during deployment.</li>
 </ul>
 </li>
 <li><code>BUILD_VERBOSE</code>: <code>OFF</code>
@@ -287,6 +293,10 @@ The build can be managed and configured using a command prompt or directly from 
 <h3 id="networking-now-in-kconfig">Networking (now in Kconfig)</h3>
 <ul>
 <li><code>NF_NETWORKING_SNTP</code></li>
+</ul>
+<h3 id="historical-cmake-style-examples">Historical CMake-style examples</h3>
+<p>The following legacy names and <code>ON</code>/<code>OFF</code> values describe the older CMake configuration, not the current Kconfig interface. Use the <a href="kconfig-options.html">Kconfig options</a> and target schema for current names, defaults and dependencies.</p>
+<ul>
 <li>&quot;NF_FEATURE_HAS_USB_MSD&quot; : <strong><code>OFF</code></strong>
 <ul>
 <li>Set to ON to enable support for USB Mass storage device.</li>
@@ -373,7 +383,7 @@ Note that this API has the following sub options:
 </li>
 </ul>
 <h2 id="migration-to-kconfig-options">Migration to Kconfig options</h2>
-<p>Please refer to the <a href="https://nanoframework.net/build-configuration-updated-to-kconfig-options/">blog post about moving to Kconfig</a> for information about the transition to Kconfig from CMake presets.</p>
+<p>Please refer to the <a href="https://nanoframework.net/build-configuration-updated-to-kconfig-options/?ref=docs">blog post about moving to Kconfig</a> for information about the transition to Kconfig from CMake presets.</p>
 
 </article>
 

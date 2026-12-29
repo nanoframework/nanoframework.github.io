@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -87,11 +93,17 @@
         <article data-uid="">
 <h1 id="espressif-esp32-s3-series">Espressif ESP32-S3 Series</h1>
 
-<p>These are the firmware images:</p>
+<p>See the <a href="../esp32/esp32-family-pinouts.html">ESP32 family pinout guide</a> for S3 hardware GPIOs, firmware defaults and memory/USB pin conflicts.</p>
+<p>Choose an image matching the board's <strong>PSRAM interface</strong>, flash capacity and peripheral wiring; GPIO19/20 USB CDC connectivity alone is not sufficient. Current targets include:</p>
 <ul>
-<li>ESP32_S3 that <em>fits</em> all ESP32-S3 boards exposing the embedded USB CDC through GPIO19 and GPIO20. These can be ESP32-S3-WROOM, ESP32-S3-DevKit's or any of the amazing S3 boards from Unexpected Maker, or any other similar hardware with or without PSRAM.</li>
-<li>ESP32_S3_BLE same as above, but including support for BLE.</li>
+<li><code>ESP32_S3_QUAD</code>: quad PSRAM, display and BLE support.</li>
+<li><code>ESP32_S3_OCTAL</code>: octal PSRAM, display and BLE support.</li>
+<li><code>ESP32_S3_MIN</code>: minimal image with quad PSRAM support, without BLE, UI, touch or display.</li>
+<li><code>ESP32_S3_QUAD_CAM</code> and <code>ESP32_S3_OCTAL_CAM</code>: camera variants for the corresponding PSRAM interface.</li>
 </ul>
+<p>The board-specific <code>AtomS3</code> target is listed alongside the other <a href="esp32.html#m5stack-board-targets">M5Stack targets</a>. Select the image for the actual board rather than assuming a generic S3 image has the same peripheral configuration.</p>
+<p>Check the board/module specifications and the <a href="https://github.com/nanoframework/nf-interpreter#esp32_s2-and-esp32_s3-boards">firmware inventory</a>, including image requirements when the board has no PSRAM. <a href="https://github.com/nanoframework/nanoFirmwareFlasher#esp32-usage-examples">nanoff</a> cannot automatically determine the S3 PSRAM type: its automatic choice defaults to OCTAL (QUAD for early silicon revisions). Explicitly select the correct target when necessary; do not assume automatic selection matches the board.</p>
+<p>The current source configurations for MIN, QUAD and OCTAL use a <a href="https://github.com/nanoframework/nf-interpreter/blob/main/targets/ESP32/_IDF/esp32s3/partitions_nanoclr_4mb.csv">4 MB partition layout</a> and set <code>CONFIG_SPIRAM_IGNORE_NOTFOUND</code>. This permits startup without detected PSRAM in those configurations, but does not guarantee that memory-intensive features or every released image work without it. Verify the selected release and board.</p>
 <p>You can check Espressif <a href="https://products.espressif.com/#/product-selector?names=&amp;filter=%7B%22Series%22%3A%5B%22ESP32-S3%22%5D%7D">Product Selector</a> for details on all the existing variants, chips, modules and respective development kits.</p>
 <h2 id="esp32-s3-modules">ESP32-S3 Modules</h2>
 <p><img src="../../images/reference-targets/ESP32-S3-WROOM-1.png" alt="ESP32-S3-WROOM-1"></p>
@@ -100,7 +112,7 @@
 <p><img src="../../images/reference-targets/esp32-s3-devkitc.png" alt="ESP32-S3-DevKitC"></p>
 <p><a href="https://www.espressif.com/en/products/devkits?id=ESP32-S3">ESP32-S3 Dev Kits List</a></p>
 <h2 id="unexpected-maker-s3-boards">Unexpected Maker S3 boards</h2>
-<p><img src="../../images/reference-targets/feathers3.jpg" alt="FeatherS2"></p>
+<p><img src="../../images/reference-targets/feathers3.jpg" alt="FeatherS3"></p>
 <p><a href="https://esp32s3.com/">Unexpected Maker ESP32-S3 Product page</a></p>
 <h2 id="firmware-images-ready-to-deploy">Firmware images (ready to deploy)</h2>
 <table>
@@ -112,12 +124,24 @@
 </thead>
 <tbody>
 <tr>
-<td>ESP32_S3</td>
-<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
+<td>ESP32_S3_QUAD</td>
+<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3_QUAD/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3_QUAD/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
 </tr>
 <tr>
-<td>ESP32_S3_BLE</td>
-<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3_BLE/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3_BLE/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
+<td>ESP32_S3_OCTAL</td>
+<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3_OCTAL/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3_OCTAL/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
+</tr>
+<tr>
+<td>ESP32_S3_MIN</td>
+<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3_MIN/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3_MIN/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
+</tr>
+<tr>
+<td>ESP32_S3_QUAD_CAM</td>
+<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3_QUAD_CAM/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3_QUAD_CAM/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
+</tr>
+<tr>
+<td>ESP32_S3_OCTAL_CAM</td>
+<td><a href="https://cloudsmith.io/%7Enet-nanoframework/repos/nanoframework-images/packages/detail/raw/ESP32_S3_OCTAL_CAM/latest/"><img src="https://api-prd.cloudsmith.io/v1/badges/version/net-nanoframework/nanoframework-images/raw/ESP32_S3_OCTAL_CAM/latest/x/?render=true" alt="Latest Version @ Cloudsmith"></a></td>
 </tr>
 </tbody>
 </table>

@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -93,8 +99,8 @@
 <p>Using Markdown is different than using a WYSIWYG editor. In an application like Microsoft Word, you click buttons to format words and phrases, and the changes are visible immediately. Markdown isn't like that. When you create a Markdown-formatted file, you add Markdown syntax to the text to indicate which words and phrases should look different. That said, as explained in the <a href="#preview-in-vs-code">section below</a>, you can have a nice preview when you open the repository with VS Code.</p>
 <p>You can find more information, a full documentation on the <a href="https://www.markdownguide.org/">Markdown Guide</a>.</p>
 <h2 id="images-and-attachments">Images and attachments</h2>
-<p><strong>All</strong> images should be stored in <code>/images</code> and its sub directories.</p>
-<p>Reason: we are using <a href="https://dotnet.github.io/docfx/">DocFX</a> to generate a static website. We only move attachments and pictures from <code>/images</code>. The rest is ignored.</p>
+<p>Store authored article images in <code>/images</code> and its subdirectories.</p>
+<p><a href="https://dotnet.github.io/docfx/">DocFX</a> copies resources configured in <a href="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/docfx.json"><code>docfx.json</code></a>, including <code>/images</code>, favicons and generated device/sample image directories. Do not edit generated assets as if they were authored article images.</p>
 <h2 id="naming-conventions">Naming conventions</h2>
 <p>Please to follow those simple rules:</p>
 <ul>
@@ -110,7 +116,7 @@
 <p>When editing markdown in <a href="https://code.visualstudio.com">VS Code</a>, there is a preview button on the top right that will open a live preview window on the left. So you can type and see the result at the same time. This is usually a great way to avoid basic mistakes, making sure your images are showing up properly for example.</p>
 <p><img src="../../images/VSCodeMdPreview.gif" alt="VS Code Preview"></p>
 <h3 id="typora-as-an-alternative-tool">Typora as an alternative tool</h3>
-<p><a href="https://typora.io/">Typora</a> is an online editor to help you generate proper Markdown. It can help you creating your first Markdown, get use to it. It also has great features like the ability to create table from a copy/paste of a web page. Be sensitive of the fact this is an online tool and of the confidentiality of the information you may put into this tool.</p>
+<p><a href="https://typora.io/">Typora</a> is a desktop Markdown editor. Check the privacy and confidentiality implications of any synchronization, image-upload or other online features you enable.</p>
 <h3 id="run-markdownlint-before-pushing">Run markdownlint before pushing</h3>
 <p>To make sure before you push, run the markdownlint tool on your md-file and solve all messages. This tool will be run in the pipeline to validate your Markdown files. Check more details <a href="#markdownlint">below</a>.</p>
 <p>If you're using VS Code you can install an extension with a markdown linter such as <a href="https://marketplace.visualstudio.com/items?itemName=DavidAnson.vscode-markdownlint">markdownlint</a>. With it, you'll immediately get visual feedback on any formatting issues.</p>
@@ -131,8 +137,10 @@
 1. This one will have number 2
 1. And you can guess, this one is 3
 
-1. Now, this one is 1 again as there is a career return between both enums
-1. And 2 again
+The paragraph separates this list from the next one.
+
+1. A separate list starts at 1
+1. And continues at 2
 
 </code></pre>
 <p>If you are trying to get a large block of text with paragraphs and block of code, use the <code>Step #</code> pattern like this:</p>
@@ -159,31 +167,26 @@ Same here, a lot of things here.
 <p>In general, try <strong>not</strong> to move the files. There are a lot of links in files pointing to each others.</p>
 <p>In case you want to change files, here is a process to catch broken link:</p>
 <ul>
-<li>Once you'll do a PR, the the <a href="https://github.com/nanoframework/nanoframework.github.io/blob/538b9fee8631ec30a11805da24c3bc23ef030e4f/azure-pipelines.yml#L236">DockLinkChecker</a> will run part of the build pipeline.</li>
+<li>The <a href="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/azure-pipelines.yml">DocLinkChecker pipeline step</a> checks links and tables on PRs. Markdownlint runs separately.</li>
 <li>Open the DocFX task result and check the logs, it will contain broken links</li>
 <li>Correct the broken files</li>
 <li>Push back the changes</li>
 <li>If you still have some, they'll still show up!</li>
 </ul>
 <h2 id="no-need-to-add-any-toc">No need to add any TOC</h2>
-<p>The documentation is built automatically using DocFX. DocFX companion tools will take care of creating the TOC for you. So please do not add it. <a href="https://github.com/nanoframework/nanoframework.github.io/blob/538b9fee8631ec30a11805da24c3bc23ef030e4f/azure-pipelines.yml#L228">TheToDocFxCreation</a> tool will create it for you.</p>
+<p>The documentation is built automatically using DocFX. The <a href="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/azure-pipelines.yml">DocFxTocGenerator pipeline step</a> generates the table of contents; follow existing <code>.order</code> navigation metadata instead of adding a generated TOC.</p>
 <h3 id="tables">Tables</h3>
-<p>Please make sure you respect as well the rules for tables. You need to have a <code>|</code> at the beginning and end of each column. The second line should contains at least 3 dashes, so <code>---</code> per column. You can have more and you can use the <code>:</code> pattern to align the column as you'd like. The <a href="https://github.com/nanoframework/nanoframework.github.io/blob/538b9fee8631ec30a11805da24c3bc23ef030e4f/azure-pipelines.yml#L236">DockLinkChecker</a> will check that your tables are properly formed as well during a PR.</p>
+<p>Please make sure you respect as well the rules for tables. You need to have a <code>|</code> at the beginning and end of each column. The second line should contains at least 3 dashes, so <code>---</code> per column. You can have more and you can use the <code>:</code> pattern to align the column as you'd like. DocLinkChecker checks table formatting during a PR.</p>
 <h2 id="markdownlint">Markdownlint</h2>
-<p>To help developers and anyone who needs to create Markdown, we propose to use <a href="https://github.com/DavidAnson/markdownlint">Markedownlint</a> which is easy and the most used linter for Markdown documents. <a href="https://github.com/igorshubovych/markdownlint-cli">Markdownlint-cli</a> is an easy to use cli based out of Markdownlint.</p>
+<p>To help developers and anyone who needs to create Markdown, we suggest using <a href="https://github.com/DavidAnson/markdownlint">markdownlint</a>, a linter for Markdown documents. <a href="https://github.com/igorshubovych/markdownlint-cli">markdownlint-cli</a> is an easy-to-use command-line interface based on markdownlint.</p>
 <h3 id="rules">Rules</h3>
 <p>A comprehensive list of rules are available in the <a href="https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md">Markdownlint rules documentation</a>. We will use a quite strict approach except for the line length rule MD013 which we won't apply and html tags.</p>
 <p>Please avoid using html tags at all. As we do integrate few external images sources which are hard to align properly, we are not applying this rule. But we will be vigilant in PR to make sure there is none checked in which is not critical.</p>
-<p>A configuration file is present in the root directory of the project for your convenience. The file is <code>.markdownlint.json</code> and contain:</p>
-<pre><code class="lang-json">{
-    &quot;MD013&quot;: false,
-    &quot;MD033&quot;: false
-}
-</code></pre>
+<p>The authoritative configuration is <a href="https://github.com/nanoframework/nanoframework.github.io/blob/pages-source/.markdownlint.json"><code>.markdownlint.json</code></a> at the repository root.</p>
 <p>Then simply run the following command from the root folder:</p>
-<pre><code class="lang-bash">markdownlint -f path_to_your_file.md
+<pre><code class="lang-bash">markdownlint -c .markdownlint.json path_to_your_file.md
 </code></pre>
-<p>Note that the -f parameter will fix all basics errors and save you some time.</p>
+<p>Add <code>-f</code> if you want markdownlint to apply supported automatic fixes; review those changes before committing.</p>
 <h3 id="using-vs-code-extensions">Using VS Code extensions</h3>
 <p>There are couple of VS Code extensions to help you in this task as well. We can recommend <a href="https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode">Prettier</a> which will catch some of them as well.</p>
 <h2 id="azure-devops-pipeline">Azure DevOps pipeline</h2>

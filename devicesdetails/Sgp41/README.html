@@ -1,0 +1,156 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>SGP41 VOC and NOx sensor | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="SGP41 VOC and NOx sensor | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Sgp41/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="sgp41-voc-and-nox-sensor">SGP41 VOC and NOx sensor</h1>
+
+<p>The <a href="https://sensirion.com/products/catalog/SGP41">Sensirion SGP41</a> is an I2C gas sensor at fixed address <code>0x59</code>. This binding reads the <strong>raw VOC and NOx signals in ticks</strong>. They are not ppb, an AQI, eCO2, or Sensirion's VOC/NOx indices; deriving indices requires Sensirion's separate gas-index algorithm.</p>
+<p>See <a href="GasIndexAlgorithm.html">~/devicesdetails/Sgp41/GasIndexAlgorithm.md</a> for a step-by-step explanation of the reference algorithm.</p>
+<p>The gas-index implementation is based on Sensirion's algorithm; see <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Sgp41/LICENSE.Sensirion.txt">https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Sgp41/LICENSE.Sensirion.txt</a> for its BSD-3-Clause notice.</p>
+<p>Use <code>GasIndexAlgorithm</code> to derive separate VOC and NOx indices from the raw readings:</p>
+<pre><code class="lang-csharp">GasIndexAlgorithm voc = new GasIndexAlgorithm(GasIndexAlgorithmType.Voc);
+GasIndexAlgorithm nox = new GasIndexAlgorithm(GasIndexAlgorithmType.Nox);
+
+sensor.MeasureRaw(out ushort vocRaw, out ushort noxRaw);
+int vocIndex = voc.Process(vocRaw);
+int noxIndex = nox.Process(noxRaw);
+</code></pre>
+<h2 id="esp32-wiring">ESP32 wiring</h2>
+<p>Connect the breakout's GND to ESP32 GND, its regulated 3.3 V supply to ESP32 3V3, SDA to GPIO 8, and SCL to GPIO 9. The sample uses the same pins as the shared ESP32 configuration; change them in <code>samples\Program.cs</code> if your board uses different pins. Confirm that GPIO 8/9 are available on your ESP32 variant and that the module's supply and I2C voltage are 3.3 V compatible. Breakouts normally have I2C pull-ups: verify this for your module. Do not connect a bare SGP41 directly to 3.3 V; consult the datasheet for its supply requirements.</p>
+<p><strong>Important</strong>: On ESP32, install the <code>nanoFramework.Hardware.Esp32</code> NuGet package and configure the I2C pins before creating the <code>I2cDevice</code>. For the wiring above, configure I2C bus 1 as follows:</p>
+<pre><code class="lang-csharp">using nanoFramework.Hardware.Esp32;
+
+Configuration.SetPinFunction(8, DeviceFunction.I2C1_DATA);
+Configuration.SetPinFunction(9, DeviceFunction.I2C1_CLOCK);
+</code></pre>
+<p>Choose pins supported by your board. On other devices, such as STM32, use the preset pins for the selected I2C bus.</p>
+<p>Open <code>Sgp41.sln</code>, select the sample as startup project, deploy it to an ESP32 running nanoFramework, and watch the debug output. The sample conditions the sensor for approximately ten seconds and then reads once per second. Conditioning ends by starting measurement mode so the heater is not left in conditioning mode. After power-up or <code>TurnHeaterOff</code>, condition again before measuring. Do not extend conditioning beyond ten seconds.</p>
+<p>Conditioning always uses the sensor's default 50% RH and 25 C inputs. <code>Condition()</code> also uses those defaults for its final measurement, as does <code>MeasureRaw()</code> without arguments. For better measurement accuracy, pass UnitsNet humidity and temperature values from a separate sensor, for example the AHT21:</p>
+<pre><code class="lang-csharp">aht.GetMeasurements(out Temperature temperature, out RelativeHumidity humidity);
+sensor.MeasureRaw(humidity, temperature, out ushort voc, out ushort nox);
+</code></pre>
+<p>The <code>Condition(humidity, temperature)</code> overload applies the supplied values to the measurement immediately following conditioning, not to the conditioning commands. Valid inputs are 0–100% RH and -45–130 C. Update measurement compensation as the environment changes. The device does not measure temperature or humidity itself. Initial readings require stabilization and vary with the environment; consult the datasheet for operating conditions and interpretation.</p>
+<p>The binding owns and disposes its <code>I2cDevice</code>. <code>TurnHeaterOff()</code> explicitly stops measurements and reduces heater power; disposing only releases the I2C device.</p>
+<h2 id="sensor-identification-and-self-test">Sensor identification and self-test</h2>
+<p>Read the 48-bit serial number while the sensor is idle, such as before conditioning:</p>
+<pre><code class="lang-csharp">ulong serialNumber = sensor.GetSerialNumber();
+sensor.RunSelfTest(out bool vocPassed, out bool noxPassed);
+</code></pre>
+<p>If the sensor is measuring, call <code>TurnHeaterOff()</code> before reading the serial number and condition it again before the next measurement. The self-test can run in idle or measurement mode, but is not recommended during conditioning. It reports each pixel separately; an I2C or CRC error throws an exception. See the <a href="https://sensirion.com/media/documents/5FE8673C/61E96F50/Sensirion_Gas_Sensors_Datasheet_SGP41.pdf">SGP41 datasheet</a>, sections 3.4, 3.5 and 4.7. And <a href="https://github.com/Sensirion/gas-index-algorithm">Gas Index Algorithm</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Sgp41/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+

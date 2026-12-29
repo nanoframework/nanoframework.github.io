@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>Using the nanoFramework.TestPlatform | .NET nanoFramework Documentation </title>
+      <title>Using nanoFramework.TestFramework | .NET nanoFramework Documentation </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Using the nanoFramework.TestPlatform | .NET nanoFramework Documentation ">
+      <meta name="title" content="Using nanoFramework.TestFramework | .NET nanoFramework Documentation ">
       
       
       <link rel="icon" href="../../favicon.ico">
@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -85,9 +91,9 @@
         </div>
 
         <article data-uid="">
-<h1 id="using-the-nanoframeworktestplatform">Using the nanoFramework.TestPlatform</h1>
+<h1 id="using-nanoframeworktestframework">Using nanoFramework.TestFramework</h1>
 
-<p>The core component to prepare your test is <code>nanoFramework.TestPlatform</code>.</p>
+<p>The core component to prepare your tests is <code>nanoFramework.TestFramework</code>. The examples below use its v3.0.87 API; older aliases may still exist but are obsolete.</p>
 <h2 id="the-attributes">The attributes</h2>
 <p>The classes and tests methods are recognized using attributes. You'll find the following ones:</p>
 <ul>
@@ -96,9 +102,15 @@
 <li><code>[Setup]</code>: this attribute is used on any method. This test will be called first. While you technically have as many of those functions per class, it is recommended to only use 1 per class. Typical usage is to setup hardware you'll need to have running for all the tests methods.</li>
 <li><code>[Cleanup]</code>: this attribute is used on any method. This test will be called last, after the all the tests methods. While you technically have as many of those functions per class, it is recommended to only use 1 per class.</li>
 </ul>
+<p>In the <a href="https://github.com/nanoframework/nanoFramework.TestFramework/blob/v3.0.87/source/UnitTestLauncher/Program.cs">v3.0.87 launcher</a>, setup runs once per class before its tests and cleanup runs once after them, rather than around each test. If setup is skipped, the launcher skips the class's tests and cleanup. Other launcher versions may differ.</p>
 <h2 id="attributes-usage">Attributes usage</h2>
 <p>Here is a typical example of how you can use the attributes:</p>
-<pre><code class="lang-csharp">namespace nanoFramework.TestFramework.Test
+<pre><code class="lang-csharp">using System;
+using System.Diagnostics;
+using nanoFramework.Runtime.Native;
+using nanoFramework.TestFramework;
+
+namespace nanoFramework.TestFramework.Test
 {
     [TestClass]
     public class TestOfTest
@@ -107,7 +119,7 @@
         public void TestRaisesException()
         {
             Debug.WriteLine(&quot;Test will raise exception&quot;);
-            Assert.Throws(typeof(Exception), ThrowMe);
+            Assert.ThrowsException(typeof(Exception), ThrowMe);
         }
 
         private void ThrowMe()
@@ -136,7 +148,7 @@
             Assert.Contains(contains, tocontains);
             Assert.DoesNotContains(contains, doesnotcontains, &quot;Your own error message&quot;);
             Assert.DoesNotContains(contains, empty);
-            Assert.DoesNotContains(contains, stringnull);
+            Assert.IsNull(stringnull);
             Assert.StartsWith(contains, startcontains);
             Assert.EndsWith(contains, tocontains);
         }
@@ -145,15 +157,15 @@
         public void MethodWillSkippIfFloatingPointSupportNotOK()
         {
             var sysInfoFloat = SystemInfo.FloatingPointSupport;
-            if ((sysInfoFloat != FloatingPoint.DoublePrecisionHardware) &amp;&amp; (sysInfoFloat != FloatingPoint.DoublePrecisionSoftware))
+            if ((sysInfoFloat != SystemInfo.FloatingPoint.DoublePrecisionHardware) &amp;&amp; (sysInfoFloat != SystemInfo.FloatingPoint.DoublePrecisionSoftware))
             {
                 Assert.SkipTest(&quot;Double floating point not supported, skipping the Assert.Double test&quot;);
             }
 
             double on42 = 42.1;
             double maxDouble = double.MaxValue;
-            Assert.Equal(42.1, on42);
-            Assert.Equal(double.MaxValue, maxDouble);
+            Assert.AreEqual(42.1, on42);
+            Assert.AreEqual(double.MaxValue, maxDouble);
         }
 
         public void Nothing()
@@ -169,60 +181,73 @@
     }
 }
 </code></pre>
-<p>As you can see in this example, you just use the attributes to decorate the class and the functions.</p>
-<p>Functions should be <code>void</code> type and take <strong>no</strong> argument at all.</p>
+<p>The floating-point example also needs a compatible <code>nanoFramework.Runtime.Native</code> package. As shown above, decorate the class and test methods with the corresponding attributes.</p>
+<p>Test methods return <code>void</code>. Ordinary tests, setup and cleanup methods take no arguments; parameterized tests can accept arguments supplied by <code>[DataRow]</code>:</p>
+<pre><code class="lang-csharp">[TestMethod]
+[DataRow(1, 2, 3)]
+[DataRow(5, 6, 11)]
+public void Addition(int first, int second, int expected)
+{
+    Assert.AreEqual(expected, first + second);
+}
+</code></pre>
+<p>In VS Code, keep each <code>[DataRow(...)]</code> attribute on one line for discovery. See the <a href="https://github.com/nanoframework/nf-VSCodeExtension/blob/main/docs/testing.md#datarow-parameterised-tests">VS Code testing guide</a>.</p>
 <p>The test <em>pass</em> if there is <strong>no</strong> exception happening in the function. If any exception happens in the function, it is considered as <em>failed</em>.</p>
 <h2 id="function-visibility">Function visibility</h2>
-<p>All functions with attributes for testing must be <code>public void</code>, if you set them as private or internal, they won't be discovered.</p>
+<p>Test, setup and cleanup methods must be <code>public void</code>; private or internal methods are not discovered. Parameterized test methods accept the arguments from their data rows.</p>
 <h2 id="asserting-in-the-test-functions">Asserting in the test functions</h2>
 <p>As for most of the famous .NET Unit Test platform, the concept of <code>Assert</code> is present as well in .NET <strong>nanoFramework</strong>. You can see in the previous example some of those <code>Assert</code> functions. They take one or two arguments and are straight forward to use.</p>
 <p>If there is an issue in those Assert function, an exception is raised.</p>
-<p>Note that all the <code>Assert</code> functions can pass a custom message. For example: <code>Assert.Equal(42, 43, &quot;My custom message saying that 42 is not equal to 43&quot;);</code></p>
-<h3 id="assertthrows">Assert.Throws</h3>
+<p>Note that <code>Assert</code> functions can accept a custom message. For example: <code>Assert.AreEqual(42, 43, &quot;My custom message saying that 42 is not equal to 43&quot;);</code></p>
+<h3 id="assertthrowsexception">Assert.ThrowsException</h3>
 <p>This checks if a specific function will throw an exception. Usage:</p>
-<pre><code class="lang-csharp">Assert.Throws(typeof(ExceptionTypeToCatch), AFunctionToCall);
+<pre><code class="lang-csharp">Assert.ThrowsException(typeof(ExceptionTypeToCatch), AFunctionToCall);
 </code></pre>
 <p>Where:</p>
 <ul>
-<li><code>ExceptionTypeToCatch</code> has to be a type of Exception. Typical example is to check if the function you're trying to call rases a <code>ArgumentException</code> for example.</li>
+<li><code>ExceptionTypeToCatch</code> is the expected exception type, for example <code>ArgumentException</code>. The v3.0.87 implementation compares the exact exception type.</li>
 <li><code>AFunctionToCall</code> is an <code>Action</code>, so a function you can call to check if an exception is raised.</li>
 </ul>
 <p>See the pattern in the previous example.</p>
-<h3 id="asserttrue-and-assertfalse">Assert.True and Assert.False</h3>
+<h3 id="assertistrue-and-assertisfalse">Assert.IsTrue and Assert.IsFalse</h3>
 <p>Simply check if something is True or False</p>
 <pre><code class="lang-csharp">bool boola = true;
-Assert.True(boola);
+Assert.IsTrue(boola);
 </code></pre>
-<h3 id="assertequal-and-assetnotequal">Assert.Equal and Asset.NotEqual</h3>
-<p><code>Assert.Equal</code> is  collection of functions that takes all the native Value Types as well as Array and check if the elements in the array are equals (if value) or same object (for non value types).</p>
-<pre><code class="lang-csharp">Assert.Equal(elementa, elementb);
+<h3 id="assertareequal-and-assertarenotequal">Assert.AreEqual and Assert.AreNotEqual</h3>
+<p><code>Assert.AreEqual</code> compares expected and actual values; <code>Assert.AreNotEqual</code> checks that they differ. For element-by-element collection comparison, use <code>CollectionAssert.AreEqual</code> or <code>CollectionAssert.AreNotEqual</code>.</p>
+<pre><code class="lang-csharp">Assert.AreEqual(elementa, elementb);
 </code></pre>
-<p>Same behavior for <code>Assert.NotEqual</code> but checking that the 2 elements are not equal.</p>
-<pre><code class="lang-csharp">Assert.NotEqual(elementa, elementb);
+<pre><code class="lang-csharp">Assert.AreNotEqual(elementa, elementb);
 </code></pre>
-<h3 id="assertnull-and-assertnotnull">Assert.Null and Assert.NotNull</h3>
+<h3 id="assertisnull-and-assertisnotnull">Assert.IsNull and Assert.IsNotNull</h3>
 <p>Those functions check that an element is null or not null.</p>
 <pre><code class="lang-csharp">object objnull = null;
 object objnotnull = new object();
-Assert.Null(objnull);
-Assert.NotNull(objnotnull);
+Assert.IsNull(objnull);
+Assert.IsNotNull(objnotnull);
 </code></pre>
-<h3 id="assertistype-and-assertisnottype">Assert.IsType and Assert.IsNotType</h3>
-<p>Those functions allows to check that an element is a specific type or not a specific type.</p>
-<pre><code class="lang-csharp">Type typea = typeof(int);
-Type typeb = typeof(int);
-Type typec = typeof(long);
-Assert.IsType(typea, typeb);
-Assert.IsNotType(typea, typec);
+<h3 id="assertisinstanceoftype-and-assertisnotinstanceoftype">Assert.IsInstanceOfType and Assert.IsNotInstanceOfType</h3>
+<p>These functions check the actual type of an object. In v3.0.87 they compare exact types, not base-type assignability.</p>
+<pre><code class="lang-csharp">object value = 42;
+Assert.IsInstanceOfType(value, typeof(int));
+Assert.IsNotInstanceOfType(value, typeof(long));
 </code></pre>
-<h3 id="assertempty-and-assertnotempty">Assert.Empty and Assert.NotEmpty</h3>
-<h3 id="assertsame-and-assertnotsame">Assert.Same and Assert.NotSame</h3>
+<h3 id="collectionassertempty-and-collectionassertnotempty">CollectionAssert.Empty and CollectionAssert.NotEmpty</h3>
+<p>Use these methods to check that a non-null collection is empty or contains at least one item:</p>
+<pre><code class="lang-csharp">int[] empty = new int[0];
+int[] values = new int[] { 1 };
+CollectionAssert.Empty(empty);
+CollectionAssert.NotEmpty(values);
+</code></pre>
+<p>In TestFramework v3.0.87, the older <code>Assert.Empty</code> and <code>Assert.NotEmpty</code> methods are obsolete aliases. The <code>CollectionAssert</code> methods reject null collections.</p>
+<h3 id="assertaresame-and-assertarenotsame">Assert.AreSame and Assert.AreNotSame</h3>
 <p>Functions to check that objects are the same or different.</p>
 <pre><code class="lang-csharp">object obja = new object();
 object objb = new object();
-Assert.NotSame(obja, objb);
+Assert.AreNotSame(obja, objb);
 objb = obja;
-Assert.Same(obja, objb);
+Assert.AreSame(obja, objb);
 </code></pre>
 <h3 id="assert-for-string-checking">Assert for String checking</h3>
 <p>A set of functions to help checking strings is available. They allow most of the common scenarios, checking that a string contains specific elements, start with, end with as well as not containing some elements.</p>
@@ -237,10 +262,11 @@ string stringnull = null;
 Assert.Contains(contains, tocontains);
 Assert.DoesNotContains(contains, doesnotcontains);
 Assert.DoesNotContains(contains, empty);
-Assert.DoesNotContains(contains, stringnull);
+Assert.IsNull(stringnull);
 Assert.StartsWith(contains, startcontains);
 Assert.EndsWith(contains, tocontains);
 </code></pre>
+<p>The string assertions reject null arguments; use <code>Assert.IsNull</code> when checking for null.</p>
 <h3 id="outputting-messages-from-the-tests">Outputting messages from the tests</h3>
 <p>It's possible to output messages from the Unit Tests using <code>OutputHelper.Write</code> and <code>OutputHelper.WriteLine</code>. These work exactly as <code>Debug.Write</code> and <code>Debug.WriteLine</code> so simple or formatted output is available.</p>
 <pre><code class="lang-csharp">OutputHelper.WriteLine(&quot;This is a message from Unit Test XYZ!&quot;);

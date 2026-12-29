@@ -23,10 +23,16 @@
       <meta name="loc:tocFilter" content="Filter by title">
       <meta name="loc:nextArticle" content="Next">
       <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
       <meta name="loc:themeLight" content="Light">
       <meta name="loc:themeDark" content="Dark">
       <meta name="loc:themeAuto" content="Auto">
       <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
       <meta name="loc:copy" content="Copy">
       <meta name="loc:downloadPdf" content="Download PDF">
 
@@ -91,13 +97,14 @@
 <p>This getting started guide will walk you through the setup of your development machine using Visual Studio Code (VS Code), and get you coding a nice &quot;Hello World&quot; in no time.</p>
 <p>If you are looking for the Visual Studio guide instead, check <a href="getting-started-managed.html">this page</a>.</p>
 <p>Not sure where to buy a device? Check <a href="where-to-buy-devices.html">this page</a> out!</p>
+<p>Choose one compatible project family: stable firmware and stable libraries, or generics-preview firmware and preview libraries. Do not mix the two in a project or solution. See the <a href="https://github.com/nanoframework/nf-interpreter/blob/main/README-GENERICS.md">generics preview prerequisites</a>; check the <a href="https://github.com/nanoframework/nf-VSCodeExtension">VS Code extension documentation</a> for its preview project support.</p>
 <h2 id="installing-and-configuring-vs-code">Installing and configuring VS Code</h2>
 <p>The first part is to get VS Code and the .NET <strong>nanoFramework</strong> extension installed.</p>
 <p><img src="../../images/vs-code/nano-vs-code.gif" alt="VS Code extension overview"></p>
 <ol>
-<li><p><strong>Install <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10.0 SDK or Runtime</a> (or later)</strong></p>
+<li><p><strong>Install the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a></strong> for installing and updating nanoff. The .NET 10 runtime is also required to run it; see the <a href="https://github.com/nanoframework/nanoFirmwareFlasher#install-net-nanoframework-firmware-flasher">nanoff prerequisites</a>.</p>
 </li>
-<li><p><strong>Install <a href="https://code.visualstudio.com/">Visual Studio Code</a></strong></p>
+<li><p><strong>Install <a href="https://code.visualstudio.com/">Visual Studio Code</a></strong>. Check the <a href="https://github.com/nanoframework/nf-VSCodeExtension#requirements">extension requirements</a> for its current minimum version.</p>
 </li>
 <li><p><strong>Install the <em>nanoFramework</em> extension for VS Code</strong></p>
 <ol>
@@ -114,7 +121,7 @@
 <li><p><strong>Install build prerequisites</strong></p>
 <ul>
 <li>On <strong>Windows</strong>: install <a href="https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022">Visual Studio Build Tools</a> with &quot;.NET desktop build tools&quot; workload.</li>
-<li>On <strong>Linux/macOS</strong>: install <a href="https://www.mono-project.com/docs/getting-started/install/">mono-complete</a> with <code>msbuild</code>, and <a href="https://www.nuget.org/downloads">NuGet CLI</a>.</li>
+<li>On <strong>Linux/macOS</strong>: install <a href="https://www.mono-project.com/docs/getting-started/install/">mono-complete</a> with <code>msbuild</code>, and <a href="https://www.nuget.org/downloads">NuGet CLI</a>. Confirm that the Mono installation includes MSBuild; some distribution packages do not.</li>
 </ul>
 </li>
 </ol>
@@ -153,13 +160,13 @@
 <h2 id="coding-a-hello-world-application">Coding a 'Hello World' application</h2>
 <p>Now you have everything that you need to start coding your first application. Let's go for a good old 'Hello World' in micro-controller mode, which is blinking a LED.</p>
 <ol>
-<li><p>Create or open a <strong>.NET nanoFramework</strong> solution/project in VS Code.</p>
+<li><p>Create or open a <strong>.NET nanoFramework</strong> solution/project in VS Code. When creating a project, choose the stable or preview template to match the firmware and libraries you intend to use.</p>
 </li>
 <li><p>Grab the <code>Blinky</code> code from the .NET <a href="https://github.com/nanoframework/Samples/tree/master/samples/Blinky"><strong>nanoFramework</strong> samples</a> repository.
 Make sure that the correct GPIO pin is being used for your board.</p>
 </li>
 <li><p>Because GPIO is being used we need to pull that class library and add a reference to it in the project.
-Add package <code>nanoFramework.System.Device.Gpio</code>.</p>
+Add a <code>nanoFramework.System.Device.Gpio</code> package version compatible with the selected project family and target firmware.</p>
 </li>
 <li><p>Build the project using the Command Palette and <strong>nanoFramework: Build Project</strong>.</p>
 </li>

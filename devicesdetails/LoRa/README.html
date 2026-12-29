@@ -1,0 +1,311 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>Semtech SX1262 - LoRa transceiver | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Semtech SX1262 - LoRa transceiver | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/LoRa/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="semtech-sx1262---lora-transceiver">Semtech SX1262 - LoRa transceiver</h1>
+
+<p>The <a href="https://www.semtech.com/products/wireless-rf/lora-connect/sx1262">Semtech SX1262</a> is a sub-GHz LoRa transceiver used on many LoRaWAN and point-to-point modules.</p>
+<p>This binding provides <strong>Iot.Device.LoRa</strong> for .NET nanoFramework: <strong><code>ILoRaDevice</code></strong> for common operations and <strong><code>Sx1262</code></strong> for SPI radios with reset, BUSY, and DIO1 lines.</p>
+<h2 id="documentation">Documentation</h2>
+<ul>
+<li>SX1261/2 product page and documentation: <a href="https://www.semtech.com/products/wireless-rf/lora-connect/sx1262#documentation">Semtech SX1262</a></li>
+<li>Repository layout: library in <strong><code>LoRa/</code></strong>, sample in <strong><code>samples/Sx1262Sample/</code></strong>, hardware-free tests in <strong><code>tests/</code></strong></li>
+</ul>
+<h3 id="default-radio-configuration">Default radio configuration</h3>
+<p>The parameter encodings are documented under the following command headings in chapter 13 of the Semtech <strong>SX1261/2 Data Sheet, revision 2.2</strong>, available from the product documentation link above. These are board-specific defaults, not automatic detection.</p>
+<table>
+<thead>
+<tr>
+<th>Datasheet command heading</th>
+<th>Parameter bytes (hex)</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SetDIO3AsTCXOCtrl</code></td>
+<td><code>02 00 01 40</code></td>
+<td>DIO3 supplies a 1.8 V TCXO; startup timeout is 320 steps of 15.625 us (5 ms).</td>
+</tr>
+<tr>
+<td><code>Calibrate</code></td>
+<td><code>7F</code></td>
+<td>Enable all seven calibration blocks.</td>
+</tr>
+<tr>
+<td><code>SetDIO2AsRfSwitchCtrl</code></td>
+<td><code>01</code></td>
+<td>Enable DIO2 RF-switch control.</td>
+</tr>
+<tr>
+<td><code>SetRegulatorMode</code></td>
+<td><code>01</code></td>
+<td>Enable DC-DC and LDO regulation.</td>
+</tr>
+<tr>
+<td><code>SetStandby</code></td>
+<td><code>01</code></td>
+<td>Use the crystal oscillator in standby.</td>
+</tr>
+<tr>
+<td><code>SetPacketType</code></td>
+<td><code>01</code></td>
+<td>LoRa packets.</td>
+</tr>
+<tr>
+<td><code>SetRfFrequency</code></td>
+<td>Computed</td>
+<td>868 MHz initially; register value is frequency in Hz multiplied by 2^25 / 32000000.</td>
+</tr>
+<tr>
+<td><code>SetPaConfig</code></td>
+<td><code>04 07 00 01</code></td>
+<td><code>paDutyCycle = 4</code>, <code>hpMax = 7</code>, SX1262 device selection, <code>paLut = 1</code>.</td>
+</tr>
+<tr>
+<td><code>SetTxParams</code></td>
+<td><code>0E 04</code></td>
+<td>+14 dBm output power; 200 us PA ramp.</td>
+</tr>
+<tr>
+<td><code>SetModulationParams</code> (LoRa)</td>
+<td><code>07 04 01 00</code></td>
+<td>SF7, 125 kHz bandwidth, coding rate 4/5, low-data-rate optimization off.</td>
+</tr>
+<tr>
+<td><code>SetPacketParams</code> (LoRa)</td>
+<td><code>00 08 00 FF 01 00</code></td>
+<td>Eight-symbol preamble, explicit header, 255-byte payload limit, CRC on, standard IQ. Before TX, the fourth byte is replaced with the payload length; it is restored to 255 before RX.</td>
+</tr>
+<tr>
+<td><code>SetBufferBaseAddress</code></td>
+<td><code>00 00</code></td>
+<td>TX and RX buffer base addresses are zero.</td>
+</tr>
+<tr>
+<td><code>SetDioIrqParams</code></td>
+<td><code>02 43 02 03 00 00 00 00</code></td>
+<td>Enable TxDone, RxDone, CrcErr, and Timeout (<code>0x0243</code>); route TxDone, RxDone, and Timeout (<code>0x0203</code>) to DIO1 only.</td>
+</tr>
+<tr>
+<td><code>SetRx</code></td>
+<td><code>FF FF FF</code></td>
+<td>Continuous reception.</td>
+</tr>
+<tr>
+<td><code>SetTx</code></td>
+<td><code>00 00 00</code></td>
+<td>No radio TX timeout; the driver enforces the caller's software timeout.</td>
+</tr>
+<tr>
+<td><code>ClearIrqStatus</code></td>
+<td><code>FF FF</code></td>
+<td>Clear all IRQ flags.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="board">Board</h2>
+<p>LoRa modules that expose SPI (NSS, SCK, MOSI, MISO), <strong>RESET</strong>, <strong>BUSY</strong>, and <strong>DIO1</strong> can be used with <strong><code>Sx1262</code></strong>. Use <strong>3.3 V</strong> logic and wiring per your module’s pinout.</p>
+<p>The sample below follows a <strong>Heltec Vision Master E213 (HT-VME213)</strong> style mapping on <strong>ESP32</strong> with <strong>SPI1</strong>. You can adapt the same pattern to any MCU with an SPI port and three free GPIOs.</p>
+<blockquote>
+<p><strong>Tip:</strong> You can add a module photo and a wiring diagram to this folder (for example <code>sensor.jpg</code> and a breadboard image) and reference them here, similar to <a href="https://github.com/nanoframework/nanoFramework.IoT.Device/tree/main/devices/Nrf24l01">devices/Nrf24l01</a>.</p>
+</blockquote>
+<h2 id="usage">Usage</h2>
+<h3 id="hardware-required">Hardware required</h3>
+<ul>
+<li>SX1262-based module (3.3 V)</li>
+<li>Host MCU with SPI (the sample targets <strong>ESP32</strong>)</li>
+<li>Jumper wires</li>
+</ul>
+<h3 id="connection-sample--esp32-spi1-ht-vme213-style">Connection (sample — ESP32 SPI1, HT-VME213 style)</h3>
+<ul>
+<li>VCC — 3.3 V (per module datasheet)</li>
+<li>GND — GND</li>
+<li>MOSI — SPI1 MOSI (GPIO <strong>10</strong> in the sample)</li>
+<li>MISO — SPI1 MISO (GPIO <strong>11</strong>)</li>
+<li>SCK — SPI1 clock (GPIO <strong>9</strong>)</li>
+<li>NSS / CS — SPI1 chip select (GPIO <strong>8</strong>)</li>
+<li>RESET — GPIO output (GPIO <strong>12</strong>)</li>
+<li>BUSY — GPIO input (GPIO <strong>13</strong>)</li>
+<li>DIO1 — GPIO input, IRQ (GPIO <strong>14</strong>)</li>
+</ul>
+<h3 id="code">Code</h3>
+<p><strong>Important:</strong> On <strong>ESP32</strong>, configure SPI pin functions before <strong><code>SpiDevice.Create</code></strong>, and add the <strong><code>nanoFramework.Hardware.Esp32</code></strong> NuGet package to your application (see <strong><code>samples/Sx1262Sample</code></strong>).</p>
+<pre><code class="lang-csharp">using System;
+using System.Device.Gpio;
+using System.Device.Spi;
+using System.Diagnostics;
+using System.Text;
+using System.Threading;
+
+using Iot.Device.LoRa;
+using Iot.Device.LoRa.Drivers.Sx1262;
+
+using nanoFramework.Hardware.Esp32;
+
+// Map SPI1 on ESP32 (GPIOs must match your board)
+Configuration.SetPinFunction(10, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(9, DeviceFunction.SPI1_CLOCK);
+Configuration.SetPinFunction(11, DeviceFunction.SPI1_MISO);
+
+SpiConnectionSettings settings = new SpiConnectionSettings(1, chipSelectLine: 8)
+{
+    ClockFrequency = 1_000_000,
+    Mode = SpiMode.Mode0,
+    DataBitLength = 8
+};
+
+using GpioController gpio = new GpioController();
+using SpiDevice spi = SpiDevice.Create(settings);
+
+// SPI device, reset, BUSY, DIO1; share gpio and do not dispose it from the driver when appropriate
+using (Sx1262 lora = new Sx1262(spi, resetPin: 12, busyPin: 13, dio1Pin: 14, gpioController: gpio, shouldDispose: false))
+{
+    lora.Reset();
+    lora.Initialize();
+
+    lora.PacketReceived += (sender, msg) =&gt;
+    {
+        string text = Encoding.UTF8.GetString(msg.Payload, 0, msg.Payload.Length);
+        Debug.WriteLine(&quot;RX: '&quot; + text + &quot;' RSSI=&quot; + msg.Rssi + &quot; dBm SNR=&quot; + msg.Snr + &quot; dB&quot;);
+    };
+
+    lora.StartPolling();
+
+    while (true)
+    {
+        string message = &quot;Hello from .NET nanoFramework: &quot; + DateTime.UtcNow;
+        Debug.WriteLine(message);
+        lora.Send(Encoding.UTF8.GetBytes(message), timeoutMs: 3000);
+        Thread.Sleep(10_000);
+    }
+}
+</code></pre>
+<p>For <strong>STM32</strong> and other targets, use your platform’s SPI preset pins and chip select; you do not need <strong><code>nanoFramework.Hardware.Esp32</code></strong>.</p>
+<p><strong>Usage notes</strong></p>
+<ul>
+<li>Call <strong><code>Reset()</code></strong> then <strong><code>Initialize()</code></strong> once before TX/RX.</li>
+<li><strong><code>Send</code></strong> must not be called from the <strong><code>PacketReceived</code></strong> callback (poll thread); send from the main loop or another worker thread.</li>
+<li>Concurrent <strong><code>Send</code></strong> calls are serialized, including RX polling restoration. If polling was active, it is restored even when transmission fails; any unfinished transmission is stopped first.</li>
+<li><strong><code>StartReceiving</code></strong> enters standby, restores the maximum RX payload length, and clears pending IRQ flags before starting continuous reception.</li>
+<li>Full error handling, cleanup, and <strong><code>StopPolling</code></strong> are in <strong><code>samples/Sx1262Sample/Program.cs</code></strong>.</li>
+</ul>
+<h3 id="result">Result</h3>
+<p>After deployment, use the debug console to see startup logs, transmitted lines, and received packets with RSSI/SNR. You can capture a screenshot and add <strong><code>RunningResult.jpg</code></strong> here, as in the <a href="https://github.com/nanoframework/nanoFramework.IoT.Device/tree/main/devices/Nrf24l01">Nrf24l01 sample</a>.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/LoRa/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
