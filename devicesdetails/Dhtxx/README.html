@@ -2,9 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-      <title>DHT10/DHT11/DHT12/DHT21/DHT22 - Digital-Output Relative Humidity &amp; Temperature Sensor Module | .NET nanoFramework Documentation </title>
+      <title>DHT10/DHT11/DHT12/DHT21/DHT22 - Temperature and Humidity Sensors | .NET nanoFramework Documentation </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="DHT10/DHT11/DHT12/DHT21/DHT22 - Digital-Output Relative Humidity &amp; Temperature Sensor Module | .NET nanoFramework Documentation ">
+      <meta name="title" content="DHT10/DHT11/DHT12/DHT21/DHT22 - Temperature and Humidity Sensors | .NET nanoFramework Documentation ">
       
       
       <link rel="icon" href="../../favicon.ico">
@@ -91,16 +91,14 @@
         </div>
 
         <article data-uid="">
-<h1 id="dht10dht11dht12dht21dht22---digital-output-relative-humidity--temperature-sensor-module">DHT10/DHT11/DHT12/DHT21/DHT22 - Digital-Output Relative Humidity &amp; Temperature Sensor Module</h1>
+<h1 id="dht10dht11dht12dht21dht22---temperature-and-humidity-sensors">DHT10/DHT11/DHT12/DHT21/DHT22 - Temperature and Humidity Sensors</h1>
 
-<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Dhtxx/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Dhtxx.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a>
-Learn about this binding's technologies in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a> and <a href="https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html">GPIO guide</a>.</p>
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Dhtxx/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Dhtxx.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
+<p>This .NET nanoFramework binding supports DHT10, DHT11, DHT12, DHT21 (AM2301), and DHT22 (AM2302) temperature and humidity sensors. See the <a href="https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html">GPIO</a> and <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C</a> guides for information on configuring your board.</p>
 <blockquote>
-<p><strong>IMPORTANT</strong> This sensor is very time sensitive. This implementation will only work on few boards. Do not use with ESP32.
-If you are working with an ESP32, to use any of the DHT with 1 wire protocol, please use the <a href="../Dhtxx.Esp32/README.html">Dhtxx.Esp32</a> version.</p>
+<p><strong>Compatibility:</strong> The GPIO single-wire protocol is very sensitive to timing. This binding has not been successfully tested on any STM32 devices and has not been tested on other boards. For ESP32 single-wire sensors, use the dedicated <a href="../Dhtxx.Esp32/README.html">Dhtxx.Esp32 binding</a>, which uses RMT.</p>
 </blockquote>
-<p>The DHT temperature and humidity sensors are very popular. This projects support DHT10, DHT11, DHT12, DHT21(AM2301), DHT22(AM2302).</p>
-<h2 id="documentation">Documentation</h2>
+<h2 id="sensors">Sensors</h2>
 <table>
 <thead>
 <tr>
@@ -156,183 +154,107 @@ If you are working with an ESP32, to use any of the DHT with 1 wire protocol, pl
 <tr>
 <td style="text-align: center;">Protocol</td>
 <td style="text-align: center;">I2C</td>
-<td style="text-align: center;">1-Wire</td>
-<td style="text-align: center;">I2C, 1-Wire</td>
-<td style="text-align: center;">1-Wire</td>
-<td style="text-align: center;">1-Wire</td>
+<td style="text-align: center;">Single-wire GPIO</td>
+<td style="text-align: center;">I2C, single-wire GPIO</td>
+<td style="text-align: center;">Single-wire GPIO</td>
+<td style="text-align: center;">Single-wire GPIO</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>DHT10</strong> <a href="http://www.aosong.com/userfiles/files/media/DHT10%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf">datasheet (Currently only Chinese)</a></li>
+<li><strong>DHT10</strong> <a href="http://www.aosong.com/userfiles/files/media/DHT10%E8%A7%84%E6%A0%BC%E4%B9%A6.pdf">datasheet (Chinese)</a></li>
 <li><strong>DHT11</strong> <a href="https://cdn.datasheetspdf.com/pdf-down/D/H/T/DHT11-Aosong.pdf">datasheet</a></li>
 <li><strong>DHT12</strong> <a href="https://cdn.datasheetspdf.com/pdf-down/D/H/T/DHT12-Aosong.pdf">datasheet</a></li>
 <li><strong>DHT21</strong> <a href="https://cdn.datasheetspdf.com/pdf-down/A/M/2/AM2301-Aosong.pdf">datasheet</a></li>
 <li><strong>DHT22</strong> <a href="https://cdn-shop.adafruit.com/datasheets/DHT22.pdf">datasheet</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Consult your board and sensor documentation for the pinout and supply voltage. Ensure the sensor's data and I2C signal levels are compatible with the board's GPIO voltage; do not connect 5 V signals to pins that are not 5 V tolerant.</p>
+<h3 id="single-wire-gpio">Single-wire GPIO</h3>
+<p>Connect the sensor's data pin to a GPIO pin, ground to the board's ground, and VCC to a suitable supply. Connect a pull-up resistor (typically 10 kΩ) between data and a GPIO-compatible supply voltage; some sensor modules already include one. Pin positions vary between sensors and modules.</p>
+<h3 id="i2c">I2C</h3>
+<p>For DHT10 and DHT12, connect SDA and SCL to the board's I2C data and clock pins, ground to ground, and VCC to a suitable supply. Use appropriate I2C pull-up resistors if they are not already present on the module or board. Select the bus and pins supported by your board and firmware.</p>
 <h2 id="usage">Usage</h2>
-<h3 id="1-wire-protocol">1-Wire Protocol</h3>
-<pre><code class="lang-csharp">// GPIO Pin
-using (Dht11 dht = new Dht11(26))
-{
-    var temperature = dht.Temperature;
-    var humidity = dht.Humidity;
-    // You can only display temperature and humidity if the read is successful otherwise, this will raise an exception as
-    // both temperature and humidity are NAN
-    if (dht.IsLastReadSuccessful)
-    {
-        Debug.WriteLine($&quot;Temperature: {temperature.DegreesCelsius} \u00B0C, Humidity: {humidity.Percent} %&quot;);
+<p>Install the <code>nanoFramework.Iot.Device.Dhtxx</code> NuGet package in your nanoFramework application.</p>
+<h3 id="single-wire-gpio-1">Single-wire GPIO</h3>
+<p>This example uses a DHT11. Replace the GPIO number with a suitable pin on your board, and select the class matching your sensor. DHT12, DHT21, and DHT22 also support the single-wire GPIO protocol in this binding.</p>
+<pre><code class="lang-csharp">using System.Diagnostics;
+using System.Threading;
+using Iot.Device.DHTxx;
 
-        // WeatherHelper supports more calculations, such as saturated vapor pressure, actual vapor pressure and absolute humidity.
-        Debug.WriteLine(
-            $&quot;Heat index: {WeatherHelper.CalculateHeatIndex(temperature, humidity).Celsius:0.#}\u00B0C&quot;);
-        Debug.WriteLine(
-            $&quot;Dew point: {WeatherHelper.CalculateDewPoint(temperature, humidity).Celsius:0.#}\u00B0C&quot;);
-    }
-    else
+int pin = 1; // Replace with your board's GPIO number.
+using (Dht11 dht = new Dht11(pin))
+{
+    while (true)
     {
-        Debug.WriteLine(&quot;Error reading DHT sensor&quot;);
+        var temperature = dht.Temperature;
+        bool temperatureReadSuccessful = dht.IsLastReadSuccessful;
+        var humidity = dht.Humidity;
+        if (temperatureReadSuccessful &amp;&amp; dht.IsLastReadSuccessful)
+        {
+            Debug.WriteLine($&quot;Temperature: {temperature.DegreesCelsius} °C, humidity: {humidity.Percent} %&quot;);
+        }
+        else
+        {
+            Debug.WriteLine(&quot;Error reading DHT sensor&quot;);
+        }
+
+        Thread.Sleep(2000);
     }
 }
 </code></pre>
-<p><strong>Note:</strong> <em>On the RPi with any of the DHT sensor, 1-Wire works using Raspian but not with Windows 10 IoT Core. The device has to switch the 1-wire pin between input and output and vice versa. It seems that Windows IoT Core OS can't switch the pin direction quick enough. There have been suggestions for using two pins; one for input and one for output. This solution has not been implemented here, but these are some handy links that may help setting that up:</em></p>
-<ul>
-<li><a href="https://github.com/ms-iot/samples/tree/develop/GpioOneWire">https://github.com/ms-iot/samples/tree/develop/GpioOneWire</a></li>
-<li>And on Hackster.io: <a href="https://www.hackster.io/porrey/go-native-c-with-the-dht22-a8e8eb">https://www.hackster.io/porrey/go-native-c-with-the-dht22-a8e8eb</a></li>
-</ul>
-<h3 id="i2c-protocol">I2C Protocol</h3>
-<p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
-<pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
-// when connecting to an ESP32 device, need to configure the I2C GPIOs
-// used for the bus
-Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
-Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
-</code></pre>
-<p>For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.</p>
-<p>Only DHT12 can use I2C protocol.</p>
-<pre><code class="lang-csharp">I2cConnectionSettings settings = new I2cConnectionSettings(1, DhtSensor.DefaultI2cAddressDht12);
-I2cDevice device = I2cDevice.Create(settings);
+<h3 id="i2c-1">I2C</h3>
+<p>Both DHT10 and DHT12 support I2C. This example uses a DHT12. For a DHT10, use <code>Dht10</code> and <code>Dht10.DefaultI2cAddress</code> instead, and follow the DHT10 guidance below. Set the bus number for your board.</p>
+<p>On ESP32, install the <code>nanoFramework.Hardware.Esp32</code> NuGet package and configure the I2C pins before creating the <code>I2cDevice</code>. For example, for I2C bus 1:</p>
+<pre><code class="lang-csharp">using nanoFramework.Hardware.Esp32;
 
+Configuration.SetPinFunction(Gpio.IO21, DeviceFunction.I2C1_DATA);
+Configuration.SetPinFunction(Gpio.IO22, DeviceFunction.I2C1_CLOCK);
+</code></pre>
+<p>Choose pins supported by your board. See the <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a> for details.</p>
+<pre><code class="lang-csharp">using System.Device.I2c;
+using System.Diagnostics;
+using System.Threading;
+using Iot.Device.DHTxx;
+
+I2cConnectionSettings settings = new I2cConnectionSettings(1, Dht12.DefaultI2cAddress);
+I2cDevice device = I2cDevice.Create(settings);
 using (Dht12 dht = new Dht12(device))
 {
-    var tempValue = dht.Temperature;
-    var humValue = dht.Humidity;
-    if (dht.IsLastReadSuccessful)
+    // Allow time for the first measurement.
+    Thread.Sleep(2000);
+    while (true)
     {
-        Debug.WriteLine($&quot;Temperature: {tempValue.Celsius:0.#}\u00B0C&quot;);
-        Debug.WriteLine($&quot;Relative humidity: {humValue:0.#}%&quot;);
+        var temperature = dht.Temperature;
+        bool temperatureReadSuccessful = dht.IsLastReadSuccessful;
+        var humidity = dht.Humidity;
+        if (temperatureReadSuccessful &amp;&amp; dht.IsLastReadSuccessful)
+        {
+            Debug.WriteLine($&quot;Temperature: {temperature.DegreesCelsius} °C, humidity: {humidity.Percent} %&quot;);
+        }
+        else
+        {
+            Debug.WriteLine(&quot;Error reading DHT sensor&quot;);
+        }
 
-        // WeatherHelper supports more calculations, such as saturated vapor pressure, actual vapor pressure and absolute humidity.
-        Debug.WriteLine(
-            $&quot;Heat index: {WeatherHelper.CalculateHeatIndex(tempValue, humValue).Celsius:0.#}\u00B0C&quot;);
-        Debug.WriteLine(
-            $&quot;Dew point: {WeatherHelper.CalculateDewPoint(tempValue, humValue).Celsius:0.#}\u00B0C&quot;);
-    }
-    else
-    {
-        Debug.WriteLine(&quot;Error reading DHT sensor&quot;);
+        Thread.Sleep(2000);
     }
 }
 </code></pre>
-<h2 id="reading-frequency-and-quality-measurement">Reading frequency and quality measurement</h2>
-<p>In the case of I2C or GPIO, any type of DHT needs a bit of time between 2 readings. DHT22 documentation refer to a sensing period of 2 seconds and a collecting period higher than 1.7 seconds.
-Measuring with higher frequency won't give you more accurate numbers. As you can see from the specifications, the accuracy depends on the sensor type, it goes from ±2 ℃ for the DHT11 to ±0.5 ℃ for the others.
-Even if the parity check can come clear, we do recommend to check that the data are in a normal range. For example of humidity is higher than 100%, then it means that measurement is wrong.
-This check has not been done in the binding itself, so you may consider adding a check on your application side.</p>
-<p>The DHT sensors are very sensitive, avoid too long cables, electromagnetic perturbations and compile the code as release not debug to increase the quality of measurement.</p>
-<h2 id="faq">FAQ</h2>
-<p><strong>I always get wrong measurements, what's happening?</strong></p>
-<p>Please check that the sensor is plugged correctly, make sure you are using the correct pin.</p>
-<p>Please check you are using the correct sensor, only DHT10 and DHT12 supports I2C. All others support only GPIO with 1 wire protocol. DHT12 supports both.</p>
-<p><strong>The data I measure are not correct, humidity seems ok but temperature is always weird, what's the problem?</strong></p>
-<p>Please check you are using the correct sensor. Refer to the top part of this page to check which sensor you have. Using a DHT11 instead of a DHT22 will give you a wrong temperature.</p>
-<p><strong>I am trying to get a temperature and humidity 5 times per seconds but I mainly get wrong measurements, why?</strong></p>
-<p>This is absolutely normal, you should check the measurements once every 2 seconds approximately. Don't try to get more measures than once every 2 seconds.</p>
-<p><strong>When reading the temperature and humidity and trying to write the data in the console, I get an exception, why?</strong></p>
-<p>You need to check first if the measurement has been successful. If the measurement hasn't been successful, the default values will be NaN and so you won't be able to convert the temperature or humidity and you'll get an exception. This is the correct way of first reading the sensor and then checking the reading was correct and finally using the temperature and humidity data:</p>
-<pre><code class="lang-csharp">var tempValue = dht.Temperature;
-var humValue = dht.Humidity;
-if (dht.IsLastReadSuccessful)
-{
-    Debug.WriteLine($&quot;Temperature: {tempValue.Celsius:0.#}\u00B0C&quot;);
-    Debug.WriteLine($&quot;Relative humidity: {humValue:0.#}%&quot;);
-}
+<p>For DHT10, each property read starts a separate measurement. When adapting the example, wait two seconds between the temperature and humidity reads as well as between loop iterations:</p>
+<pre><code class="lang-csharp">var temperature = dht.Temperature;
+bool temperatureReadSuccessful = dht.IsLastReadSuccessful;
+Thread.Sleep(2000);
+var humidity = dht.Humidity;
 </code></pre>
-<p><strong>I have a Raspberry Pi 4 and I get an exception when creating the DHT sensor</strong></p>
-<p>See this <a href="https://github.com/dotnet/iot/issues/1145">issue 1145</a>. We're actively trying to fix it automatically. You will have to force using either the Raspberry Pi 3 driver, either the LibGpiodDriver. This is how you can force using a specific drive, in this case the Raspberry Pi 3 one which will work:</p>
-<pre><code class="lang-csharp">GpioDriver driver = new RaspberryPi3Driver();
-var controller = new GpioController(PinNumberingScheme.Logical, driver);
-// This uses pin 4 in the logical schema so pin 7 in the physical schema
-var dht = new Dht11(4, gpioController: controller);
-</code></pre>
-<p><strong>My DHT sensor using 1 wire protocol is not working on my Raspberry Pi with Windows 10 IoT Core, what can I do?</strong></p>
-<p>On the RPi with any of the DHT sensor, 1-Wire works using Raspian but not with Windows 10 IoT Core. The device has to switch the 1-wire pin between input and output and vice versa. It seems that Windows IoT Core OS can't switch the pin direction quick enough. There have been suggestions for using two pins; one for input and one for output. This solution has not been implemented here, but these are some handy links that may help setting that up:_</p>
+<p>The two values come from separate measurements. For DHT10, <code>IsLastReadSuccessful</code> does not confirm that a measurement is complete: the binding sets it to <code>true</code> before reading and does not check the sensor's busy bit. Check values for plausibility before using them, but note that a plausible value alone does not guarantee a completed measurement.</p>
+<h2 id="reading-and-troubleshooting">Reading and troubleshooting</h2>
 <ul>
-<li><a href="https://github.com/ms-iot/samples/tree/develop/GpioOneWire">https://github.com/ms-iot/samples/tree/develop/GpioOneWire</a></li>
-<li>And on Hackster.io: <a href="https://www.hackster.io/porrey/go-native-c-with-the-dht22-a8e8eb">https://www.hackster.io/porrey/go-native-c-with-the-dht22-a8e8eb</a></li>
+<li>Wait approximately two seconds between readings; consult your sensor's datasheet for its measurement interval. Reading more often does not improve accuracy.</li>
+<li>Check <code>IsLastReadSuccessful</code> after each value is read, keeping the DHT10 limitation above in mind. A failed read should not be treated as a valid measurement. Also check that results are within a plausible range, such as 0–100% relative humidity.</li>
+<li>If readings fail or look incorrect, check the wiring, supply voltage, GPIO or I2C pins, pull-ups, and sensor class. Keep wires short and minimize electrical interference.</li>
+<li>The single-wire protocol requires precise timing. Try a Release build if GPIO readings are unreliable, but note the compatibility limitations above.</li>
 </ul>
-<p>Now if your sensor is an I2C sensor, it should just work perfectly on Windows 10 IoT Core.</p>
-<h2 id="example-of-dhtxx">Example of DHTxx</h2>
-<h3 id="hardware-required">Hardware Required</h3>
-<ul>
-<li>DHT10/DHT11/DHT12/DHT21/DHT22</li>
-<li>Male/Female Jumper Wires</li>
-</ul>
-<h3 id="circuit">Circuit</h3>
-<h4 id="1-wire-protocol-circuit">1-Wire Protocol Circuit</h4>
-<p>Simply connect your DHTxx data pin to GPIO26 (physical pin 37), the ground to the ground (physical pin 6) and the VCC to +5V (physical pin 2).</p>
-<p><img src="../../devicesimages/Dhtxx/dht22.png" alt="schema"></p>
-<p>Some sensors are already sold with the 10K resistor. Connect the GPIO26 to the <em>data</em> pin, its position can vary depending on the integrator.</p>
-<h4 id="i2c-protocol-circuit">I2C Protocol Circuit</h4>
-<p><img src="../../devicesimages/Dhtxx/DHT12_circuit_bb.png" alt="schematics"></p>
-<ul>
-<li>SCL - SCL</li>
-<li>SDA - SDA</li>
-<li>VCC - 5V</li>
-<li>GND - GND</li>
-</ul>
-<h3 id="code">Code</h3>
-<pre><code class="lang-csharp">// GPIO Pin
-using (Dht11 dht = new Dht11(26))
-{
-    var temperature = dht.Temperature;
-    var humidity = dht.Humidity;
-    // You can only display temperature and humidity if the read is successful otherwise, this will raise an exception as
-    // both temperature and humidity are NAN
-    if (dht.IsLastReadSuccessful)
-    {
-        Debug.WriteLine($&quot;Temperature: {temperature.DegreesCelsius} \u00B0C, Humidity: {humidity.Percent} %&quot;);
-
-        // WeatherHelper supports more calculations, such as saturated vapor pressure, actual vapor pressure and absolute humidity.
-        Debug.WriteLine(
-            $&quot;Heat index: {WeatherHelper.CalculateHeatIndex(temperature, humidity).Celsius:0.#}\u00B0C&quot;);
-        Debug.WriteLine(
-            $&quot;Dew point: {WeatherHelper.CalculateDewPoint(temperature, humidity).Celsius:0.#}\u00B0C&quot;);
-    }
-    else
-    {
-        Debug.WriteLine(&quot;Error reading DHT sensor&quot;);
-    }
-}
-</code></pre>
-<h3 id="sample-application-navigation">Sample application navigation</h3>
-<p>This sample application allows you to select either a DHT10 through I2C either any other supported DHT through GPIO:</p>
-<pre><code class="lang-text">Select the DHT sensor you want to use:
- 1. DHT10 on I2C
- 2. DHT11 on GPIO
- 3. DHT12 on GPIO
- 4. DHT21 on GPIO
- 5. DHT22 on GPIO
-</code></pre>
-<p>Just select the sensor you want to test and use by typing the number. For example, if you want to test a DHT22, type 5.</p>
-<p>Then, you are prompted to type the pin number in the logical schema:</p>
-<pre><code class="lang-text">Which pin do you want to use in the logical pin schema?
-</code></pre>
-<p>If you want to use the pin 26, then type 26 and enter. This will then create a DHT22 sensor attached to pin 26 and start the measurement.</p>
-<p>Please note that the few first measurements won't be correct, that's totally normal and related to the fact the sensor needs a bit of time to warm up and give data. Those sensors are very sensitive and too long wires, many perturbations, code compile as debug will increase the numbers of bad readings.</p>
-<h3 id="result">Result</h3>
-<p><img src="../../devicesimages/Dhtxx/dht22ex.jpg" alt="dht22 output"></p>
-<p>Note: reading this sensor is sensitive, if you can't read anything, make sure you have it correctly cabled. Also note you'll get better results when running in <code>Release</code> mode.</p>
 
 </article>
 
