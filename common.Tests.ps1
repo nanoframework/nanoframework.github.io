@@ -46,7 +46,7 @@ Describe 'Documentation solution cleanup' {
         $LASTEXITCODE | Should -Be 0
         ($remaining -join "`n") | Should -Match 'src[\\/]Library\.csproj'
         ($remaining -join "`n") | Should -Match 'SamplesHelper[\\/]Helper\.csproj'
-        ($remaining -join "`n") | Should -Not -Match '(^|[\\/])(samples?|tests?)[\\/]'
+        ($remaining -join "`n") | Should -Not -Match '(?m)(^|[\\/])(samples?|tests?)[\\/]'
     }
 
     It 'preserves the sample-only cleanup policy for other class libraries' {

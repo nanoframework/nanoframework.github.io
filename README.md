@@ -24,9 +24,9 @@ The pipeline imports device Markdown from `nanoFramework.IoT.Device`, then runs 
 
 Edit the overview text above `<!-- devices-list -->` in `devicesdetails/index.md`; the content below that marker is generated. Device descriptions and category badges are maintained in the bindings repository.
 
-The Pester 5 test suites validate the generated documentation and solution cleanup. Install Pester 5 with `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser`, then run `Invoke-Pester .\Generate-DeviceDocumentation.Tests.ps1`.
+The Pester test suites require Pester 5 or later and validate the generated documentation and solution cleanup. Install it with `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser`. On Windows, the bundled Pester 3.4.0 can cause a publisher conflict; after verifying the PowerShell Gallery publisher, use `Install-Module Pester -MinimumVersion 5.0 -Scope CurrentUser -Force -SkipPublisherCheck` for a side-by-side installation. In a fresh PowerShell session, run `Import-Module Pester -MinimumVersion 5.0`, then `Invoke-Pester .\Generate-DeviceDocumentation.Tests.ps1`.
 
-The documentation pipeline removes sample and test projects from IoT binding solutions before compiling the API reference; the binding libraries remain in the build. Other class-library solutions retain their existing sample-only cleanup policy. Run the solution-cleanup tests with `Invoke-Pester .\common.Tests.ps1`.
+The documentation pipeline removes sample and test projects from IoT binding solutions before compiling the API reference; the binding libraries remain in the build. Other class-library solutions retain their existing sample-only cleanup policy. Run the solution-cleanup tests with `Invoke-Pester .\common.Tests.ps1`; they require .NET SDK 9.0.200 or later for `.slnx` support.
 
 ## Samples documentation
 
