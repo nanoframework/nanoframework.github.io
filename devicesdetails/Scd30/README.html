@@ -101,6 +101,57 @@
 <ul>
 <li>For this implementation the official <a href="https://sensirion.com/media/documents/4EAF6AF8/61652C3C/Sensirion_CO2_Sensors_SCD30_Datasheet.pdf">datasheet</a> and <a href="https://sensirion.com/media/documents/D7CEEF4A/6165372F/Sensirion_CO2_Sensors_SCD30_Interface_Description.pdf">interface description</a> have been used.</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example using the SCD30's TTL UART Modbus interface:</p>
+<table>
+<thead>
+<tr>
+<th>Sensor connection</th>
+<th>Pycom WiPy (ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VIN</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Supply GND and board GND</td>
+<td>Supply GND and board GND</td>
+<td>Supply GND and board GND</td>
+</tr>
+<tr>
+<td>TX/SCL (sensor output)</td>
+<td>P6 / GPIO27 (MCU RX)</td>
+<td>GP1 (pin 2, MCU RX)</td>
+<td>PD2 (MCU RX)</td>
+</tr>
+<tr>
+<td>RX/SDA (sensor input)</td>
+<td>P5 / GPIO5 (MCU TX)</td>
+<td>GP0 (pin 1, MCU TX)</td>
+<td>PC12 (MCU TX)</td>
+</tr>
+<tr>
+<td>SEL</td>
+<td>3.3 V, not 5 V</td>
+<td>3.3 V, not 5 V</td>
+<td>3.3 V, not 5 V</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM3</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>SEL high selects UART Modbus. The UART signals are 3.3 V logic; do not add an RS-232 voltage interface. Use a supply rated for the sensor current and check connector orientation. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port.</p>
 <h2 id="usage-for-the-modbus-interface">Usage for the Modbus interface</h2>
 <p><strong>Important</strong>: make sure you properly setup the UART pins for ESP32 before creating the <code>SerialPort</code>. For this, make sure you install the <code>nanoFramework.Hardware.Esp32</code> NuGet and use the <code>Configuration</code> class to configure the pins:</p>
 <pre><code class="lang-csharp">Configuration.SetPinFunction(5, DeviceFunction.COM3_TX);
@@ -133,6 +184,12 @@ Measurement: Co2Concentration=400.8741 ppm, Temperature=27.10421752 °C, Relativ
 on the SCD30. However, the measurements never worked.</p>
 <p>Instead, connecting the 5v to the <code>vin</code> and the 3v3 to <code>sel</code> made the SCD30 work as expected. The <code>sel</code> must be pulled high to enable the Modbus interface.</p>
 <p><strong>DO NOT CONNECT 5V TO <code>sel</code>, it is only tolerant up to 4v so you must use a voltage divider if you do not have 3v3 available</strong></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Scd30.html">Iot.Device.Scd30 namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Scd30.Entities.html">Iot.Device.Scd30.Entities namespace</a></li>
+</ul>
 
 </article>
 

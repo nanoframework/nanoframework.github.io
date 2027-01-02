@@ -94,7 +94,10 @@
 <h1 id="ws28xxws2812bws2815bws2808sk6812neo-pixel-using-spi---led-drivers">Ws28xx/WS2812B/WS2815B/WS2808/SK6812/Neo pixel using SPI - LED drivers</h1>
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Ws28xx/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Ws28xx.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
-<p>This binding allows you to update the RGB LEDs on Ws28xx and based strips and matrices.</p>
+<p>This binding uses SPI to generate the data signal for compatible addressable LED strips and matrices. For an ESP32-specific alternative using RMT, see <a href="../Ws28xx.Esp32/README.html">Ws28xx.Esp32</a>.</p>
+<blockquote>
+<p><strong>WS2808 limitation:</strong> The SPI <code>Ws2808</code> implementation currently sends raw RGB bytes without the required pulse encoding and reset interval. Do not use it to drive WS2808 LEDs. On ESP32, use the <a href="../Ws28xx.Esp32/README.html">RMT-based WS2808 driver</a> instead.</p>
+</blockquote>
 <p>Learn how to connect and exchange data with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html">SPI guide</a>.</p>
 <p>To see how to use the binding in code, see the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Ws28xx/samples/Program.cs">sample</a>.</p>
 <h2 id="documentation">Documentation</h2>
@@ -109,26 +112,64 @@
 <h2 id="board">Board</h2>
 <h3 id="ws2812b">WS2812B</h3>
 <p><img src="../../devicesimages/Ws28xx/WS2812B.png" alt="image"></p>
+<h2 id="wiring">Wiring</h2>
+<p>The following wiring is for a WS2812B strip and the ESP32 SPI bus used in the example:</p>
+<table>
+<thead>
+<tr>
+<th>LED strip connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DIN (data input), via suitable logic-level shifter</td>
+<td>GPIO23 (MOSI)</td>
+<td>GP19 (pin 25, MOSI)</td>
+<td>PE6 (MOSI)</td>
+</tr>
+<tr>
+<td>5V / VCC</td>
+<td>Rated regulated 5 V supply</td>
+<td>Rated regulated 5 V supply</td>
+<td>Rated regulated 5 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>2</td>
+<td>1 (SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Connect to the strip's <strong>input</strong> end, following its direction arrows. Do not connect MOSI to DOUT. The LEDs do not use SPI clock, MISO, or chip select; leave these signals disconnected from the strip. The example still configures the ESP32 SPI clock and MISO pins for the SPI peripheral.</p>
+<p>Check the voltage and wiring requirements for your exact strip; other supported models can require a different supply voltage. Do not power a strip from a GPIO pin. Use a common ground with an external supply, and do not connect its 5 V output to an ESP32 GPIO. If the strip requires a higher data voltage than the board provides, use a logic-level shifter suitable for the LED data rate. See the <a href="https://learn.adafruit.com/adafruit-neopixel-uberguide">NeoPixel guide</a> for power sizing and recommended data-line resistors and supply capacitors.</p>
 <h2 id="usage">Usage</h2>
-<pre><code class="lang-csharp">using System;
-using System.Collections.Generic;
-using System.Device.Spi;
+<p>Install <code>nanoFramework.Iot.Device.Ws28xx</code> and, for the ESP32 pin configuration below, <code>nanoFramework.Hardware.Esp32</code>. On STM32, Raspberry Pi Pico and other non-ESP32 boards, the ESP32 package and pin configuration are not needed: omit the ESP32 namespace import and <code>Configuration.SetPinFunction</code> calls, and use the SPI pins and bus number assigned by your board's firmware. This SPI bus should be dedicated to the LEDs, since they have no chip select to ignore other transfers.</p>
+<pre><code class="lang-csharp">using System.Device.Spi;
 using System.Drawing;
-using Iot.Device.Graphics;
+using System.Threading;
 using Iot.Device.Ws28xx;
+using nanoFramework.Hardware.Esp32;
 
 // Configure the count of pixels
 const int Count = 8;
-Console.Clear();
 
 // Must specify pin functions on ESP32
 Configuration.SetPinFunction(23, DeviceFunction.SPI2_MOSI);
 Configuration.SetPinFunction(19, DeviceFunction.SPI2_MISO);
 Configuration.SetPinFunction(18, DeviceFunction.SPI2_CLOCK);
-Configuration.SetPinFunction(22, DeviceFunction.ADC1_CH10);
 
-// Using VSPI on bus 2 for ESP32 and pin 22 for chipselect
-SpiConnectionSettings settings = new(2, 22)
+// No chip select is used by the LED strip.
+SpiConnectionSettings settings = new SpiConnectionSettings(2, -1)
 {
     ClockFrequency = 2_400_000,
     Mode = SpiMode.Mode0,
@@ -136,13 +177,12 @@ SpiConnectionSettings settings = new(2, 22)
 };
 using SpiDevice spi = SpiDevice.Create(settings);
 
-Ws28xx neo = new Ws2808(spi, count);
-//Ws28xx neo = new Ws2812b(spi, Count);
+Ws28xx neo = new Ws2812b(spi, Count);
 
 while (true)
 {
     Rainbow(neo, Count);
-    System.Threading.Thread.Sleep(100);
+    Thread.Sleep(100);
 }
 
 void Rainbow(Ws28xx neo, int count, int iterations = 1)
@@ -156,9 +196,34 @@ void Rainbow(Ws28xx neo, int count, int iterations = 1)
         }
 
         neo.Update();
+        Thread.Sleep(20);
+    }
+}
+
+Color Wheel(int position)
+{
+    if (position &lt; 85)
+    {
+        return Color.FromArgb(position * 3, 255 - position * 3, 0);
+    }
+    else if (position &lt; 170)
+    {
+        position -= 85;
+        return Color.FromArgb(255 - position * 3, 0, position * 3);
+    }
+    else
+    {
+        position -= 170;
+        return Color.FromArgb(0, position * 3, 255 - position * 3);
     }
 }
 </code></pre>
+<p>Use the driver class matching your LEDs. Changes to <code>neo.Image</code> are sent to the strip only when <code>neo.Update()</code> is called.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ws28xx.html">Iot.Device.Ws28xx namespace</a></li>
+</ul>
 
 </article>
 

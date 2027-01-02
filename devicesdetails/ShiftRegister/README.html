@@ -103,6 +103,57 @@
 <p>The following image is of the larger MBI5027 16-bit shift register:</p>
 <p><img src="https://user-images.githubusercontent.com/2608468/89208974-4216cd00-d572-11ea-98eb-14a9a9b4614f.png" alt="MBI5027"></p>
 <p>The <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/ShiftRegister/samples">sample</a> demonstrates how to use the shift register in some basic ways.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example GPIO wiring for a SN74HC595 powered at 3.3 V:</p>
+<table>
+<thead>
+<tr>
+<th>Register connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SER/SDI (pin 14)</td>
+<td>GPIO23</td>
+<td>GP10 (pin 14)</td>
+<td>PA0</td>
+</tr>
+<tr>
+<td>SRCLK (pin 11)</td>
+<td>GPIO22</td>
+<td>GP11 (pin 15)</td>
+<td>PA1</td>
+</tr>
+<tr>
+<td>RCLK/latch (pin 12)</td>
+<td>GPIO21</td>
+<td>GP12 (pin 16)</td>
+<td>PA4</td>
+</tr>
+<tr>
+<td>VCC (pin 16)</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND (pin 8), active-low OE (pin 13)</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>Active-low SRCLR (pin 10)</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+</tbody>
+</table>
+<p>Add supply decoupling and one current-limiting resistor per LED; respect both individual-output and total-chip current limits. Use a custom pin mapping rather than assuming <code>Minimal</code> matches these examples. Other register types have different supply/pin requirements. For SPI, use the firmware's MOSI/SCK and the binding's latch/CS arrangement; <a href="../Sn74hc595/README.html">SN74HC595 wiring</a> gives the chip-specific details.</p>
 <h2 id="using-gpio">Using GPIO</h2>
 <p>The binding can use <code>GpioController</code> pins to control the shift register. It uses <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/ShiftRegister/ShiftRegister.Shared/ShiftRegisterPinMapping.cs">ShiftRegisterPinMapping</a> to describe the pins that will be used.</p>
 <p>The following example code demonstrates how to use a shift register with GPIO.</p>
@@ -134,8 +185,8 @@ Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
 Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 // Make sure as well you are using the right chip select
 </code></pre>
-<p>For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.</p>
-<p>The bindings can use a <code>SpiDevice</code> to control the shift register. The shift register timing maps to the SPI protocol, enabling SPI to be used. The wiring from is straightforward, from <a href="https://pinout.xyz/pinout/spi">SPI pins</a> to the shift register: SDI (MOSI) -&gt; SDI; SCLK -&gt; CLK; CEO -&gt; LE.</p>
+<p>On STM32, Pico and other non-ESP32 boards, omit the ESP32 hardware package/import and <code>Configuration.SetPinFunction</code> calls. Use the firmware-assigned SPI pins and bus, and select an appropriate latch/chip-select GPIO.</p>
+<p>The bindings can use a <code>SpiDevice</code> to control the shift register. The shift register timing maps to the SPI protocol, enabling SPI to be used. See the nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html">SPI guide</a>: MOSI -&gt; SDI; SCK -&gt; shift clock; chip select -&gt; latch, as required by the binding.</p>
 <p>Note: The SPI protocol has terms with <a href="https://hackaday.com/2020/06/29/updating-the-language-of-spi-pin-labels-to-remove-casual-references-to-slavery/">casual references to slavery</a>. We're doing our part to avoid them.</p>
 <p>The following example code demonstrates how to use a shift register with SPI.</p>
 <pre><code class="lang-csharp">// assuming an 8-bit shift register
@@ -204,6 +255,11 @@ foreach (var b in bytes)
 <li>MBI5168 data sheet: <a href="http://archive.fairchip.com/pdf/MACROBLOCK/MBI5168.pdf">http://archive.fairchip.com/pdf/MACROBLOCK/MBI5168.pdf</a></li>
 <li>Tutorial: <a href="https://www.youtube.com/watch?v=6fVbJbNPrEU">https://www.youtube.com/watch?v=6fVbJbNPrEU</a></li>
 <li>Tutorial: <a href="https://www.youtube.com/watch?v=G1SzTGZ2l1c">https://www.youtube.com/watch?v=G1SzTGZ2l1c</a></li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Multiplexing.html">Iot.Device.Multiplexing namespace</a></li>
 </ul>
 
 </article>

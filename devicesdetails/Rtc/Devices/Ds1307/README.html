@@ -96,6 +96,58 @@
 <p>The DS1307 serial real-time clock (RTC) is a lowpower, full binary-coded decimal (BCD) clock/calendar plus 56 bytes of NV SRAM. Address and data are transferred serially through an I2C, bidirectional bus.</p>
 <h2 id="sensor-image">Sensor Image</h2>
 <p><img src="../../../../devicesimages/Rtc/Devices/Ds1307/sensor.jpg" alt="sensor"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a <strong>5 V DS1307 module</strong>, with a bidirectional I2C level shifter:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module VCC and shifter HV</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>Shifter LV</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>Common GND</td>
+<td>Board, module, shifter and supply GND</td>
+<td>Board, module, shifter and supply GND</td>
+<td>Board, module, shifter and supply GND</td>
+</tr>
+<tr>
+<td>SDA via shifter</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL via shifter</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Use pull-ups to 3.3 V on the LV side and 5 V on the HV side. Do not connect a module's 5 V pull-ups directly to these GPIOs. The module must include the required crystal; use a backup battery compatible with its charging circuit (never charge a non-rechargeable cell). On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////

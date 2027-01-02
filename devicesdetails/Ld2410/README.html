@@ -106,6 +106,51 @@ Learn how to configure serial communication with this device in the .NET nanoFra
 <hr>
 <p><img src="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Ld2410/Ld2410B.webp" alt="Radar Module"></p>
 <hr>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an HLK-LD2410B module with 3.3 V UART logic:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Supply GND and board GND</td>
+<td>Supply GND and board GND</td>
+<td>Supply GND and board GND</td>
+</tr>
+<tr>
+<td>TX (module output)</td>
+<td>GPIO32 (MCU RX)</td>
+<td>GP1 (pin 2, MCU RX)</td>
+<td>PD2 (MCU RX)</td>
+</tr>
+<tr>
+<td>RX (module input)</td>
+<td>GPIO33 (MCU TX)</td>
+<td>GP0 (pin 1, MCU TX)</td>
+<td>PC12 (MCU TX)</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM2</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>Check the exact LD2410 variant's connector pinout and supply-current requirement. OUT is an optional presence indication and is not needed by this UART binding. On ESP32, configure GPIO32 as <code>COM2_RX</code> and GPIO33 as <code>COM2_TX</code> before opening the port. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port; change the constructor's port name accordingly.</p>
 <h2 id="usage">Usage</h2>
 <p>Initialize the radar module:</p>
 <pre><code class="lang-csharp">var radar = new Radar(&quot;COM2&quot;);
@@ -147,6 +192,12 @@ radar.ExitConfigurationMode();
 <p>To change the configuration on the radar, make the changes directly to <code>Radar.Configuration</code> and then call <code>Radar.CommitConfigurations()</code> to store them on the radar module.</p>
 <p>The radar module can be restored to factory settings using <code>Radar.RestoreFactorySettings()</code> and restarted (power-cycled) using <code>Radar.Restart()</code>.</p>
 <p>For more information on what this radar can do, please refer to the documentation listed above.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ld2410.html">Iot.Device.Ld2410 namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Ld2410.Reporting.html">Iot.Device.Ld2410.Reporting namespace</a></li>
+</ul>
 
 </article>
 

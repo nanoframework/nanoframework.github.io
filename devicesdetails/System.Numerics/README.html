@@ -94,10 +94,29 @@
 <h1 id="systemnumerics">System.Numerics</h1>
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.System.Numerics/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Numerics.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
-<p>System.Numerics for .NET nanoFramework implementation.</p>
-<blockquote>
-<p>Note: Matrix 4x4 and Plane are not implemented.</p>
-</blockquote>
+<p>This library provides <code>Vector2</code>, <code>Vector3</code>, <code>Vector4</code>, <code>Quaternion</code> and <code>Matrix3x2</code> for .NET nanoFramework. Use them for vector arithmetic, sensor orientation and two-dimensional transformations without depending on desktop .NET.</p>
+<h2 id="usage">Usage</h2>
+<p>Install <code>nanoFramework.System.Numerics</code> in your .NET nanoFramework application. Place the imports at the top of your source file and the remaining statements inside <code>Main</code> or another method.</p>
+<pre><code class="lang-csharp">using System.Diagnostics;
+using System.Numerics;
+
+Vector3 measurement = new Vector3(3.0, 4.0, 0.0);
+double magnitude = measurement.Length();
+Vector3 direction = Vector3.Normalize(measurement);
+double projection = Vector3.Dot(measurement, Vector3.UnitX);
+
+Debug.WriteLine($&quot;Magnitude: {magnitude}&quot;); // 5
+Debug.WriteLine($&quot;Direction: {direction.X}, {direction.Y}, {direction.Z}&quot;);
+Debug.WriteLine($&quot;X-axis projection: {projection}&quot;); // 3
+</code></pre>
+<p>The normalized direction is approximately <code>(0.6, 0.8, 0.0)</code>. For sensor data, keep the same physical units for all components.</p>
+<h2 id="compatibility-notes">Compatibility notes</h2>
+<ul>
+<li>Components use <code>double</code>, not the <code>float</code> components used by desktop <code>System.Numerics</code>.</li>
+<li>Do not normalize a zero-length vector; check <code>LengthSquared()</code> first when measurements can be zero.</li>
+<li><code>Matrix4x4</code> and <code>Plane</code> are not included in the built library, even though their source files are present in this folder.</li>
+<li>This is a managed compatibility library, not a guarantee of desktop SIMD acceleration or complete desktop API coverage.</li>
+</ul>
 
 </article>
 

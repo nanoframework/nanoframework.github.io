@@ -152,6 +152,45 @@
 </tr>
 </tbody>
 </table>
+<h2 id="wiring">Wiring</h2>
+<p>The M5StickS3's PMIC is already wired on its internal bus:</p>
+<table>
+<thead>
+<tr>
+<th>PMIC interface</th>
+<th>M5StickS3 (ESP32-S3)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO47</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO48</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus / speed</td>
+<td>1 / 100 kHz</td>
+<td>1 / 100 kHz</td>
+<td>1 / 100 kHz</td>
+</tr>
+<tr>
+<td>Power, battery and ground</td>
+<td>Internal connections; use the board's documented power inputs</td>
+<td>External module: documented power/battery circuit and shared GND</td>
+<td>External module: documented power/battery circuit and shared GND</td>
+</tr>
+</tbody>
+</table>
+<p>No external PMIC wiring is needed. Do not use this control-bus table as a bare-chip charger schematic or rewire internal power gates. For a documented external module on STM32 or Pico, verify its supplies, protection/charging circuit and MCU-safe pull-ups, omit ESP32-specific imports/configuration, and use the firmware's I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: on the M5StickS3 the M5PM1 is on the internal I2C bus (SDA = GPIO47, SCL = GPIO48). Configure those pins before creating the <code>I2cDevice</code>.</p>
 <pre><code class="lang-csharp">using Iot.Device.M5Pm1;
@@ -200,6 +239,11 @@ power.WriteGpio(Pin.Gpio2, PinValue.High);
 power.SetGpioMode(Pin.Gpio0, PinMode.Input);
 PinValue level = power.ReadGpio(Pin.Gpio0);
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.M5Pm1.html">Iot.Device.M5Pm1 namespace</a></li>
+</ul>
 
 </article>
 

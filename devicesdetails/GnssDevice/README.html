@@ -100,6 +100,45 @@
 <p>This bindings implement a large part of <a href="https://en.wikipedia.org/wiki/NMEA_0183">NMEA 0183</a> and a way to extend the processed elements.</p>
 <p>The <code>Location</code>class is also aligned with the <a href="https://learn.microsoft.com/en-us/dotnet/maui/platform-integration/device/geolocation?view=net-maui-8.0&amp;tabs=windows">MAUI class</a> <code>Location</code>. There is not a one to one match as .NET nanoFramework is using UnitsNet for the Course (with Angle) and Speed (with Speed).</p>
 <h2 id="connections">Connections</h2>
+<p>Example for a GNSS module with a 3.3 V-compatible TTL UART:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32-S3 DevKitC-1</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TX (module output)</td>
+<td>GPIO9 (MCU RX)</td>
+<td>GP1 (pin 2, MCU RX)</td>
+<td>PD2 (MCU RX)</td>
+</tr>
+<tr>
+<td>RX (module input)</td>
+<td>GPIO8 (MCU TX)</td>
+<td>GP0 (pin 1, MCU TX)</td>
+<td>PC12 (MCU TX)</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Module supply and board GND</td>
+<td>Module supply and board GND</td>
+<td>Module supply and board GND</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM2</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>The ESP32-S3 example uses the sample's COM2 pins. Do not copy GPIO8/9 to a classic ESP32, where they are normally connected to flash.</p>
+<p>Power the module at its specified voltage, check antenna requirements, and translate UART signals if they exceed MCU limits. Do not connect an RS-232 output directly to TTL GPIOs. On Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's UART pins and COM port. Change the port name in the example to match the selected column.</p>
 <p>There are only 4 wires required:</p>
 <table>
 <thead>
@@ -130,7 +169,7 @@
 <p>It is important to check which voltage is required for your module.</p>
 <h2 id="usage-of-generic-gnss-serial-module">Usage of Generic GNSS Serial Module</h2>
 <pre><code class="lang-csharp">// Some modules like ESP32 requires to setup serial pins
-// Configure GPIOs 16 and 17 to be used in UART2 (that's refered as COM3)
+// Configure the ESP32 UART pins from the table above.
 Configuration.SetPinFunction(9, DeviceFunction.COM2_RX);
 Configuration.SetPinFunction(8, DeviceFunction.COM2_TX);
 
@@ -281,6 +320,11 @@ gnssDevice.UnparsedMessage += UnparsedMessage;
 </code></pre>
 <h2 id="extensibility-with-the-gnssdevice">Extensibility with the GnssDevice</h2>
 <p>The <code>GnssDevice</code> abstract class already incorporate quite some logic. The <code>GenericSerialGnssDevice</code> is using it and is a great example of extensibility. <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/GnssDevice/GenericSerialGnssDevice.cs">Check the code</a>.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Common.GnssDevice.html">Iot.Device.Common.GnssDevice namespace</a></li>
+</ul>
 
 </article>
 

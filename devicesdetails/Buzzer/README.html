@@ -99,6 +99,39 @@
 <p>Piezo buzzers with three pins supported as well as piezo buzzers with two pins.</p>
 <h2 id="device-family">Device Family</h2>
 <p>This binding was tested on two types of piezo buzzers. First type of buzzer has two pins <em>vcc</em> and <em>gnd</em>. Second type of buzzers has addition <em>signal</em> pin.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a passive buzzer module with a <strong>3.3 V-compatible control input</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal/PWM</td>
+<td>GPIO21</td>
+<td>GP16 (pin 21, PWM slice 0 A)</td>
+<td>PB7 (TIM4 CH2)</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+</tr>
+<tr>
+<td>VCC</td>
+<td>Module's rated supply</td>
+<td>Module's rated supply</td>
+<td>Module's rated supply</td>
+</tr>
+</tbody>
+</table>
+<p>Use a module or transistor driver when buzzer current exceeds GPIO limits. A small two-terminal piezo can be connected through a suitable series resistor only if its loading is safe for the GPIO; magnetic buzzers need an appropriate driver and inductive protection. Active buzzers usually cannot reproduce arbitrary pitches. Update the pin/PWM channel for your board. Pico/STM32 do not need ESP32-specific imports/configuration; use the firmware-supported PWM pin and timer/channel.</p>
 <h2 id="usage">Usage</h2>
 <p>The  <code>Buzzer</code>  class can use either software or hardware PWM. This is done fully transparently by the initialization.</p>
 <p>If you want to use the software PWM, you have to call the constructor that takes in one integer: <code>public Buzzer(int pinNumber)</code>.</p>
@@ -137,8 +170,8 @@ Or you could start tone playing, perform some operation and then stop tone playi
 <h2 id="example-of-alphabet-song-played-using-buzzer">Example of Alphabet song played using Buzzer</h2>
 <h3 id="schematic">Schematic</h3>
 <p>You have 2 types of buzzers. Those with 2 pins only and those with 3 pins.
-For buzzer with 3 pins: simply connect <em>signal</em> pin of buzzer to commutation pin (any valid GPIO), <em>vcc</em> pin to <em>+5v</em>, <em>gnd</em> pin to ground. For buzzer with 2 pins: connect <em>vcc</em> pin of buzzer to commutation pin (any valid GPIO) and <em>gnd</em> to ground.</p>
-<p>You could use any types of buzzers in any order. No changes to code are required.</p>
+For a three-pin module, connect its 3.3 V-compatible <em>signal</em> input to the selected PWM GPIO, <em>vcc</em> to the module's rated supply and <em>gnd</em> to shared ground. For a two-pin buzzer, use a suitable driver unless its electrical loading is explicitly safe for direct GPIO drive; see the wiring precautions above. The picture is illustrative and does not establish voltage/current compatibility.</p>
+<p>Use a passive buzzer for variable-pitch melodies; active buzzers generate their own fixed tone.</p>
 <p><img src="../../devicesimages/Buzzer/Buzzer.Samples.wiring.png" alt="schema"></p>
 <h3 id="code">Code</h3>
 <p>This sample contains a wrapper on a Buzzer called <code>MelodyPlayer</code>.</p>
@@ -181,6 +214,11 @@ player1.Play(AlphabetSong, 100);
 <p>This approach allows playing two melodies independently however example above plays a single melody in the same time using two different buzzers.</p>
 <h4 id="alphabet-song">Alphabet song</h4>
 <p>Presented sample plays Alphabet song using two buzzers. The song is hardcoded in a <code>Buzzer.Sample.cs</code> file as a sequence of MelodyElements. Read more about Alphabet song on <a href="https://en.wikipedia.org/wiki/Alphabet_song">Wikipedia</a></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Buzzer.html">Iot.Device.Buzzer namespace</a></li>
+</ul>
 
 </article>
 

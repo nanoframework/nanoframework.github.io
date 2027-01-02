@@ -103,6 +103,45 @@
 <h3 id="device-family">Device family</h3>
 <p>You can find this display as <a href="http://wiki.seeedstudio.com/Grove-4-Digit_Display/">Grove</a> elements as well as very cheap with no brand. A search on your favorite online shop will give you lots of options. Those simple displays are used a lot for simple clock for example.</p>
 <p>Testing was performed with a <a href="https://www.amazon.com/dp/B01DKISMXK?psc=1&amp;ref=ppx_yo2_dt_b_product_details">HiLetgo part</a>.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a TM1637 display module with verified 3.3 V-compatible power and logic:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>CLK</td>
+<td>GPIO23</td>
+<td>GP10 (pin 14)</td>
+<td>PA0</td>
+</tr>
+<tr>
+<td>DIO</td>
+<td>GPIO22</td>
+<td>GP11 (pin 15)</td>
+<td>PA1</td>
+</tr>
+</tbody>
+</table>
+<p>TM1637 uses its own GPIO-driven protocol, not I2C; DIO is bidirectional. Many 5 V modules pull CLK/DIO up to 5 V, so use appropriate level shifting unless the complete module is specified for 3.3 V operation. Update the constructor's clock/data pins to match.</p>
 <h2 id="usage">Usage</h2>
 <p>You need to create a <code>Tm1637</code> class with 2 pins, the clock one and the data one.</p>
 <pre><code class="lang-csharp">Tm1637 tm1637 = new Tm1637(4, 0);
@@ -164,6 +203,11 @@ tm1637.Display(rawData);
 <pre><code class="lang-csharp">tm1637.CharacterOrder = new byte[] { 2, 1, 0, 5, 4, 3 };
 </code></pre>
 <p>Make sure you have a length of 6 and all numbers from 0 to 5.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Tm1637.html">Iot.Device.Tm1637 namespace</a></li>
+</ul>
 
 </article>
 

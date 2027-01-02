@@ -107,36 +107,111 @@
 <li><strong>5V</strong> powers the RF transmitter output stage (antenna driver).</li>
 </ul>
 <p>Without 5V connected, SPI communication will work (EEPROM reads, firmware version queries), but the antenna will not generate a strong enough RF field to power or communicate with cards.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a PN5180 module exposing separate 3.3 V logic and 5 V RF supply inputs:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MOSI</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>GPIO19</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>SCK</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>NSS (GPIO-controlled)</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>BUSY</td>
+<td>GPIO32</td>
+<td>GP20 (pin 26)</td>
+<td>PD3</td>
+</tr>
+<tr>
+<td>RESET</td>
+<td>GPIO27</td>
+<td>GP21 (pin 27)</td>
+<td>PD4</td>
+</tr>
+<tr>
+<td>Logic supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>RF supply</td>
+<td>Regulated 5 V</td>
+<td>Regulated 5 V</td>
+<td>Regulated 5 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Both supply grounds and board GND</td>
+<td>Both supply grounds and board GND</td>
+<td>Both supply grounds and board GND</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Check the module schematic: some boards regulate supplies internally and must not have their regulator output driven externally. Keep SPI/GPIO levels at 3.3 V. The binding controls NSS itself; disable automatic SPI chip select with <code>-1</code>. Update the GPIO arguments and ESP32 configuration to match. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's SPI pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
 // when connecting to an ESP32 device, need to configure the SPI GPIOs
 // used for the bus
-Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
-Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
-Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
+Configuration.SetPinFunction(23, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(18, DeviceFunction.SPI1_CLOCK);
 // Make sure as well you are using the right chip select
 </code></pre>
 <p>For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.</p>
 <p>You will find a full example in the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Pn5180/samples/Program.cs">samples directory</a>. This example covers the usage of most of the public functions and properties. This example shows as well how to use <a href="../Card/Ultralight">Ultralight cards</a>.</p>
 <p>PN5180 is operated thru SPI and GPIO. GPIO is used to control the SPI behavior as the PN5180 is using SPI in specific way. This does then require to manually manage the pin selection for SPI. And another pin called pin busy is used to understand when the PN5180 is available to receive and send information.</p>
 <p>The following code shows how to create a SPI driver, reset the PN5180 and create the class.</p>
-<pre><code class="lang-csharp">// Note: the chip select used here won't be used by the module, so don't use the same pin
-var spi = SpiDevice.Create(new SpiConnectionSettings(1, 12) { ClockFrequency = Pn5180.SpiClockFrequency, Mode = Pn5180.SpiMode, DataFlow = DataFlow.MsbFirst });
+<pre><code class="lang-csharp">// NSS is controlled by the binding, not automatic SPI chip select.
+var spi = SpiDevice.Create(new SpiConnectionSettings(1, -1) { ClockFrequency = Pn5180.MaximumSpiClockFrequency, Mode = Pn5180.DefaultSpiMode, DataFlow = DataFlow.MsbFirst });
 
 // Reset the device
 var gpioController = new GpioController();
-gpioController.OpenPin(4, PinMode.Output);
-gpioController.Write(4, PinValue.Low);
+gpioController.OpenPin(27, PinMode.Output);
+gpioController.Write(27, PinValue.Low);
 Thread.Sleep(10);
-gpioController.Write(4, PinValue.High);
+gpioController.Write(27, PinValue.High);
 Thread.Sleep(10);
 
-var pn5180 = new Pn5180(spi, 27, 18);
+var pn5180 = new Pn5180(spi, 32, 25);
 </code></pre>
 <p>You will note that the SPI maximum clock frenquency is preset with <code>Pn5180.MaximumSpiClockFrequency</code>, the maximum operation frequency is 7MHz. Same for the mode thru <code>Pn5180.DefaultSpiMode</code>. Data Flow has to be <code>DataFlow.MsbFirst</code>.</p>
-<p>In the previous example the pin 2 is used for busy and the pin 3 for the SPI selection. Note that you have to use a specific pin selection and cannot use the one which is associate with the SPI channel you create.</p>
-<p>Reset is done thru pin 4. It is recommended to reset the board before creating the class.</p>
+<p>In the previous example GPIO32 is BUSY and GPIO25 is NSS. The binding manages NSS, so automatic SPI chip select is disabled.</p>
+<p>Reset is done through GPIO27. Reset the module before creating the class.</p>
 <p>Once created, you then need to select a card before you can actually exchange data with the card. Here is how to do it for an ISO 14443 Type A card:</p>
 <pre><code class="lang-csharp">Data106kbpsTypeA cardTypeA;
 do
@@ -521,6 +596,11 @@ else
 <li>[X] Initialization as target</li>
 <li>[X] Handling communication with another reader as a target</li>
 <li>[X] Support for transceive data</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Pn5180.html">Iot.Device.Pn5180 namespace</a></li>
 </ul>
 
 </article>

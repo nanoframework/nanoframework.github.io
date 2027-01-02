@@ -109,6 +109,63 @@
 <li>MCP2515 <a href="http://ww1.microchip.com/downloads/en/devicedoc/21801e.pdf">datasheet</a></li>
 <li>MCP25625 <a href="http://ww1.microchip.com/downloads/en/DeviceDoc/20005282B.pdf">datasheet</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an MCP2515 CAN module with a <strong>3.3 V-compatible MCU interface</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Module signal</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SI/MOSI</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>SO/MISO</td>
+<td>GPIO19</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>SCK</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>INT, if used</td>
+<td>GPIO27</td>
+<td>GP20 (pin 26)</td>
+<td>PD3</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (hardware SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Power the controller and CAN transceiver according to the module schematic. Many modules use 5 V logic and require level shifting on their MCU interface; do not connect them directly to these boards. CANH/CANL connect to the CAN network, not GPIOs. Use a CAN transceiver, common reference ground where required and 120-ohm termination at each end of the bus. Match the driver's oscillator setting to the module crystal. Update the code's pins/bus; only ESP32 needs the ESP32 hardware package and pin configuration.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -192,6 +249,20 @@ cp25xxx.RequestToSend(false, false, true);
 <p><strong>Note</strong>: You will find detailed way of using this binding in the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mcp25xxx/samples">sample file</a></p>
 <h2 id="binding-notes">Binding Notes</h2>
 <p>More details will be added in future PR once core CAN classes/interfaces are determined.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.html">Iot.Device.Mcp25xxx namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.html">Iot.Device.Mcp25xxx.Register namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.AcceptanceFilter.html">Iot.Device.Mcp25xxx.Register.AcceptanceFilter namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.BitTimeConfiguration.html">Iot.Device.Mcp25xxx.Register.BitTimeConfiguration namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.CanControl.html">Iot.Device.Mcp25xxx.Register.CanControl namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.ErrorDetection.html">Iot.Device.Mcp25xxx.Register.ErrorDetection namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.Interrupt.html">Iot.Device.Mcp25xxx.Register.Interrupt namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.MessageReceive.html">Iot.Device.Mcp25xxx.Register.MessageReceive namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Register.MessageTransmit.html">Iot.Device.Mcp25xxx.Register.MessageTransmit namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp25xxx.Tests.Register.CanControl.html">Iot.Device.Mcp25xxx.Tests.Register.CanControl namespace</a></li>
+</ul>
 
 </article>
 

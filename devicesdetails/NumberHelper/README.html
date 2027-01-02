@@ -94,7 +94,32 @@
 <h1 id="iotdevicenumberhelper">Iot.Device.NumberHelper</h1>
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Common.NumberHelper/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Common.NumberHelper.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
-<p>Generic helper implementation for DEC to BCD and BCD to DEC.</p>
+<p><code>Iot.Device.Common.NumberHelper</code> converts integers to and from packed binary-coded decimal (BCD). This is useful for device registers such as the time and date fields in <a href="https://github.com/nanoframework/nanoFramework.IoT.Device/blob/main/devices/Rtc/README.md">RTC bindings</a>.</p>
+<p>Each byte stores two decimal digits: for example, decimal <code>45</code> is encoded as <code>0x45</code>, not the ordinary binary representation <code>0x2D</code>. No hardware connection is needed to use the helper itself.</p>
+<h2 id="usage">Usage</h2>
+<p>Install <code>nanoFramework.Iot.Device.Common.NumberHelper</code> in your .NET nanoFramework application. Place the imports at the top of your source file and the remaining statements inside <code>Main</code> or another method.</p>
+<pre><code class="lang-csharp">using Iot.Device.Common;
+using System.Diagnostics;
+
+byte encoded = NumberHelper.Dec2Bcd(45);
+int decoded = NumberHelper.Bcd2Dec(encoded);
+Debug.WriteLine($&quot;Decoded value: {decoded}&quot;); // 45
+
+byte[] digits = new byte[] { 0x12, 0x34 };
+int combined = NumberHelper.Bcd2Dec(digits);
+Debug.WriteLine($&quot;Combined value: {combined}&quot;); // 1234
+</code></pre>
+<h2 id="notes">Notes</h2>
+<ul>
+<li><code>Dec2Bcd</code> accepts integers from 0 to 99 and throws <code>ArgumentException</code> outside that range.</li>
+<li><code>Bcd2Dec(byte[])</code> reads the most significant digit pair first. Keep the resulting value within the range of <code>int</code>.</li>
+<li>Decoding does not validate BCD digits. Mask register status/control bits before decoding and ensure each digit is between 0 and 9.</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Common.html">Iot.Device.Common namespace</a></li>
+</ul>
 
 </article>
 

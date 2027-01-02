@@ -98,6 +98,52 @@
 <p>Learn how to configure serial communication with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/uart-explained.html">UART guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>Modbus specifications can be found on the <a href="https://www.modbus.org/specs.php">Modbus organization website</a>.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for <strong>Modbus RTU over RS-485</strong>, using a transceiver module with 3.3 V-compatible MCU signals:</p>
+<table>
+<thead>
+<tr>
+<th>Transceiver connection</th>
+<th>ESP32 DevKit (ESP32-WROOM, no PSRAM)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DI (driver input)</td>
+<td>GPIO17 (MCU TX)</td>
+<td>GP0 (pin 1, MCU TX)</td>
+<td>PC12 (MCU TX)</td>
+</tr>
+<tr>
+<td>RO (receiver output)</td>
+<td>GPIO16 (MCU RX)</td>
+<td>GP1 (pin 2, MCU RX)</td>
+<td>PD2 (MCU RX)</td>
+</tr>
+<tr>
+<td>DE and active-low RE</td>
+<td>GPIO18 (COM2 RTS)</td>
+<td>Managed by automatic-direction module; no MCU GPIO</td>
+<td>Managed by automatic-direction module; no MCU GPIO</td>
+</tr>
+<tr>
+<td>Logic supply/GND</td>
+<td>3.3 V/GND</td>
+<td>3V3(OUT)/GND</td>
+<td>3.3 V/GND</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM2</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>The ESP32 column matches the sample's COM2 configuration, including RTS for RS-485 direction control. GPIO16/17 can be reserved for PSRAM on other ESP32 boards; choose available pins and update the configuration on those boards.</p>
+<p>Connect A/B to the RS-485 pair, not directly to UART GPIOs. Follow the transceiver's polarity labels, grounding/isolation, biasing and end-of-bus termination requirements. The binding uses <code>SerialPort.Mode</code> for direction control; it does not drive a separate GPIO. For the Pico and STM32 examples, use a compatible automatic-direction module and pass <code>mode: SerialMode.Normal</code> instead of the default <code>SerialMode.RS485</code>. Follow the module's instructions for DE/RE connections. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's UART pins/port. Modbus TCP uses networking instead and needs no RS-485 wiring.</p>
 <h2 id="usage">Usage</h2>
 <p>If you are using an ESP32, you must initialize the pins to use serial port like this:</p>
 <pre><code class="lang-csharp">// SerialPort COM2
@@ -109,7 +155,7 @@ Configuration.SetPinFunction(18, DeviceFunction.COM2_RTS);
 <h3 id="modbus-client">Modbus client</h3>
 <p>To initialize and use a Modbus client, you can do the following:</p>
 <pre><code class="lang-csharp">// Modbus Client
-var client = new ModbusClient(&quot;COM3&quot;);
+var client = new ModbusClient(&quot;COM2&quot;);
 client.ReadTimeout = client.WriteTimeout =2000;
 
 client.WriteMultipleRegisters(2,0x5, new ushort[] {3,5,2,3 });
@@ -117,6 +163,12 @@ client.Raw(2, FunctionCode.Diagnostics, new byte[] {0x01,0x01,0x01,0x01 });
 
 var data1 = client.ReadHoldingRegisters(2,0x7,4);
 var data2 = client.ReadCoils(2,0x23,2);
+</code></pre>
+<p>For the automatic-direction modules in the Pico/STM32 wiring examples, initialize the client instead with:</p>
+<pre><code class="lang-csharp">using System.IO.Ports;
+
+// Pico: COM1. STM32F429I-DISCOVERY: use COM5 instead.
+var client = new ModbusClient(&quot;COM1&quot;, mode: SerialMode.Normal);
 </code></pre>
 <p>As shown in the sample, you have the possibility to write multiple registers, use raw function and also ready multiple registers.</p>
 <h3 id="support-for-logging">Support for logging</h3>
@@ -127,17 +179,17 @@ using nanoFramework.Logging.Debug; // DebugLogger
 using Microsoft.Extensions.Logging;
 
 // Create client and attach a logger (use any ILogger implementation)
-var client = new ModbusClient(&quot;COM3&quot;);
+var client = new ModbusClient(&quot;COM2&quot;);
 var logger = new DebugLogger(&quot;ModbusClient&quot;) { MinLogLevel = LogLevel.Debug };
 client.Logger = logger;
 
 // Operations now emit logs like:
 // Reading ReadHoldingRegisters from Device ID2, Start Address7, Count4
-// COM3 TX (1):02
-// COM3 TX (8):020300070004 C5 F9
-// COM3 RX (13):02030800000000000000003A C4
+// COM2 TX (1):02
+// COM2 TX (8):020300070004 C5 F9
+// COM2 RX (13):02030800000000000000003A C4
 // Errors (if any) look like:
-// COM3 RX (E): Modbus ErrorCode IllegalDataAddress
+// COM2 RX (E): Modbus ErrorCode IllegalDataAddress
 client.ReadHoldingRegisters(2,0x7,4);
 </code></pre>
 <p>You can plug any logging provider compatible with <code>Microsoft.Extensions.Logging</code> (for example, <a href="https://www.nuget.org/packages/nanoFramework.Logging/">nanoFramework.Logging</a>).</p>
@@ -161,6 +213,14 @@ var server = new ModbusServer(new Device(1), &quot;COM2&quot;,mode:SerialMode.No
 </code></pre>
 <h2 id="limitations">Limitations</h2>
 <p><strong>NOTE:</strong> nanoFramework only (currently) supports the &quot;Modbus-RTU&quot; protocol.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Modbus.html">Iot.Device.Modbus namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Modbus.Client.html">Iot.Device.Modbus.Client namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Modbus.Server.html">Iot.Device.Modbus.Server namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Modbus.Util.html">Iot.Device.Modbus.Util namespace</a></li>
+</ul>
 
 </article>
 

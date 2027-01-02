@@ -95,6 +95,50 @@
 
 <p>The ENS160 estimates indoor air quality, TVOC and equivalent CO2 over I2C. eCO2 is derived from gas sensor readings: it is <strong>not</strong> a direct CO2 measurement and must not be used as a safety monitor. See the <a href="https://www.sciosense.com/wp-content/uploads/2023/12/ENS160-Datasheet.pdf">ENS160 datasheet</a>.</p>
 <h2 id="wiring">Wiring</h2>
+<p>Example for a breakout with MCU-safe 3.3 V I2C logic:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32-S3 DevKitC-1</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>Module's specified supply</td>
+<td>Module's specified supply</td>
+<td>Module's specified supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and module-supply GND</td>
+<td>Board and module-supply GND</td>
+<td>Board and module-supply GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO8</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO9</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>On Pico/STM32, omit ESP32-specific imports and pin-function calls; use the selected column's bus and pins.</p>
 <p>The sample configures I2C bus 1 with SDA on GPIO8 and SCL on GPIO9. Adjust these pins for your board, checking any boot-strap or other pin restrictions. Connect the module's GND to GND and supply it according to its board specifications. Verify the module's supply voltage and I2C logic voltages are compatible with the microcontroller; do not assume every breakout includes a regulator or level shifting. The ENS160 address is <code>0x52</code> with its address pin low or <code>0x53</code> with it high; check the board wiring. The AHT21 uses <code>0x38</code> on the same bus.</p>
 <p>ENS160 requires CS high from power-on for I2C; its datasheet specifies connecting CS to VDDIO. Some breakout boards provide this connection onboard. Verify the breakout's circuit and provide the required high level from power-on. If CS has gone low, fully power-cycle the sensor after correcting the wiring.</p>
 <h2 id="usage">Usage</h2>
@@ -109,6 +153,11 @@
 <li><code>Invalid</code>: output is invalid, and the AQI may contain an undefined numeric value.</li>
 </ul>
 <p>The datasheet recommends an initial 24 hours of continuous operation to save the startup status; if power is interrupted earlier, the sensor resumes initial startup after power is restored. Sensor characteristics change most during the first 48 hours, so allow additional time for readings to stabilize. See the datasheet for details.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ens160.html">Iot.Device.Ens160 namespace</a></li>
+</ul>
 
 </article>
 

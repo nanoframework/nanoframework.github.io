@@ -142,6 +142,46 @@
 </tr>
 </tbody>
 </table>
+<h2 id="wiring">Wiring</h2>
+<p>Example for the <strong>control interface of a correctly powered BQ2579x EVM</strong>, not a bare charger circuit:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>EVM connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>Signal GND</td>
+<td>EVM and board GND</td>
+<td>EVM and board GND</td>
+<td>EVM and board GND</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Power the EVM and connect its input, system load and battery only as its user guide specifies. Set pull-ups to MCU-safe 3.3 V or use bidirectional level shifting; disconnect any conflicting onboard USB/I2C master. Verify battery chemistry, cell count, protection and charging settings before enabling charging. The chip's internal regulator is not an MCU supply input. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <blockquote>
 <p><strong>Warning</strong>: If using an ESP32, make sure to properly setup the I2C pins before creating the <code>I2cDevice</code>. Add a reference to  <code>nanoFramework.Hardware.ESP32</code> NuGet package and add the following code lines:</p>
@@ -162,7 +202,7 @@ Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 <ul>
 <li>SCL - SCL</li>
 <li>SDA - SDA</li>
-<li>VCC - 5V</li>
+<li>EVM power - use the evaluation board's documented input terminals and supply limits</li>
 <li>GND - GND</li>
 </ul>
 <h3 id="code">Code</h3>
@@ -191,6 +231,11 @@ using (Bq25798 charger = new Bq25798(device))
 <h2 id="acknowledgments">Acknowledgments</h2>
 <p>The development of this library was kindly sponsored by <a href="https://www.orgpal.com/">OrgPal.IoT</a>!</p>
 <p><img src="../../devicesimages/Bq2579x/orgpallogo.png" alt="orgpallogo.png"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Bq2579x.html">Iot.Device.Bq2579x namespace</a></li>
+</ul>
 
 </article>
 

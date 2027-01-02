@@ -122,7 +122,53 @@ CCS811 integrates a gas sensor solution for detecting low levels of Volatile Org
 <li>You have as well the raw data reading from the current gas sensor in micro Ampere and the raw voltage ADC. The ADC voltage is 1.65 V for a reading 1023 in a linear mode.</li>
 </ul>
 <p><strong>Important</strong> to understand:</p>
-<p>In order to have this sensor working on an MCU, you need to lower the bus speed. This sensor uses a mode called I2C stretching and it <em>may</em> not be supported natively on your MCU. So you <strong>must</strong> lower the I2C clock to the minimum to make it working properly or use a software I2C with a low clock as well.</p>
+<p>The sensor uses I2C clock stretching, which must be supported by your MCU firmware. Start with 100 kHz standard mode; lowering the clock alone does not guarantee compatibility.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a CCS811 <strong>breakout specified for 3.3 V power and logic</strong>, not a bare sensor:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Breakout supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND, ADDR, active-low WAKE</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus / speed</td>
+<td>1 / 100 kHz</td>
+<td>1 (I2C0) / 100 kHz</td>
+<td>1 (I2C1) / 100 kHz</td>
+</tr>
+</tbody>
+</table>
+<p>ADDR low selects <code>0x5A</code>; high selects <code>0x5B</code>. Use 3.3 V I2C pull-ups, hold reset inactive as specified by the module, and leave INT unconnected for polling. Bare-chip supply/logic requirements differ from regulated breakouts. Confirm clock-stretching support on the chosen firmware; these are illustrative connections, not hardware-test results. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -226,8 +272,13 @@ Debug.WriteLine($&quot;Baseline calculation value: {ccs811.BaselineAlgorithmCalc
 <p><img src="../../devicesimages/Ccs811/graph.png" alt="Graph"></p>
 <h3 id="sample-wiring">Sample wiring</h3>
 <p><strong>Important</strong> to understand:</p>
-<p>In order to have this sensor working on a MCU, you need to lower the bus speed. This sensor uses a mode called I2C stretching and it <em>may</em> not be supported natively on your MCU. So you <strong>must</strong> lower the I2C clock to the minimum to make it working properly or use a software I2C with a low clock as well</p>
+<p>Use firmware supporting I2C clock stretching and start with 100 kHz standard mode; see the wiring guidance above.</p>
 <p><img src="../../devicesimages/Ccs811/ccs811_bb.png" alt="Wiring sample"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ccs811.html">Iot.Device.Ccs811 namespace</a></li>
+</ul>
 
 </article>
 

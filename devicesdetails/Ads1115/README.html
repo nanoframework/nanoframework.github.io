@@ -100,6 +100,52 @@
 <p>Prodcut datasheet can be found <a href="https://cdn-shop.adafruit.com/datasheets/ads1115.pdf">here</a></p>
 <h2 id="sensor-image">Sensor Image</h2>
 <p><img src="../../devicesimages/Ads1115/sensor.jpg" alt="ADS1115"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 3.3 V-compatible ADS1115 breakout:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND, ADDR</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>ADDR low selects <code>0x48</code>. Use SDA/SCL pull-ups to 3.3 V. Connect a potentiometer's outer terminals to 3.3 V/GND and its wiper to A0. Inputs must remain within the ADC supply rails even when a larger full-scale range is selected. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's assigned bus pins.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -142,13 +188,13 @@ using (Ads1115 adc = new Ads1115(device, InputMultiplexer.AIN0, MeasuringRange.F
 <li>ADDR - GND</li>
 <li>SCL - SCL</li>
 <li>SDA - SDA</li>
-<li>VCC - 5V</li>
+<li>VCC - 3.3V</li>
 <li>GND - GND</li>
 <li>A0 - Rotary Potentiometer Pin 2</li>
 </ul>
 <p>Rotary Potentiometer</p>
 <ul>
-<li>Pin 1 - 5V</li>
+<li>Pin 1 - 3.3V</li>
 <li>Pin 2 - ADS1115 Pin A0</li>
 <li>Pin 3 - GND</li>
 </ul>
@@ -183,6 +229,11 @@ using (Ads1115 adc = new Ads1115(device, InputMultiplexer.AIN0, MeasuringRange.F
 <h3 id="results">Results</h3>
 <p><img src="../../devicesimages/Ads1115/RunningResult.jpg" alt="run results">
 <img src="../../devicesimages/Ads1115/InterruptResult.png" alt="interupt result"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ads1115.html">Iot.Device.Ads1115 namespace</a></li>
+</ul>
 
 </article>
 

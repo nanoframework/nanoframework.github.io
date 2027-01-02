@@ -101,6 +101,63 @@
 <p>In <a href="https://www.analog.com/media/en/technical-documentation/data-sheets/ADXL345.pdf">English</a></p>
 <h2 id="sensor-image">Sensor Image</h2>
 <p><img src="../../devicesimages/Adxl345/sensor.jpg" alt="sensor"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example SPI wiring for a 3.3 V-compatible ADXL345 breakout:</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA/SDI (MOSI)</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>SDO (MISO)</td>
+<td>GPIO19</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>SCL (SCK)</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Select four-wire SPI and match the chip-select GPIO in the constructor. CS must be controlled for SPI, not permanently tied high as for I2C. Use 3.3 V logic and check breakout power labels; interrupts are optional for polling. Configure these SPI pins on ESP32 before creating the device. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's SPI pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -174,6 +231,11 @@ using (Adxl345 sensor = new Adxl345(device, GravityRange.Range04))
 </code></pre>
 <h3 id="result">Result</h3>
 <p><img src="../../devicesimages/Adxl345/RunningResult.jpg" alt="running result"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Adxl345.html">Iot.Device.Adxl345 namespace</a></li>
+</ul>
 
 </article>
 

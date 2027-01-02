@@ -94,31 +94,92 @@
 <h1 id="mcp3001mcp3002mcp3004mcp3008mcp3201mcp3202mcp3204mcp3208mcp3301mcp3302mcp3304-family-of-analog-to-digital-converters">MCP3001/MCP3002/MCP3004/MCP3008/MCP3201/MCP3202/MCP3204/MCP3208/MCP3301/MCP3302/MCP3304 family of Analog to Digital Converters</h1>
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Mcp3xxx/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Mcp3xxx.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
-<p>Some devices like the Raspberry Pi cannot read analog values directly so rely on  <a href="https://en.wikipedia.org/wiki/Analog-to-digital_converter">analog to digital converters</a>, like the ones available from Microchip in the Mcp3000, Mcp3200 and Mcp3300 ranges. These chips can be accessed as an <a href="https://en.wikipedia.org/wiki/Serial_Peripheral_Interface">SPI device</a> or manually via raw GPIO pins. Normally all MCU has an analogic capability but the number of pins can be limited. This is typically useful when you want your MCU to have more than the number of ADC available. Another case is if you need a different resolution or voltage reference.</p>
-<p>Learn about this binding's technologies in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html">SPI guide</a> and <a href="https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html">ADC guide</a>.</p>
+<p>External analog-to-digital converters, such as the Microchip MCP3000, MCP3200 and MCP3300 families, provide additional analog inputs or a different resolution or voltage reference for an MCU such as an ESP32. These devices communicate over <a href="https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html">SPI</a>.</p>
+<p>For ADC principles, see the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/adc-explained.html">ADC beginner's guide</a>, which focuses on MCU ADC pins.</p>
 <p>You can use these converters in your project to access analog devices.</p>
-<p>The following fritzing diagram illustrates one way to wire up the Mcp3008, with an ESP32 and a potentiometer.</p>
-<p><img src="../../devicesimages/Mcp3xxx/rpi-trimpot_spi.png" alt="ESP32 Breadboard diagram"></p>
 <h2 id="documentation">Documentation</h2>
-<p>The sample is based on following resources:</p>
+<p>The sample is based on <a href="https://github.com/adafruit/Adafruit_Python_MCP3008/blob/master/Adafruit_MCP3008/MCP3008.py">Adafruit's MCP3008 Python implementation</a>, ported to C#.</p>
 <ul>
-<li><a href="https://learn.adafruit.com/reading-a-analog-in-and-controlling-audio-volume-with-the-raspberry-pi">Analog Inputs for Raspberry Pi Using the MCP3008</a></li>
-<li><a href="https://learn.adafruit.com/raspberry-pi-analog-to-digital-converters">Raspberry Pi Analog to Digital Converters</a>.</li>
-<li><a href="https://gist.github.com/ladyada/3151375">Raspbery Pi Analog Input with MCP3008</a></li>
-<li><a href="https://github.com/adafruit/Adafruit_Python_MCP3008/blob/master/Adafruit_MCP3008/MCP3008.py">MCP3008.py</a></li>
+<li><a href="https://ctrlaltbrian.com/tutorials/esp32-mcp3008-spi-adc/">ESP32 and MCP3008 SPI guide</a> (Arduino; different pin assignments, not bench-tested).</li>
 </ul>
-<p>Major thanks to <a href="https://adafruit.com">Adafruit</a> for providing python implementations, which were ported to C# for this sample.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Wire the MCP3008 and potentiometer as follows:</p>
+<p><img src="../../devicesimages/Mcp3xxx/esp32-trimpot_spi.png" alt="MCP3008 and potentiometer connected to an ESP32"></p>
+<p><a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mcp3xxx/esp32-trimpot-spi.fzz">Fritzing source for this ESP32 wiring</a>.</p>
+<table>
+<thead>
+<tr>
+<th>MCP3008</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD, VREF</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>AGND, DGND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>CLK</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>DOUT (MISO)</td>
+<td>GPIO19</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>DIN (MOSI)</td>
+<td>GPIO13</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>CS/SHDN</td>
+<td>GPIO5</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>CH0</td>
+<td>Potentiometer wiper</td>
+<td>Potentiometer wiper</td>
+<td>Potentiometer wiper</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Connect the potentiometer's outer terminals to 3.3 V and GND. Keep the analog input within the MCP3008 supply and reference limits. GPIO5 is a bootstrapping pin on classic ESP32; check your board's boot requirements or choose another output and update the chip select.</p>
+<p>The following alternative diagram uses GPIO22 for CLK, GPIO21 for DOUT, GPIO19 for DIN, and GPIO5 for CS. Update the SPI configuration to match if using this wiring.</p>
+<p><img src="../../devicesimages/Mcp3xxx/esp32-trimpot_alternate.png" alt="Alternative MCP3008 and potentiometer wiring to an ESP32"></p>
+<p><a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mcp3xxx/esp32-trimpot_alternate.fzz">Fritzing source for the alternative ESP32 wiring</a>.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
 // when connecting to an ESP32 device, need to configure the SPI GPIOs
 // used for the bus
-Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
-Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
-Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
-// Make sure as well you are using the right chip select
+Configuration.SetPinFunction(13, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(18, DeviceFunction.SPI1_CLOCK);
 </code></pre>
-<p>For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.</p>
+<p>On STM32, Raspberry Pi Pico and other non-ESP32 boards, the <code>nanoFramework.Hardware.Esp32</code> package and pin configuration are not needed. Omit the ESP32 namespace import and <code>Configuration.SetPinFunction</code> calls. Use the SPI pins and bus number assigned by your board's firmware, and select an appropriate chip-select GPIO.</p>
 <h3 id="hardware-elements">Hardware elements</h3>
 <p>The following elements are used in this sample:</p>
 <ul>
@@ -126,9 +187,8 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 <li><a href="https://www.adafruit.com/product/856">MCP3008</a></li>
 </ul>
 <h3 id="accessing-the-mcp3008-via-spi">Accessing the MCP3008 via SPI</h3>
-<p>The MCU has support for SPI.</p>
-<p>You can use the following code to <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mcp3xxx/samples/Program.cs">access the MCP3008 via hardware SPI</a>:</p>
-<pre><code class="lang-csharp">var hardwareSpiSettings = new SpiConnectionSettings(1, 42)
+<p>The following example uses hardware SPI on an ESP32. Adapt the pins and chip select to your board; the separate <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mcp3xxx/samples/Program.cs">sample</a> must also be configured for its wiring.</p>
+<pre><code class="lang-csharp">var hardwareSpiSettings = new SpiConnectionSettings(1, 5)
 {
     ClockFrequency = 1000000
 };
@@ -146,46 +206,6 @@ using (Mcp3008 mcp = new Mcp3008(spi))
     }
 }
 </code></pre>
-<p>The following pin layout can be used:</p>
-<ul>
-<li>MCP3008 VDD to MCU 3.3V</li>
-<li>MCP3008 VREF to MCU 3.3V</li>
-<li>MCP3008 AGND to MCU GND</li>
-<li>MCP3008 DGND to MCU GND</li>
-<li>MCP3008 CLK to MCU SCLK</li>
-<li>MCP3008 DOUT to MCU MISO</li>
-<li>MCP3008 DIN to MCU MOSI</li>
-<li>MCP3008 CS/SHDN to MCU CE0</li>
-</ul>
-<p><img src="../../devicesimages/Mcp3xxx/rpi-trimpot_spi.png" alt="ESP32 Breadboard diagram"></p>
-<h3 id="accessing-the-mcp3008-via-gpio">Accessing the MCP3008 via GPIO</h3>
-<p>You can also access the MCP3008 via GPIO pins, implementing SPI manually. This method is referred to as <a href="https://en.wikipedia.org/wiki/Serial_Peripheral_Interface#Example_of_bit-banging_the_master_protocol">bit-banging</a>.</p>
-<p>You can use the following code to <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mcp3xxx/samples/Program.cs">access the MCP3008 via GPIO</a>:</p>
-<pre><code class="lang-csharp">using (SpiDevice spi = new SoftwareSpi(clk: 18, miso: 23, mosi: 24, cs: 25))
-using (Mcp3008 mcp = new Mcp3008(spi))
-{
-    while (true)
-    {
-        double value = mcp.Read(0);
-        value = value / 10.24;
-        value = Math.Round(value);
-        Debug.WriteLine($&quot;{value}%&quot;);
-        Thread.Sleep(500);
-    }
-}
-</code></pre>
-<p>The following pin layout can be used:</p>
-<ul>
-<li>MCP3008 VDD to MCU 3.3V</li>
-<li>MCP3008 VREF to MCU 3.3V</li>
-<li>MCP3008 AGND to MCU GND</li>
-<li>MCP3008 DGND to MCU GND</li>
-<li>MCP3008 CLK to any valid GPIO on the MCU</li>
-<li>MCP3008 DOUT to any valid GPIO on the MCU</li>
-<li>MCP3008 DIN to any valid GPIO on the MCU</li>
-<li>MCP3008 CS/SHDN to any valid GPIO on the MCU</li>
-</ul>
-<p><img src="../../devicesimages/Mcp3xxx/rpi-trimpot_gpio.png" alt="ESP32 Breadboard diagram"></p>
 <h3 id="processing-the-data">Processing the data</h3>
 <p>Independent of the way in which you access the MCP3008 chip, the code to process its results is the same, which follows.</p>
 <pre><code class="lang-csharp">while (true)
@@ -225,6 +245,11 @@ using (Mcp3008 mcp = new Mcp3008(spi))
 </li>
 </ul>
 <p>Note: Currently untested on the Mcp33xx family.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Adc.html">Iot.Device.Adc namespace</a></li>
+</ul>
 
 </article>
 

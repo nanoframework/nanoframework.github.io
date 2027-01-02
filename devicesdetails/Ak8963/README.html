@@ -98,6 +98,61 @@
 <p>Learn how to wire and communicate with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>Documentation for the AK8963 can be found <a href="https://www.akm.com/akm/en/file/datasheet/AK8963C.pdf">here</a></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a verified 3.3 V-compatible AK8963 breakout:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Select I2C mode as specified for the module and keep pull-ups at 3.3 V. An AK8963 embedded behind an MPU9250 needs its host's bypass/passthrough configuration; this table is for an accessible I2C interface. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's bus pins.</p>
+<h2 id="circuit">Circuit</h2>
+<p>Only I2C is supported in this version.</p>
+<ul>
+<li>SCL - SCL</li>
+<li>SDA - SDA</li>
+<li>VCC - 3.3V</li>
+<li>GND - GND</li>
+</ul>
+<p>Depending on the version you have, you may have to select I2C over SPI. This is done in different way depending on the board you'll have.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -192,15 +247,11 @@ Debug.WriteLine($&quot;Mag Z = {ak8963.MagnometerBias.Z}&quot;);
 <p>If you have to use a different I2C interface, you have to use the constructor where you can pass it:</p>
 <pre><code class="lang-csharp">ak8963 = new Ak8963(_i2cDevice, new Ak8963Attached(), false);
 </code></pre>
-<h2 id="circuit">Circuit</h2>
-<p>Only I2C is supported in this version.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
 <ul>
-<li>SCL - SCL</li>
-<li>SDA - SDA</li>
-<li>VCC - 3.3V</li>
-<li>GND - GND</li>
+<li><a class="xref" href="../../devices/Iot.Device.Magnetometer.html">Iot.Device.Magnetometer namespace</a></li>
 </ul>
-<p>Depending on the version you have, you may have to select I2C over SPI. This is done in different way depending on the board you'll have.</p>
 
 </article>
 

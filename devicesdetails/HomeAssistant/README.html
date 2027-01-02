@@ -104,6 +104,39 @@
 <li><strong>HA restart detection</strong> — re-publishes discovery and state when Home Assistant comes back online</li>
 <li><strong>Sensor presets</strong> — ready-made configurations for temperature, humidity, pressure, energy, and more</li>
 </ul>
+<h2 id="wiring-sample">Wiring (sample)</h2>
+<p>The ESP32 sprinkler sample described below uses the following connections:</p>
+<table>
+<thead>
+<tr>
+<th>Relay connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico W (RP2040)</th>
+<th>STM32F769I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IN</td>
+<td>GPIO15 (sample default)</td>
+<td>GP14 (pin 19)</td>
+<td>PA6</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and relay-supply GND</td>
+<td>Board and relay-supply GND</td>
+<td>Board and relay-supply GND</td>
+</tr>
+<tr>
+<td>VCC</td>
+<td>Module's rated supply</td>
+<td>Module's rated supply</td>
+<td>Module's rated supply</td>
+</tr>
+</tbody>
+</table>
+<p>The relay GPIO pin and active-high/active-low polarity are configurable from Home Assistant at runtime.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="1-create-device-info">1. Create device info</h3>
 <pre><code class="lang-csharp">var device = new HomeAssistantDeviceInfo(
@@ -374,30 +407,6 @@ HomeAssistantSensorPresets.ApplyHumidityPreset(humiditySensor.Discovery);
 <li>Configurable timer mode with ON/OFF duration entities</li>
 <li>Detecting Home Assistant restarts and re-publishing state</li>
 </ul>
-<h3 id="wiring-sample">Wiring (sample)</h3>
-<table>
-<thead>
-<tr>
-<th>ESP32 pin</th>
-<th>Connected to</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>GPIO15 (default)</td>
-<td>Relay IN</td>
-</tr>
-<tr>
-<td>GND</td>
-<td>Relay GND</td>
-</tr>
-<tr>
-<td>3.3V / 5V</td>
-<td>Relay VCC</td>
-</tr>
-</tbody>
-</table>
-<p>The relay GPIO pin and active-high/active-low polarity are configurable from Home Assistant at runtime.</p>
 <h2 id="references">References</h2>
 <ul>
 <li><a href="https://www.home-assistant.io/integrations/mqtt/">Home Assistant MQTT Integration</a></li>

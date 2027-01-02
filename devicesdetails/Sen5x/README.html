@@ -102,7 +102,7 @@
 </blockquote>
 <p><img src="../../devicesimages/Sen5x/Sen5x-image.png" alt="Sen5x-image.png"></p>
 <h2 id="documentation">Documentation</h2>
-<p>For the implementation of this library the official <a href="https://developer.sensirion.com/fileadmin/user_upload/customers/sensirion/Dokumente/15_Environmental_Sensor_Node/Datasheets/Sensirion_Environmental_Sensor_Node_SEN5x_Datasheet.pdf">datasheet</a>. Any other documentation can be found on its <a href="https://developer.sensirion.com/sensirion-products/sen5x-environmental-sensor-node/">product page</a>.</p>
+<p>Refer to the official <a href="https://sensirion.com/media/documents/6791EFA0/62A1F68F/Sensirion_Datasheet_Environmental_Node_SEN5x.pdf">datasheet</a> and <a href="https://developer.sensirion.com/sensirion-products/sen5x-environmental-sensor-node/">product page</a>.</p>
 <p>There are three variants at the time of this writing:</p>
 <ul>
 <li><code>SEN50-SDN-T</code>, which outputs: Particulate Matter</li>
@@ -110,11 +110,69 @@
 <li><code>SEN55-SDN-T</code>, which outputs: Particulate Matter, Relative Humidity, Temperature, VOC Index, NOx Index</li>
 </ul>
 <p><strong>Note that only the <code>SEN54-SDN-T</code> variant has been tested at this time.</strong> Even though the NOx-specific methods have been made available, they have not been tested.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Connect the SEN5x to an I2C bus as follows. The ESP32 pins match the example below; for other boards, use their I2C bus pins.</p>
+<table>
+<thead>
+<tr>
+<th>SEN5x connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pin 1 (VDD)</td>
+<td>Regulated 5 V supply (4.5-5.5 V)</td>
+<td>Regulated 5 V supply (4.5-5.5 V)</td>
+<td>Regulated 5 V supply (4.5-5.5 V)</td>
+</tr>
+<tr>
+<td>Pin 2 (GND)</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+</tr>
+<tr>
+<td>Pin 3 (SDA)</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>Pin 4 (SCL)</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>Pin 5 (SEL)</td>
+<td>GND to select I2C</td>
+<td>GND to select I2C</td>
+<td>GND to select I2C</td>
+</tr>
+<tr>
+<td>Pin 6 (NC)</td>
+<td>Leave unconnected</td>
+<td>Leave unconnected</td>
+<td>Leave unconnected</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Use a suitable sensor cable and check the connector orientation against the <a href="https://sensirion.com/media/documents/6791EFA0/62A1F68F/Sensirion_Datasheet_Environmental_Node_SEN5x.pdf">datasheet</a>; do not rely on wire colors for an unidentified cable. The sensor requires a 5 V supply, not 3.3 V. Ensure SDA and SCL have appropriate I2C pull-ups to a voltage compatible with both the sensor and board (for example, 3.3 V for a 3.3 V ESP32), and check any pull-ups already present on an adapter. Use a level shifter if signal levels are incompatible.</p>
 <h2 id="usage">Usage</h2>
-<p>The example project is built for ESP32 and therefor it uses the <code>nanoFramework.Hardware.Esp32</code> package to configure the correct pins for the I2C interface:</p>
+<p>The example project is built for ESP32 and therefore uses the <code>nanoFramework.Hardware.Esp32</code> package to configure the correct pins for the I2C interface:</p>
 <pre><code class="lang-csharp">Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 </code></pre>
+<p>On STM32, Raspberry Pi Pico and other non-ESP32 boards, the <code>nanoFramework.Hardware.Esp32</code> package and pin configuration are not needed. Omit the ESP32 namespace import and <code>Configuration.SetPinFunction</code> calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware.</p>
 <p>Create the <code>I2cConnectionSettings</code> using correct I2C bus, address and speed. You can use the constants on the <code>Sen5xSensor</code> class for the defaults. Create the <code>I2cDevice</code> and pass that to the <code>Sen5xSensor</code> to create the instance to work with:</p>
 <pre><code class="lang-csharp">var settings = new I2cConnectionSettings(1, Sen5xSensor.DefaultI2cAddress, Sen5xSensor.DefaultI2cBusSpeed);
 var i2c = new I2cDevice(settings);
@@ -133,6 +191,12 @@ while (true)
 }
 </code></pre>
 <p>Make sure to refer to the datasheet when using the more advanced features.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Sen5x.html">Iot.Device.Sen5x namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Sen5x.Entities.html">Iot.Device.Sen5x.Entities namespace</a></li>
+</ul>
 
 </article>
 

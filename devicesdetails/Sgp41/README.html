@@ -104,7 +104,50 @@ sensor.MeasureRaw(out ushort vocRaw, out ushort noxRaw);
 int vocIndex = voc.Process(vocRaw);
 int noxIndex = nox.Process(noxRaw);
 </code></pre>
-<h2 id="esp32-wiring">ESP32 wiring</h2>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a regulated 3.3 V-compatible SGP41 breakout, not a bare chip:</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32-S3 DevKitC-1</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>Rated 3.3 V supply</td>
+<td>Rated 3.3 V supply</td>
+<td>Rated 3.3 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO8</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO9</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
 <p>Connect the breakout's GND to ESP32 GND, its regulated 3.3 V supply to ESP32 3V3, SDA to GPIO 8, and SCL to GPIO 9. The sample uses the same pins as the shared ESP32 configuration; change them in <code>samples\Program.cs</code> if your board uses different pins. Confirm that GPIO 8/9 are available on your ESP32 variant and that the module's supply and I2C voltage are 3.3 V compatible. Breakouts normally have I2C pull-ups: verify this for your module. Do not connect a bare SGP41 directly to 3.3 V; consult the datasheet for its supply requirements.</p>
 <p><strong>Important</strong>: On ESP32, install the <code>nanoFramework.Hardware.Esp32</code> NuGet package and configure the I2C pins before creating the <code>I2cDevice</code>. For the wiring above, configure I2C bus 1 as follows:</p>
 <pre><code class="lang-csharp">using nanoFramework.Hardware.Esp32;
@@ -112,7 +155,7 @@ int noxIndex = nox.Process(noxRaw);
 Configuration.SetPinFunction(8, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(9, DeviceFunction.I2C1_CLOCK);
 </code></pre>
-<p>Choose pins supported by your board. On other devices, such as STM32, use the preset pins for the selected I2C bus.</p>
+<p>Choose pins supported by your board. On Pico/STM32, omit the ESP32 hardware package/import and pin-function calls; use the firmware-assigned pins and bus from the table.</p>
 <p>Open <code>Sgp41.sln</code>, select the sample as startup project, deploy it to an ESP32 running nanoFramework, and watch the debug output. The sample conditions the sensor for approximately ten seconds and then reads once per second. Conditioning ends by starting measurement mode so the heater is not left in conditioning mode. After power-up or <code>TurnHeaterOff</code>, condition again before measuring. Do not extend conditioning beyond ten seconds.</p>
 <p>Conditioning always uses the sensor's default 50% RH and 25 C inputs. <code>Condition()</code> also uses those defaults for its final measurement, as does <code>MeasureRaw()</code> without arguments. For better measurement accuracy, pass UnitsNet humidity and temperature values from a separate sensor, for example the AHT21:</p>
 <pre><code class="lang-csharp">aht.GetMeasurements(out Temperature temperature, out RelativeHumidity humidity);
@@ -126,6 +169,11 @@ sensor.MeasureRaw(humidity, temperature, out ushort voc, out ushort nox);
 sensor.RunSelfTest(out bool vocPassed, out bool noxPassed);
 </code></pre>
 <p>If the sensor is measuring, call <code>TurnHeaterOff()</code> before reading the serial number and condition it again before the next measurement. The self-test can run in idle or measurement mode, but is not recommended during conditioning. It reports each pixel separately; an I2C or CRC error throws an exception. See the <a href="https://sensirion.com/media/documents/5FE8673C/61E96F50/Sensirion_Gas_Sensors_Datasheet_SGP41.pdf">SGP41 datasheet</a>, sections 3.4, 3.5 and 4.7. And <a href="https://github.com/Sensirion/gas-index-algorithm">Gas Index Algorithm</a>.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Sgp41.html">Iot.Device.Sgp41 namespace</a></li>
+</ul>
 
 </article>
 

@@ -111,6 +111,52 @@
 </ul>
 <h2 id="board">Board</h2>
 <p><img src="../../devicesimages/Ina219/Ina219.png" alt="image"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an INA219 breakout operated at 3.3 V:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND (also measured-circuit ground)</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Connect the measured supply through the module's shunt: supply positive to VIN+, VIN- to the load positive, and load return to supply ground. Connect that supply ground to the sensor and MCU GND as well, including when the measured circuit uses a separate supply; this provides the bus-voltage reference. Observe the shunt current/power and bus-voltage limits; VIN+ is not the logic supply. Use 3.3 V pull-ups and match the address straps to the code. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">const byte Ina219_I2cAddress = 0x40;
 const byte Ina219_I2cBus = 0x1;
@@ -144,6 +190,11 @@ at 5mV. Given this we can use a shunt voltage range of +/- 40mV</li>
 <li>The maximum possible current would then be 40mV / 0.1 = 400mA</li>
 <li>With a 400mA maximum current and a range of the ADC of 15bits then the LSB of the current would be 400mA/32767 = 12.2207 microamps. We will chose 12.2uA as a round number.</li>
 <li>From the <a href="http://www.ti.com/lit/ds/symlink/ina219.pdf">INA219 Datasheet</a> the calibration register should be set at 0.04096/(currentLSB * shunt resistance) = 33574 = 0x8326</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Adc.html">Iot.Device.Adc namespace</a></li>
 </ul>
 
 </article>

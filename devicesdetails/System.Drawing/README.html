@@ -94,10 +94,28 @@
 <h1 id="systemdrawing">System.Drawing</h1>
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.System.Drawing/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Drawing.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
-<p>System.Drawing.Colors implementation for .NET nanoFramework.</p>
-<blockquote>
-<p>Note: this is just recommended to use for compatibility with the Iot.Device bindings. More work is currently done to create a proper graphic library for .NET nanoFramework.</p>
-</blockquote>
+<p>This library provides <code>System.Drawing.Color</code> for .NET nanoFramework device bindings, including named colors, ARGB components and hexadecimal color parsing. It is useful for passing colors to LED and display bindings such as <a href="https://github.com/nanoframework/nanoFramework.IoT.Device/blob/main/devices/RgbDiode/README.md">RgbDiode</a>.</p>
+<p>It is a color compatibility library, not the desktop <code>System.Drawing</code> graphics stack: it does not provide <code>Graphics</code>, <code>Bitmap</code> or drawing surfaces.</p>
+<h2 id="usage">Usage</h2>
+<p>Install <code>nanoFramework.System.Drawing</code> in your .NET nanoFramework application. Place the imports at the top of your source file and the remaining statements inside <code>Main</code> or another method.</p>
+<pre><code class="lang-csharp">using System.Diagnostics;
+using System.Drawing;
+
+Color orange = Color.FromArgb(255, 128, 0);
+Color translucentRed = Color.FromArgb(128, Color.Red);
+Color fromHex = Color.ParseHex(&quot;#FF8000&quot;);
+
+Debug.WriteLine($&quot;Orange RGB: {orange.R}, {orange.G}, {orange.B}&quot;);
+Debug.WriteLine($&quot;Red alpha: {translucentRed.A}&quot;); // 128
+Debug.WriteLine($&quot;Same orange: {orange == fromHex}&quot;); // True
+</code></pre>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Component values are 0 to 255. The three-component <code>FromArgb</code> overload sets alpha to 255 (fully opaque).</li>
+<li><code>ParseHex</code> accepts <code>#RGB</code>, <code>#ARGB</code>, <code>#RRGGBB</code> and <code>#AARRGGBB</code>; forms with alpha place it first.</li>
+<li><code>ToArgb()</code> returns a packed 32-bit value in <code>0xAARRGGBB</code> order as a signed <code>int</code>.</li>
+<li>Alpha is stored in the color value; whether it is used for blending depends on the consuming binding. Creating a color alone does not drive LEDs or draw pixels.</li>
+</ul>
 
 </article>
 

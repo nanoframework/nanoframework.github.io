@@ -105,6 +105,52 @@
 <li><a href="https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/MPU-6886-000193%2Bv1.1_GHIC_en.pdf">Datasheet</a>, register descriptions start at page 32.</li>
 <li>This sensor is used in for example the <a href="https://shop.m5stack.com/products/m5stickc-plus-esp32-pico-mini-iot-development-kit">M5StickC Plus development kit</a>, initialization code can be found <a href="https://github.com/m5stack/M5StickC/blob/3e00ecfa0897a432995a3f80874715cbe6ad60ee/src/utility/MPU6886.cpp#L32">here</a>.</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 3.3 V-compatible external MPU6886 breakout:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply/VDDIO</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Use 3.3 V pull-ups, select I2C mode and match the address strap to the code. Leave unused interrupt outputs unconnected. An integrated M5Stack sensor already has its own supply and internal bus wiring. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p>Create the <code>Mpu6886</code> class and pass the I2C device. By default the I2C address for this sensor is <code>0x68</code>.</p>
 <pre><code class="lang-csharp">// I2C pins need to be configured, for example for pin 22 &amp; 21 for 
@@ -195,6 +241,11 @@ ag.EnabledAxes = EnabledAxis.GyroscopeX | EnabledAxis.AccelerometerX;
 <li>register <code>0x60</code> and <code>0x61</code>: FIFO watermark interrupt</li>
 <li>register <code>0x68</code>: signal path reset</li>
 <li>register <code>0x69</code>: acc. intelligence control</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Mpu6886.html">Iot.Device.Mpu6886 namespace</a></li>
 </ul>
 
 </article>

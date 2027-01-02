@@ -113,6 +113,7 @@
 <pre><code class="lang-csharp">Configuration.SetPinFunction(16, DeviceFunction.COM3_RX);
 Configuration.SetPinFunction(17, DeviceFunction.COM3_TX);
 </code></pre>
+<p>On STM32, Raspberry Pi Pico and other non-ESP32 boards, the <code>nanoFramework.Hardware.Esp32</code> package and pin configuration are not needed. Omit the ESP32 namespace import and <code>Configuration.SetPinFunction</code> calls. Check that your firmware supports <code>OneWireHost</code>, and use its assigned serial port and RX/TX pins; do not assume the ESP32 pin or port assignments apply.</p>
 <h3 id="library-supports-three-approaches-to-read-the-data-from-ds18b20-sensors">Library supports three approaches to read the data from Ds18b20 sensors:</h3>
 <ol>
 <li>Reading from first found sensor on OneWire bus or sensor with address passed as second parameter to the constructor:</li>
@@ -291,6 +292,11 @@ Configuration.SetPinFunction(17, DeviceFunction.COM3_TX);
 }
 </code></pre>
 <p>Check samples project for more usage examples.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ds18b20.html">Iot.Device.Ds18b20 namespace</a></li>
+</ul>
 
 </article>
 

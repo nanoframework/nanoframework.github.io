@@ -100,8 +100,44 @@
 <ul>
 <li><a href="https://components101.com/sites/default/files/component_datasheet/HCSR04%20Datasheet.pdf">HC-SR04 data sheet</a></li>
 </ul>
+<h2 id="hardware-required">Hardware Required</h2>
+<ul>
+<li>HC-SR04</li>
+<li>Male/Female Jumper Wires</li>
+<li>A suitable level shifter or two resistors for an Echo voltage divider</li>
+</ul>
+<h2 id="circuit">Circuit</h2>
+<table>
+<thead>
+<tr>
+<th>HC-SR04 pin</th>
+<th>Connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>5 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>ESP32 and power supply ground</td>
+</tr>
+<tr>
+<td>Trig</td>
+<td>GPIO4 in the example (output)</td>
+</tr>
+<tr>
+<td>Echo</td>
+<td>GPIO17 in the example (input), through level shifting</td>
+</tr>
+</tbody>
+</table>
+<p>The standard HC-SR04 produces a 5 V Echo signal. <strong>Do not connect Echo directly to an ESP32 GPIO that is not 5 V tolerant.</strong> Use a suitable level shifter or a voltage divider; a single series resistor does not provide level conversion. See the <a href="../Hcsr04/README.html">generic binding's wiring guide</a> for a divider example. Check your board's input voltage limits and logic thresholds, and connect the sensor, board, and any external supply grounds together.</p>
+<p><img src="../../devicesimages/Hcsr04/echo-voltage-divider.svg" alt="HC-SR04 Echo connected through 1 kOhm to the ESP32 Echo GPIO, with 2 kOhm from that junction to common ground"></p>
+<p>This divider reduces a nominal 5 V Echo signal to approximately 3.3 V. Use GPIO17 for the Echo connection in this example.</p>
 <h2 id="usage">Usage</h2>
-<p>In most of the cases, you just need to pass the 2 pins you're going to use: the Echo and Trigger pins.</p>
+<p>Pass the Trigger GPIO number first and the Echo GPIO number second. The example uses GPIO4 for Trigger and GPIO17 for Echo; choose pins supported by your ESP32 board.</p>
 <pre><code class="lang-csharp">using (var sonar = new Hcsr04(4, 17))
 {
     if (sonar.TryGetDistance(out Length distance))
@@ -119,20 +155,11 @@
 <blockquote>
 <p>Note: it is not possible to use the same pin for both Trigger and Echo.</p>
 </blockquote>
-<h3 id="hardware-required">Hardware Required</h3>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
 <ul>
-<li>HC-SR04</li>
-<li>Male/Female Jumper Wires</li>
+<li><a class="xref" href="../../devices/Iot.Device.Hcsr04.Esp32.html">Iot.Device.Hcsr04.Esp32 namespace</a></li>
 </ul>
-<h3 id="circuit">Circuit</h3>
-<p><img src="../../devicesimages/Hcsr04.Esp32/raspberry_hc-sr04.png" alt="Fritz diagram"></p>
-<ul>
-<li>VCC - 5V</li>
-<li>GND - GND</li>
-<li>Trig - Any valid GPIO</li>
-<li>Echo - Any valid GPIO</li>
-</ul>
-<p>The fritz diagram above depicts how you should wire your MCU in order to run the program, the resistance for R1 is 1kOhm. (Optional). As the HCSR04 works only with 5V and the MCU are mainly 3.3V, this resistor will help protecting the MCU. Check your MCU to see if the pin is 5V tolerant or not.</p>
 
 </article>
 

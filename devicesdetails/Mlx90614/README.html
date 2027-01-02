@@ -102,6 +102,52 @@
 </ul>
 <h2 id="board">Board</h2>
 <p><img src="../../devicesimages/Mlx90614/sensor.jpg" alt="Connection image"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a <strong>3 V MLX90614 variant</strong> or a verified 3.3 V-compatible breakout:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V, if specified by the module</td>
+<td>3V3(OUT), if specified by the module</td>
+<td>3.3 V, if specified by the module</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Use 100 kHz standard mode for SMBus communication and pull-ups to 3.3 V. A 5 V variant needs its rated supply and compatible signal levels/level shifting; do not assume it works at 3.3 V. Match the programmed sensor address. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -143,6 +189,11 @@ using (Mlx90614 sensor = new Mlx90614(i2cDevice))
 </code></pre>
 <h3 id="result">Result</h3>
 <p><img src="../../devicesimages/Mlx90614/RunningResult.jpg" alt="Sample result"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Mlx90614.html">Iot.Device.Mlx90614 namespace</a></li>
+</ul>
 
 </article>
 

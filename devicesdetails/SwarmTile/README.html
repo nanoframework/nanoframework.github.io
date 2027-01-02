@@ -103,6 +103,45 @@
 <li>Swarm Tile Product Manual <a href="https://swarm.space/wp-content/uploads/2021/11/Swarm-Tile-Product-Manual.pdf">datasheet</a></li>
 <li>Swarm Evaluation Kit Guide <a href="https://swarm.space/wp-content/uploads/2021/09/Swarm-Eval-Kit-Quickstart-Guide.pdf">datasheet</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example UART connections:</p>
+<table>
+<thead>
+<tr>
+<th>Tile connection</th>
+<th>Swarm Evaluation Kit (ESP32-S2 Feather S2)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tile TX to MCU RX</td>
+<td>Prewired in the kit</td>
+<td>GP1 (pin 2, MCU RX)</td>
+<td>PD2</td>
+</tr>
+<tr>
+<td>Tile RX from MCU TX</td>
+<td>Prewired in the kit</td>
+<td>GP0 (pin 1, MCU TX)</td>
+<td>PC12</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Kit ground</td>
+<td>Board and peripheral-supply GND</td>
+<td>Tile supply GND and board GND</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM1, as in the kit sample</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>Use the kit's documented power system. For a separate Tile, provide its specified supply with sufficient transmit-current capacity and verify its UART logic levels before connection. Fit the specified antenna and follow the product's installation guidance. On STM32 or Pico, omit ESP32-specific pin configuration and use the firmware's UART pins and COM port. These connections are alternatives to, not changes to, the supplied kit.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="hardware-required">Hardware Required</h3>
 <ul>
@@ -212,6 +251,11 @@ Those tables can be queried, read from and items deleted. The <code>SwarmTile</c
 <li>Delete a specific message: <code>DeleteMessage(id)</code>.</li>
 <li>Number of messages in the table: <code>Count</code> property.</li>
 <li>Number of unread messages in the table: <code>UnreadCount</code> property.</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Swarm.html">Iot.Device.Swarm namespace</a></li>
 </ul>
 
 </article>

@@ -100,6 +100,33 @@ The <code>GpioButton</code> is a GPIO implementation of the button and inherits 
 <h2 id="documentation">Documentation</h2>
 <p>Documentation for the M5StickC Plus, including pin mapping, can be <a href="https://docs.m5stack.com/en/core/m5stickc_plus">found here</a>.
 Information regarding standard mouse events, used as inspiration for the button events, can be <a href="https://docs.microsoft.com/en-us/dotnet/desktop/winforms/input-mouse/events?view=netdesktop-5.0#standard-click-event-behavior">found here</a>.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a normally open push button with <code>InputPullUp</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Button terminal</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal</td>
+<td>GPIO23</td>
+<td>GP14 (pin 19)</td>
+<td>PA6</td>
+</tr>
+<tr>
+<td>Other terminal</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<p>Pressing the button connects the input to ground. Enable the input pull-up or fit an external pull-up to 3.3 V; no 5 V connection is needed. Check which legs of a four-leg tactile switch are internally joined. Update <code>buttonPin</code> to match the table.</p>
 <h2 id="usage">Usage</h2>
 <p>You can find an example in the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Button/Samples/Program.cs">samples</a> directory.</p>
 <pre><code class="lang-csharp">// Initialize a new button with the corresponding button pin
@@ -167,8 +194,12 @@ Press
 Holding Completed
 </code></pre>
 <h2 id="testing">Testing</h2>
-<p>The unit test project can be found in the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Button/Tests/ButtonTests.cs">tests</a> directory. You can simply run them using the VS2019 built-in test capabilites:</p>
-<p><img src="../../devicesimages/Button/unittests.png" alt="unit tests"></p>
+<p>The <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Button/Tests/Tests.nfproj">test project</a> uses nanoFramework.TestFramework. Build the <a href="./Button.sln">solution</a>, then run the tests using Visual Studio Test Explorer with the nanoFramework test adapter and the project's <a href="./Tests/nano.runsettings">run settings</a>. The settings select emulator mode by default.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Button.html">Iot.Device.Button namespace</a></li>
+</ul>
 
 </article>
 

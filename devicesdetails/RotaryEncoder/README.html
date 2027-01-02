@@ -101,6 +101,39 @@
 <p>Typically a quadrature rotary encoder will have two outputs A and B, perhaps called clock and data. For each part of a rotation then the A pin will provide a clock signal and the B pin will provide a data signal that is out of phase with the clock. The sign of the phase difference between the pins indicates the direction of rotation.</p>
 <p><img src="../../devicesimages/RotaryEncoder/encoder.png" alt="encoder"></p>
 <p>From above if we look at Pin B (data) at the time of a falling edge on Pin A (clk) then the if the value of pin P is 1 then the direction is clockwise and if it is 0 then the rotation is counter clockwise.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a passive mechanical encoder:</p>
+<table>
+<thead>
+<tr>
+<th>Encoder connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A/CLK</td>
+<td>GPIO23</td>
+<td>GP14 (pin 19)</td>
+<td>PA6</td>
+</tr>
+<tr>
+<td>B/DT</td>
+<td>GPIO22</td>
+<td>GP15 (pin 20)</td>
+<td>PA7</td>
+</tr>
+<tr>
+<td>Common terminal</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<p>Pull A and B up to 3.3 V using external resistors if not already provided by the module. For powered encoder modules, verify their output levels and do not apply 5 V to these GPIOs. Update <code>pinA</code>/<code>pinB</code> and the encoder's pulses-per-rotation setting.</p>
 <h2 id="usage">Usage</h2>
 <p>This sample shows how to implement an FM radio tuner control using the <code>ScaledQuadradureEncoder</code> binding. It simply prints the tuner value to the console as the knob is turned.</p>
 <p><img src="../../devicesimages/RotaryEncoder/RotaryEncoder.Sample_bb.png" alt="rotary example"></p>
@@ -127,6 +160,11 @@ encoder.ValueChanged += (o, e) =&gt;
 <p>This binding is suitable for <strong>manual</strong> and <strong>small rotations</strong> where it is not a big deal if one or few rotations may be lost.</p>
 <p>This binding <strong>is not</strong> suitable for motor control with a very high rate and very precise number of counts.</p>
 <p>The precision really depends of the hardware you are using and it is not possible to give specific range of usage. You may have to try to understand if this is working for you or not.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.RotaryEncoder.html">Iot.Device.RotaryEncoder namespace</a></li>
+</ul>
 
 </article>
 

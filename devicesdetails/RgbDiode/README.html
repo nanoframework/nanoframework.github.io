@@ -106,6 +106,45 @@
 <ul>
 <li>RgbDiode: Main class for RGB LED control</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a small <strong>common-cathode RGB LED</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>LED connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Red anode, through its own resistor</td>
+<td>GPIO25</td>
+<td>GP16 (pin 21, PWM slice 0 A)</td>
+<td>PA8 (D7, TIM1 CH1)</td>
+</tr>
+<tr>
+<td>Green anode, through its own resistor</td>
+<td>GPIO27</td>
+<td>GP18 (pin 24, PWM slice 1 A)</td>
+<td>PA9 (D8, TIM1 CH2)</td>
+</tr>
+<tr>
+<td>Blue anode, through its own resistor</td>
+<td>GPIO26</td>
+<td>GP20 (pin 26, PWM slice 2 A)</td>
+<td>PA10 (D2, TIM1 CH3)</td>
+</tr>
+<tr>
+<td>Common cathode</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+</tbody>
+</table>
+<p>Size each series resistor for the LED forward voltage and a current safely below the GPIO limit. Use transistor drivers for higher-current LEDs. Common-anode LEDs require different polarity and control handling; do not copy this wiring unchanged. Update the pin arguments/PWM channels for the selected board. Pico/STM32 do not need ESP32-specific imports/configuration; use the firmware's PWM mapping.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">using Iot.Device.RgbDiode;
 using System.Drawing;
@@ -132,6 +171,11 @@ pwm.Transition(Color.FromArgb(0, 255, 0)); // Will fade blue to green
 pwm.Transition(Color.FromArgb(255, 0, 0)); // Will fade green to red
 </code></pre>
 <p><strong>Important</strong>: make sure you properly setup the PWM pins especially for ESP32 before creating the <code>RgbDiode</code>.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.RgbDiode.html">Iot.Device.RgbDiode namespace</a></li>
+</ul>
 
 </article>
 

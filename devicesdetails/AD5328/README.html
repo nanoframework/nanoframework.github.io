@@ -98,6 +98,57 @@
 <p>Learn about this binding's technologies in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html">SPI guide</a> and <a href="https://docs.nanoframework.net/content/getting-started-guides/dac-explained.html">DAC guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>Product information and documentation can he found <a href="https://www.analog.com/en/products/ad5328.html">here</a></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example with the AD5328 powered at 3.3 V:</p>
+<table>
+<thead>
+<tr>
+<th>AD5328 signal</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>DIN (MOSI)</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>SCLK</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>SYNC (chip select)</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (hardware SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Supply VREFA and VREFB with valid reference voltages matching the values passed to the driver; connect loads to the DAC outputs within their limits. There is no MISO connection. Adapt the code's pin configuration and chip select to this table. On ESP32, configure the SPI functions before creating the device. On Pico and STM32, omit ESP32-specific imports/configuration and use the firmware's assigned SPI pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -124,6 +175,11 @@ var dac = new AD5328(spidev, ElectricPotential.FromVolts(2.5), ElectricPotential
 Thread.Sleep(1000);
 dac.SetVoltage(0, ElectricPotential.FromVolts(1));
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.DAC.html">Iot.Device.DAC namespace</a></li>
+</ul>
 
 </article>
 

@@ -101,6 +101,52 @@
 <li><a href="https://www.st.com/resource/en/datasheet/lis3mdl.pdf">LIS3MDL datasheet</a></li>
 <li><a href="https://www.st.com/en/evaluation-tools/b-l475e-iot01a.html">B-L475E-IOT01A Discovery kit</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 3.3 V-compatible external LIS3MDL breakout:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply/VDDIO</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (physical pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (physical pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Hold CS high for I2C, use 3.3 V pull-ups and strap SDO/SA1 for the address selected in code (<code>0x1C</code> or <code>0x1E</code>). The on-board B-L475E-IOT01A sensor uses its internal sensor bus instead. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p>The on-board LIS3MDL on the B-L475E-IOT01A uses address <code>0x1E</code>, exposed as <code>SecondaryI2cAddress</code>. It is connected to the board's sensor I2C bus. The sample uses bus 2; adjust the bus number if your firmware maps that peripheral differently.</p>
 <p>External LIS3MDL modules commonly use address <code>0x1C</code>, exposed as <code>DefaultI2cAddress</code>. For ESP32 targets, configure the selected I2C pins before creating the device.</p>
@@ -124,6 +170,11 @@ while (true)
 }
 </code></pre>
 <p><code>MagneticField</code> returns a <code>Vector3</code> whose components are measured in milligauss. <code>MagneticFieldX</code>, <code>MagneticFieldY</code>, and <code>MagneticFieldZ</code> return UnitsNet values. The driver also exposes continuous, single-shot, and power-down operation modes, four performance modes, and output rates from 0.625 Hz to 1000 Hz.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Lis3Mdl.html">Iot.Device.Lis3Mdl namespace</a></li>
+</ul>
 
 </article>
 

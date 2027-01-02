@@ -105,6 +105,52 @@
 <p>Note: TCS34721 and TCS34723 have a default I2C address which is 0x39 while TCS34725 and TCS34727 have 0x29.</p>
 <h2 id="board">Board</h2>
 <p><img src="../../devicesimages/Tcs3472x/Tcs34725Fitzing.png" alt="image"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a TCS3472x breakout specified for 3.3 V power and logic:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Use 3.3 V pull-ups and the address for your exact variant. Check the breakout's illumination-LED circuit; an unused INT output may remain unconnected. Do not assume every bare chip or breakout accepts the same supply voltage. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p>Create a <code>Tcs3472xSensor</code> class and pass the I2C device. Please see above for the default address depending on the chip you are using. The default one provided in the class is for the most popular ones so TCS34725 and TCS34727.</p>
 <pre><code class="lang-csharp">var i2cSettings = new I2cConnectionSettings(1, Tcs3472xSensor.DefaultAddress);
@@ -121,6 +167,11 @@ while(!Console.KeyAvailable)
 </code></pre>
 <p>You can as well adjust the time for integration, so the time needed to read the data either in the constructor either later one. Minimum time is 0.0024 seconds and maximum time is 7.4 seconds. This is not a linear function and it will be set to the closest lower value supported by the chip.</p>
 <p>when calling <code>tcs3472X.GetColor()</code> you get a <code>Color</code> type with RGB as the normal RGB. A contains the <em>Clear</em> value of the sensor.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Tcs3472x.html">Iot.Device.Tcs3472x namespace</a></li>
+</ul>
 
 </article>
 

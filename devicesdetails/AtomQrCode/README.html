@@ -101,6 +101,45 @@
 <ul>
 <li>The module documentation can be found <a href="https://docs.m5stack.com/en/atom/atomic_qr">here</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for the ATOMIC QR reader's TTL UART interface:</p>
+<table>
+<thead>
+<tr>
+<th>Reader connection</th>
+<th>M5Stack ATOM QR kit (ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reader TX to MCU RX</td>
+<td>GPIO22 (kit wiring)</td>
+<td>GP1 (pin 2, MCU RX)</td>
+<td>PD2</td>
+</tr>
+<tr>
+<td>Reader RX from MCU TX</td>
+<td>GPIO19 (kit wiring)</td>
+<td>GP0 (pin 1, MCU TX)</td>
+<td>PC12</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Kit ground</td>
+<td>Board and peripheral-supply GND</td>
+<td>Board and reader supply GND</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM2</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>Use the kit's documented supply and connector pinout; on another board, power the reader separately as specified and verify 3.3 V UART compatibility. The ATOM example uses the existing kit connections, not arbitrary Grove pins. On STM32 or Pico, omit ESP32-specific imports/configuration and use the firmware's assigned UART pins and COM port.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the UART pins for ESP32 before creating the <code>QrCodeReader</code>. For this, make sure you install the <code>nanoFramework.Hardware.ESP32</code> NuGet:</p>
 <pre><code class="lang-csharp">///////////////////////////////////////////////////////////////////////
@@ -160,6 +199,11 @@ Upon successful decoding a barcode, an event is triggered with the barcode data 
 <h2 id="acknowledgments">Acknowledgments</h2>
 <p>The development of this library was kindly sponsored by <a href="https://greenyng.com/">greenYng</a>!</p>
 <p><img src="../../devicesimages/AtomQrCode/greenyng-logo.png" alt="greenyng-logo.png"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.AtomQrCode.html">Iot.Device.AtomQrCode namespace</a></li>
+</ul>
 
 </article>
 

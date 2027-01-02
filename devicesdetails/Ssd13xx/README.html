@@ -106,8 +106,54 @@
 <ul>
 <li><a href="https://www.amazon.com/HiLetgo-128x64-SSH1106-Display-Arduino/dp/B01N1LZT8L/ref=sr_1_2?crid=C88G1YX0AN3Q&amp;dchild=1&amp;keywords=ssh1106&amp;qid=1634064423&amp;sr=8-2">HiLetgo 1.3&quot; SPI 128x64 SSH1106 OLED LCD Display LCD</a></li>
 <li><a href="https://www.amazon.com/SunFounder-SSD1306-Arduino-Raspberry-Display/dp/B014KUB1SA">SunFounder 0.96&quot; Inch Blue I2C IIC Serial 128x64 OLED LCD LED SSD1306 Modul</a></li>
-<li><a href="https://www.amazon.com/Diymall-Yellow-Arduino-Display-Raspberry/dp/B00O2LLT30">Diymall 0.96&quot; Inch Blue and Yellow I2c IIC Serial Oled LCD LED Module 12864 128X64 for Arduino Display Raspberry PI 51 Msp420 Stim32 SCR</a></li>
+<li><a href="https://www.amazon.com/Diymall-Yellow-Arduino-Display-Raspberry/dp/B00O2LLT30">Diymall 0.96&quot; blue and yellow I2C OLED module</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a four-pin SSD1306 I2C module specified for 3.3 V power and logic:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Check the module's pin order, address and pull-up voltage; use 3.3 V pull-ups or appropriate bidirectional level shifting. A bare OLED panel needs a controller/power circuit and must not be connected as this module. Seven-pin configurable modules require their own interface straps/reset wiring, as below. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's assigned I2C pins and bus.</p>
 <h2 id="board">Board</h2>
 <p>The SSD1306 I2C addresses are <code>Ssd1306.DefaultI2cAddress</code> (0x3C) and <code>Ssd1306.SecondaryI2cAddress</code> (0x3D). Check your module's documentation for its address and pinout.</p>
 <p>The following diagram shows an example I2C connection between an ESP32 and an SSD1306 module. This module has a different pin layout from the seven-pin module in the table below.</p>
@@ -138,7 +184,7 @@
 <tr>
 <td>2</td>
 <td>Supply (Vdd,Vcc,5V)</td>
-<td>Can be powered by either 3.3V or 5V</td>
+<td>Use the module's specified supply; a 5V VIN label does not imply 5V-safe GPIO signals</td>
 </tr>
 <tr>
 <td>3</td>
@@ -158,12 +204,12 @@
 <tr>
 <td>6</td>
 <td>DC (A0)</td>
-<td>I2C — must be connected to power (3.3V or 5V). SPI — this is command pin</td>
+<td>I2C — follow the module's address strap; use its specified logic voltage. SPI — data/command input</td>
 </tr>
 <tr>
 <td>7</td>
 <td>Chip Select (CS)</td>
-<td>Normally held low, used only when more than one SPI device is connected to MCU</td>
+<td>I2C — follow the module's strap requirements. SPI — active-low chip select</td>
 </tr>
 </tbody>
 </table>
@@ -305,6 +351,14 @@ device.Display();
 <pre><code class="lang-bash">IotByteFont --char &quot;abcde功夫＄&quot; --size 8
 IotByteFont --font ms.ttf --char chars.txt --yoffset 0.6 --name MyFont --debug
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ssd13xx.html">Iot.Device.Ssd13xx namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Ssd13xx.Commands.html">Iot.Device.Ssd13xx.Commands namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Ssd13xx.Commands.Ssd1306Commands.html">Iot.Device.Ssd13xx.Commands.Ssd1306Commands namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Ssd13xx.Commands.Ssd1327Commands.html">Iot.Device.Ssd13xx.Commands.Ssd1327Commands namespace</a></li>
+</ul>
 
 </article>
 

@@ -101,6 +101,51 @@
 <li>You can find <a href="https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/core/Ft6336GU_Firmware%20%E5%A4%96%E9%83%A8%E5%AF%84%E5%AD%98%E5%99%A8_20151112-%20EN.xlsx">the registers here</a>.</li>
 <li><a href="https://www.buydisplay.com/download/ic/FT6236-FT6336-FT6436L-FT6436_Datasheet.pdf">More information</a> on the touch controller, events, gesture.</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example connections for the touch interface:</p>
+<table>
+<thead>
+<tr>
+<th>Touch connection</th>
+<th>M5Stack Core2 (ESP32)</th>
+<th>Raspberry Pi Pico (RP2040), external compatible panel</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO21, prewired</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22, prewired</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>Interrupt</td>
+<td>GPIO39, prewired</td>
+<td>GP20 (pin 26)</td>
+<td>PA0</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0 in the Pico pinout)</td>
+<td>1 (I2C1)</td>
+</tr>
+<tr>
+<td>Power/GND</td>
+<td>Internal board supply/ground</td>
+<td>Panel's specified supply / shared GND</td>
+<td>Panel's specified supply / shared GND</td>
+</tr>
+</tbody>
+</table>
+<p>No external wiring is needed on the Core2. An external panel needs a compatible breakout, the specified supplies/reset sequence, and 3.3 V-safe I2C/interrupt signals, with suitable pull-ups. Do not wire an unknown flex connector directly to GPIOs. On Pico/STM32, omit ESP32-specific imports/configuration, use the firmware's I2C pins/bus, and replace the Core2-specific screen initialization and interrupt GPIO.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -109,7 +154,7 @@
 Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
 </code></pre>
-<p>For other devices like STM32, please make sure you're using the preset pins for the I2C bus you want to use.</p>
+<p>On STM32, Pico and other non-ESP32 boards, omit the ESP32 hardware package/import and pin-function calls, and use the firmware-assigned I2C pins and bus.</p>
 <blockquote>
 <p>Note: this sample requires a M5Core2.
 If you want to use another device, just remove all the related nugets.</p>
@@ -156,6 +201,11 @@ void TouchInterrupCallback(object sender, PinValueChangedEventArgs pinValueChang
     }
 }
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ft6xx6x.html">Iot.Device.Ft6xx6x namespace</a></li>
+</ul>
 
 </article>
 

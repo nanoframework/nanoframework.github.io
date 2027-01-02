@@ -113,6 +113,52 @@
 <li>MCP23X18 <a href="http://ww1.microchip.com/downloads/en/DeviceDoc/22103a.pdf">datasheet</a></li>
 </ul>
 <p><strong>NOTE</strong>: MCP23X16 contains different internal circuitry and is not compatible with this binding.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an MCP23017 I2C breakout operated at 3.3 V:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Device connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>VSS</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Use 3.3 V pull-ups, hold RESET high and strap A0-A2 low for address <code>0x20</code>. Connect loads to GPA/GPB with suitable current limiting, not directly to the I2C lines. Other family members have different pinouts; the MCP23Sxx parts use SPI rather than this table. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="mcp230xx-i2c">Mcp230xx I2C</h3>
 <pre><code class="lang-csharp">// 0x20 is the device address in this example.
@@ -167,6 +213,11 @@ PinValue interruptB = mcp23S17.ReadInterruptB();
 </code></pre>
 <h2 id="binding-notes">Binding Notes</h2>
 <p>This binding includes an <code>Mcp23xxx</code> abstract class and derived abstract classes for 8-bit <code>Mcp23x0x</code> and 16-bit <code>Mcp23x1x</code> variants.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Mcp23xxx.html">Iot.Device.Mcp23xxx namespace</a></li>
+</ul>
 
 </article>
 

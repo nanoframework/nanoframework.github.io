@@ -101,6 +101,53 @@
 <li><a href="https://www.awinic.com/en/searchAll?keyword=AW9523">AW9523X datasheet</a></li>
 <li>M5Stack CoreS3 <a href="https://github.com/m5stack/M5Unified/blob/master/src/utility/Power_Class.cpp">reference implementation</a> (Power class)</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>CoreS3 doesn't need any wiring.
+Example for an external AW9523X breakout, not the CoreS3's internally wired expander:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Device connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Use 3.3 V pull-ups, set the address straps and hold reset inactive. Connect LEDs with the current-control circuit specified by the module. Pico and STM32 do not need ESP32-specific imports or pin configuration; use their firmware's I2C pins and bus. Do not copy CoreS3 power-control bit assignments to an unrelated breakout.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">using System.Device.I2c;
 using Iot.Device.Aw9523x;
@@ -134,6 +181,11 @@ aw9523.SetOutputBits(Port.Port1, coreS3BoostEn);
 aw9523.SetOutputBits(Port.Port0, coreS3UsbOtgEn);
 aw9523.SetOutputBits(Port.Port1, coreS3BoostEn);
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Aw9523x.html">Iot.Device.Aw9523x namespace</a></li>
+</ul>
 
 </article>
 

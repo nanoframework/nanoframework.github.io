@@ -108,12 +108,15 @@
 <li>Espressif <a href="https://components.espressif.com/components/espressif/esp_codec_dev"><code>esp_codec_dev</code> component</a> - the source of the register sequences used by this binding (<a href="https://github.com/espressif/esp-adf/tree/master/components/esp_codec_dev/device/es8156">ES8156 driver source</a>).</li>
 <li>Espressif <a href="https://github.com/espressif/esp-box/blob/master/docs/hardware_overview/esp32_s3_box_lite/hardware_overview_for_lite.md">ESP32-S3-BOX-Lite hardware overview</a> and the <a href="https://github.com/espressif/esp-box">ESP-BOX repository</a>.</li>
 </ul>
-<h2 id="audio-path-on-the-esp32-s3-box-lite">Audio path on the ESP32-S3-BOX-Lite</h2>
+<h2 id="wiring-audio-path-on-the-esp32-s3-box-lite">Wiring: audio path on the ESP32-S3-BOX-Lite</h2>
+<p>The codec, speaker amplifier, supplies and ground are prewired on the BOX-Lite; no external audio wiring is needed. For an external codec module on STM32 or Pico, verify its power/logic requirements and the firmware's I2S support first. Omit ESP32-specific imports/pin configuration and use the firmware-assigned I2C/I2S pins and bus numbers. Connect analog audio only to a compatible amplifier/line input, never directly to GPIOs.</p>
 <table>
 <thead>
 <tr>
 <th>Signal</th>
-<th>Pin</th>
+<th>ESP32-S3-BOX-Lite</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
 <th>Purpose</th>
 </tr>
 </thead>
@@ -121,35 +124,55 @@
 <tr>
 <td>I2C SCL</td>
 <td>GPIO18</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
 <td>Codec register control clock</td>
 </tr>
 <tr>
 <td>I2C SDA</td>
 <td>GPIO8</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
 <td>Codec register control data</td>
 </tr>
 <tr>
 <td>I2S DOUT</td>
 <td>GPIO15</td>
+<td>Not available in current nanoFramework firmware</td>
+<td>Not available in current nanoFramework firmware</td>
 <td>Playback samples out of the ESP32 to the ES8156</td>
 </tr>
 <tr>
 <td>I2S DSIN</td>
 <td>GPIO16</td>
+<td>Not available in current nanoFramework firmware</td>
+<td>Not available in current nanoFramework firmware</td>
 <td>Capture samples from the ES7243E into the ESP32</td>
 </tr>
 <tr>
 <td>I2S WS / LRCLK</td>
 <td>GPIO47</td>
+<td>Not available in current nanoFramework firmware</td>
+<td>Not available in current nanoFramework firmware</td>
 <td>Word select / left-right clock</td>
 </tr>
 <tr>
 <td>POWER_AMP</td>
 <td>GPIO46</td>
+<td>Not available in current nanoFramework firmware</td>
+<td>Not available in current nanoFramework firmware</td>
 <td>Enables the speaker power amplifier</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+<td>Register control</td>
 </tr>
 </tbody>
 </table>
+<p>Pico/STM32 columns show the I2C register-control interface for a compatible external module only. Current nanoFramework firmware does not expose I2S on these boards, so these are not complete audio examples. Follow the module's supply/logic requirements; omit ESP32-specific imports/configuration and use the firmware's I2C pins and bus.</p>
 <p>The <strong>I2C bus carries register configuration only</strong> (sample rate, data format, volume, mute, power). No audio samples travel over I2C. The <strong>actual PCM audio streams over I2S</strong>.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: I2C pins for the ESP32 must be properly set up before creating the <code>I2cDevice</code>. For this, make sure you install the <code>nanoFramework.Hardware.Esp32</code> NuGet and use the <code>Configuration</code> class to configure the pins:</p>
@@ -204,6 +227,11 @@ dac.Muted = false;
 // a short triangle-wave melody so you can hear the DAC output on the speaker.
 </code></pre>
 <p>For other targets (STM32, etc.) use the preset hardware I2C pins (no <code>SetPinFunction</code> call needed).</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Es8156.html">Iot.Device.Es8156 namespace</a></li>
+</ul>
 
 </article>
 

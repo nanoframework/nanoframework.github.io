@@ -96,7 +96,7 @@
 <p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Apa102/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Apa102.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
 <p>APA102 is a intelligent control LED light source that the control circuit and RGB chip are integrated in a package of 5050/2020 components. It internal include 3 groups shift register and Selfdetection sign decoder circuit.</p>
 <p>Learn how to connect and exchange data with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/spi-explained.html">SPI guide</a>.</p>
-<p>It's different from WS2812. In addition to the data line, it has a clock line. So APA102 has no strict requirements for timing. It's more friendly to devices such as Raspberry Pi that can't precisely control the timing of data lines.</p>
+<p>Unlike WS2812, APA102 has a clock line in addition to the data line. This allows an SPI peripheral on an ESP32 or another supported MCU to clock the data, rather than relying on precisely timed GPIO pulses.</p>
 <p>There are other models like APA107, HD107s, SK9822, etc. The controls are exactly the same.</p>
 <table>
 <thead>
@@ -136,6 +136,51 @@
 <li><a href="https://www.instructables.com/id/Compare-SK6822-WS2813-APA102-SK9822/">Compare</a> SK6822 WS2813 APA102 SK9822 LED</li>
 <li><a href="https://www.rose-lighting.com/the-difference-of-hd107s-apa107-sk9822led/">Difference</a> between APA102, APA107,HD107s and SK9822</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 5 V APA102 strip, using a suitable 3.3 V-to-5 V logic buffer on both control lines:</p>
+<table>
+<thead>
+<tr>
+<th>Strip connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DI (data input)</td>
+<td>GPIO21 (MOSI), via buffer</td>
+<td>GP19 (pin 25, MOSI), via buffer</td>
+<td>PE6 (MOSI), via buffer</td>
+</tr>
+<tr>
+<td>CI (clock input)</td>
+<td>GPIO23 (SCK), via buffer</td>
+<td>GP18 (pin 24, SCK), via buffer</td>
+<td>PE2 (SCK), via buffer</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and strip-supply GND</td>
+<td>Board and strip-supply GND</td>
+<td>Board and strip-supply GND</td>
+</tr>
+<tr>
+<td>5 V</td>
+<td>Separate regulated 5 V supply</td>
+<td>Separate regulated 5 V supply</td>
+<td>Separate regulated 5 V supply</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0 in the Pico pinout)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Connect to the strip's input end, following its arrows. Size the supply/wiring for the total LED current and provide the manufacturer's recommended decoupling and power injection. Do not power a strip from GPIOs. APA102 has no MISO or chip-select input; use <code>-1</code> for chip select. On Pico/STM32, omit ESP32-specific imports/configuration and use the firmware's SPI pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -144,9 +189,9 @@
 Configuration.SetPinFunction(21, DeviceFunction.SPI1_MOSI);
 Configuration.SetPinFunction(22, DeviceFunction.SPI1_MISO);
 Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
-// Make sure as well you are using the right chip select
+// APA102 does not use a chip-select line.
 </code></pre>
-<p>For other devices like STM32, please make sure you're using the pre-set pins for the SPI bus you want to use. The chip select can as well be pre setup.</p>
+<p>On STM32, Raspberry Pi Pico and other non-ESP32 boards, the <code>nanoFramework.Hardware.Esp32</code> package and pin configuration are not needed. Omit the ESP32 namespace import and <code>Configuration.SetPinFunction</code> calls. Use the SPI pins and bus number assigned by your board's firmware, and select an appropriate chip-select pin if required.</p>
 <p>Here is an example how to use the APA102:</p>
 <pre><code class="lang-csharp">using System;
 using System.Device.Spi;
@@ -156,7 +201,7 @@ using Iot.Device.Apa102;
 
 var random = new Random();
 
-using SpiDevice spiDevice = SpiDevice.Create(new SpiConnectionSettings(1, 42)
+using SpiDevice spiDevice = SpiDevice.Create(new SpiConnectionSettings(1, -1)
 {
     ClockFrequency = 20_000_000,
     DataFlow = DataFlow.MsbFirst,
@@ -175,6 +220,11 @@ while (true)
     Thread.Sleep(1000);
 }
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Apa102.html">Iot.Device.Apa102 namespace</a></li>
+</ul>
 
 </article>
 

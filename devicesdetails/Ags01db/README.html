@@ -101,6 +101,58 @@
 <p>Datasheet in <a href="http://www.aosong.com/userfiles/files/media/AGS01DB%E6%B0%94%E4%BD%93%E4%BC%A0%E6%84%9F%E5%99%A8%E6%A8%A1%E5%9D%97%E8%AF%B4%E6%98%8E%E4%B9%A6V10.pdf">Chinese</a></p>
 <h2 id="sensor-image">Sensor Image</h2>
 <p><img src="../../devicesimages/Ags01db/sensor.jpg" alt="sensor"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example using a 5 V AGS01DB module with a bidirectional I2C level shifter:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA, through level shifter</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL, through level shifter</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>Sensor VCC / shifter HV</td>
+<td>Regulated 5 V</td>
+<td>Regulated 5 V</td>
+<td>Regulated 5 V</td>
+</tr>
+<tr>
+<td>Shifter LV</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Sensor supply, shifter and board GND</td>
+<td>Sensor supply, shifter and board GND</td>
+<td>Sensor supply, shifter and board GND</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Provide pull-ups on each side to its respective voltage. Use the sensor's specified low I2C clock rate (check its datasheet and your firmware's supported rates). Do not assume 5 V module pull-ups are GPIO-safe. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware-assigned I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -161,6 +213,11 @@ using (Ags01db sensor = new Ags01db(device))
 </code></pre>
 <h3 id="result">Result</h3>
 <p><img src="../../devicesimages/Ags01db/RunningResult.jpg" alt="running result"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ags01db.html">Iot.Device.Ags01db namespace</a></li>
+</ul>
 
 </article>
 

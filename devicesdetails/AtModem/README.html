@@ -165,6 +165,46 @@
 <p>Most modems supports other features like MMS, Sockets with TCP/UDP, FTP, email, GNSS and more. So far, those features are not implemented. They can be added later. All the mechanism is present to add them and described in the documentation bellow especially regarding the <a href="#the-channel-property">Channel property</a>.</p>
 <p>Note that a more complete implementation for the SIM800H is available in <a href="https://github.com/Eclo/nanoFramework.SIM800H">Eclo Solutions github repository</a>.</p>
 <p>You should also check the specificities of each modem. Some like the SIM7672 has support for folders but only on a SD Card. All have limitation regarding the size of the MQTT topics and messages. Those can be limitations for your application. The SIM767XX series will work fine. You have to use the SIM7672 class for all the family.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example UART connection to a SIM7080/SIM800 <strong>development board</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Modem connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TXD (modem output)</td>
+<td>GPIO32 (MCU RX), via required level translation</td>
+<td>GP1 (pin 2, MCU RX), via required level translation</td>
+<td>PD2, P1 pin 40 (UART5 RX), via required level translation</td>
+</tr>
+<tr>
+<td>RXD (modem input)</td>
+<td>GPIO33 (MCU TX), via required level translation</td>
+<td>GP0 (pin 1, MCU TX), via required level translation</td>
+<td>PC12, P1 pin 43 (UART5 TX), via required level translation</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and modem supply GND</td>
+<td>Board and modem supply GND</td>
+<td>Board and modem supply GND</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM3</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+</tr>
+</tbody>
+</table>
+<p>For Pico, use <code>COM1</code>; for STM32F429I-DISCOVERY, use <code>COM5</code> in the usage code and omit the ESP32 pin-configuration block. Check available ports with <code>SerialPort.GetPortNames()</code> if using different firmware.</p>
+<p>Power the modem from a supply rated for its specified voltage and transmit-current peaks, not a GPIO or the MCU's 3.3 V output. Bare modem UARTs can use 1.8 V or 2.8 V logic; check whether the development board already translates to 3.3 V. Follow its documented PWRKEY/reset sequence and fit the correct antenna/SIM. On STM32 or Pico, omit ESP32-specific imports/configuration and use a UART and pins exposed by that firmware; never substitute physical UART numbers for nanoFramework COM names.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the RT/RX pins especially for ESP32 before creating the <code>SerialPort</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">SerialPort _serialPort;
@@ -185,7 +225,7 @@ private static void OpenSerialPort(
     int writeTimeout = Timeout.Infinite)
 {
     // This section is specific to ESP32 targets
-    // Configure GPIOs 16 and 17 to be used in UART2 (that's refered as COM3)
+    // Configure ESP32 GPIO32/33 for UART2 (COM3).
     Configuration.SetPinFunction(32, DeviceFunction.COM3_RX);
     Configuration.SetPinFunction(33, DeviceFunction.COM3_TX);
 
@@ -682,6 +722,23 @@ else
 <li><a href="https://medium.com/itnext/when-machines-talk-bccba9a8c049">Starting a Narrowband IoT project with nanoFramework</a></li>
 <li><a href="https://medium.com/itnext/establishing-a-connection-to-azure-iot-hub-using-an-mqtt-client-with-nanoframework-d9c2e1b4ebbe">Establishing a connection to Azure IoT Hub using an MQTT client with nanoFramework</a></li>
 <li><a href="https://medium.com/itnext/creating-a-tracking-device-with-nanoframework-6d27b5b4e7ab">Creating a tracking device with nanoFramework</a></li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.html">Iot.Device.AtModem namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Call.html">Iot.Device.AtModem.Call namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.CodingSchemes.html">Iot.Device.AtModem.CodingSchemes namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.DTOs.html">Iot.Device.AtModem.DTOs namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Events.html">Iot.Device.AtModem.Events namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.FileStorage.html">Iot.Device.AtModem.FileStorage namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Gnss.html">Iot.Device.AtModem.Gnss namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Http.html">Iot.Device.AtModem.Http namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Modem.html">Iot.Device.AtModem.Modem namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Mqtt.html">Iot.Device.AtModem.Mqtt namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Network.html">Iot.Device.AtModem.Network namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.PDU.html">Iot.Device.AtModem.PDU namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.AtModem.Sms.html">Iot.Device.AtModem.Sms namespace</a></li>
 </ul>
 
 </article>

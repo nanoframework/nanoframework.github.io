@@ -1,0 +1,548 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+      <title>ATECC608A/B - CryptoAuthentication Hardware Encryption Device | .NET nanoFramework Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="ATECC608A/B - CryptoAuthentication Hardware Encryption Device | .NET nanoFramework Documentation ">
+      
+      
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="../../x-cross/toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Atecc608/README.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="atecc608ab---cryptoauthentication-hardware-encryption-device">ATECC608A/B - CryptoAuthentication Hardware Encryption Device</h1>
+
+<p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Atecc608/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Atecc608.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
+<p>The <a href="https://www.microchip.com/en-us/product/atecc608b">ATECC608</a> is a Microchip CryptoAuthentication™ secure element providing hardware-based key storage and cryptographic acceleration over I2C. It is the first hardware encryption chip binding in this repository.</p>
+<h2 id="documentation">Documentation</h2>
+<h3 id="supported-devices">Supported Devices</h3>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.microchip.com/en-us/product/atecc608b">ATECC608A</a></td>
+<td>Original variant</td>
+</tr>
+<tr>
+<td><a href="https://www.microchip.com/en-us/product/atecc608b">ATECC608B</a></td>
+<td>Enhanced security, backwards-compatible with 608A</td>
+</tr>
+<tr>
+<td>ATECC608B-TNGTLSU (Trust&amp;GO)</td>
+<td>Pre-provisioned variant, used in M5Stack Core2 for AWS</td>
+</tr>
+</tbody>
+</table>
+<h3 id="key-features">Key Features</h3>
+<ul>
+<li>Hardware-accelerated ECDSA sign/verify (NIST P256)</li>
+<li>ECDH key agreement</li>
+<li>SHA-256, HMAC-SHA256 computation</li>
+<li>AES-128 single-block encrypt/decrypt (ECB mode)</li>
+<li>Secure key storage for up to 16 keys/certificates</li>
+<li>Internal NIST-compliant random number generator (RNG)</li>
+<li>Two monotonic counters</li>
+<li>Unique 72-bit serial number</li>
+<li>I2C interface (up to 1 MHz)</li>
+</ul>
+<h3 id="datasheet">Datasheet</h3>
+<ul>
+<li><a href="https://onlinedocs.microchip.com/g/GUID-5C346303-A9CB-4341-B67F-4354AB92FE04">ATECC608B Summary Datasheet (HTML)</a></li>
+<li><a href="https://ww1.microchip.com/downloads/aemDocuments/documents/SCBU/ProductDocuments/DataSheets/ATECC608B-CryptoAuthentication-Device-Summary-Data-Sheet-DS40002239B.pdf">ATECC608B Summary Datasheet (PDF)</a></li>
+</ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an accessible ATECC608 I2C breakout at 3.3 V:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus / speed</td>
+<td>1 / 100 kHz</td>
+<td>1 (I2C0) / 100 kHz</td>
+<td>1 (I2C1) / 100 kHz</td>
+</tr>
+</tbody>
+</table>
+<p>Keep pull-ups at 3.3 V and match the device's provisioned address (<code>0x60</code> is the generic default). On a Core2 for AWS the secure element is already wired internally and uses <code>0x35</code>; do not rewire it or assume its provisioning can be changed. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's bus pins. The wake sequence below still applies.</p>
+<h2 id="usage">Usage</h2>
+<p><strong>Important</strong>: Make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>. Install the <code>nanoFramework.Hardware.ESP32</code> NuGet:</p>
+<pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
+// When connecting to an ESP32 device, need to configure the I2C GPIOs
+// used for the bus.
+Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
+Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
+</code></pre>
+<p>For other devices like STM32, use the preset pins for the I2C bus you want to use.</p>
+<blockquote>
+<p><strong>I2C Bus Speed</strong>: The I2C bus <strong>must</strong> be configured at <strong>100 kHz</strong> for reliable wake-up.
+The ATECC608 wake sequence requires SDA to be held LOW for at least 60 microseconds (tWLO).
+At 100 kHz, an I2C write to the General Call address produces ~90 us of SDA LOW, which
+satisfies this requirement. At 400 kHz the SDA-low duration is only ~22 us and wake will fail.</p>
+</blockquote>
+<h3 id="basic-setup">Basic Setup</h3>
+<pre><code class="lang-csharp">// M5Stack Core2 for AWS uses address 0x35.
+// For generic boards, use Atecc608Device.DefaultI2cAddress (0x60).
+I2cConnectionSettings settings = new(1, Atecc608Device.M5StackI2cAddress, I2cBusSpeed.StandardMode);
+I2cDevice i2c = I2cDevice.Create(settings);
+Atecc608Device atecc = new(i2c);
+</code></pre>
+<p>The constructor automatically creates an internal I2C device at the General Call address (0x00)
+on the same bus for the wake pulse. If you need to supply your own wake device (e.g., for
+shared-bus scenarios), use the two-parameter constructor:</p>
+<pre><code class="lang-csharp">I2cConnectionSettings wakeSettings = new(1, 0x00, I2cBusSpeed.StandardMode);
+I2cDevice wakeI2c = I2cDevice.Create(wakeSettings);
+Atecc608Device atecc = new(i2c, wakeI2c);
+</code></pre>
+<p>The generic sample is in <code>samples/Default</code>. The M5Core2 for AWS sample in <code>samples/M5Core2AWS</code> reads the ATECC608 identity, displays it on the device screen, and reconstructs and exports the factory Trust&amp;GO certificate chain to the SD card.</p>
+<h3 id="wake-read-info-sleep">Wake, Read Info, Sleep</h3>
+<pre><code class="lang-csharp">atecc.Wake();
+
+byte[] serial = atecc.GetSerialNumber();
+byte[] revision = atecc.GetRevisionNumber();
+
+bool configLocked = atecc.IsConfigLocked;
+bool dataLocked = atecc.IsDataLocked;
+
+atecc.Sleep();
+</code></pre>
+<h3 id="generate-random-number">Generate Random Number</h3>
+<pre><code class="lang-csharp">atecc.Wake();
+byte[] random = atecc.GetRandomNumber(); // returns 32 bytes
+atecc.Sleep();
+</code></pre>
+<h3 id="compute-sha-256-hash">Compute SHA-256 Hash</h3>
+<pre><code class="lang-csharp">atecc.Wake();
+byte[] message = new byte[] { 0x48, 0x65, 0x6C, 0x6C, 0x6F }; // &quot;Hello&quot; in ASCII
+byte[] hash = atecc.ComputeSha256(message); // returns 32-byte digest
+atecc.Sleep();
+</code></pre>
+<h3 id="read-configuration-zone">Read Configuration Zone</h3>
+<pre><code class="lang-csharp">atecc.Wake();
+byte[] config = atecc.ReadConfigZone(); // returns 128 bytes
+atecc.Sleep();
+</code></pre>
+<h3 id="generate-ecc-p256-key-pair">Generate ECC P256 Key Pair</h3>
+<p>The ATECC608 generates a random private key inside the chip. The private key never leaves the device; only the 64-byte public key (X, Y) is returned.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+// Preserve an existing identity by reading its public key.
+// Reading the public key does not alter or restore the private key.
+byte[] existingPublicKey = atecc.GetPublicKey(0);
+
+// Generate a key only in an empty, writable secondary slot.
+const int keySlot = 2;
+Atecc608SlotConfig configuration = atecc.GetSlotConfiguration(keySlot);
+if (!configuration.IsPrivate || configuration.KeyType != 4 || atecc.IsSlotLocked(keySlot))
+{
+    throw new InvalidOperationException(&quot;The selected slot is not available for key generation.&quot;);
+}
+
+// WARNING: This permanently replaces any key currently present in the slot.
+byte[] publicKey = atecc.GeneratePrivateKey(keySlot);
+
+atecc.Sleep();
+</code></pre>
+<p>The returned 64 bytes are the public point on the NIST P-256 curve:</p>
+<ul>
+<li>bytes 0-31 are the 32-byte big-endian X coordinate;</li>
+<li>bytes 32-63 are the 32-byte big-endian Y coordinate.</li>
+</ul>
+<p>Together they identify one elliptic-curve public key. Neither coordinate is secret or usable alone for AWS IoT authentication. Do not reverse their byte order.</p>
+<p>When supplied to another library, use the format it expects. The common uncompressed SEC 1 encoding is the 65-byte form <code>0x04 || X || Y</code>; X.509 certificates and PKCS#10 certificate requests use that encoded public key as part of a SubjectPublicKeyInfo structure. A standards-capable PKI/ASN.1 library should construct those structures rather than embedding the X or Y display text directly.</p>
+<p>For the factory Trust&amp;GO identity, the slot-0 public point reconstructs the device public-key field in the compressed device certificate. The certificate signature is verified with the signer CA public key stored in slot 11; the slot-0 point itself does not verify that signature. For a replacement identity in a secondary slot, the same X/Y point becomes the public key in the new CSR/certificate while the matching private key remains in the secure element. CSR construction and AWS registration are higher-level application responsibilities not implemented by this binding.</p>
+<h3 id="ecdsa-sign-and-verify">ECDSA Sign and Verify</h3>
+<p>Sign a SHA-256 digest and verify the signature using an external public key.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+// Hash the message on-chip.
+byte[] message = new byte[] { 0x54, 0x65, 0x73, 0x74 }; // &quot;Test&quot;
+byte[] digest = atecc.ComputeSha256(message);
+
+// Sign the digest with the private key in slot 0.
+byte[] signature = atecc.SignDigest(0, digest);
+// signature is 64 bytes: 32-byte R + 32-byte S
+
+// Verify the signature against the public key.
+byte[] publicKey = atecc.GetPublicKey(0);
+bool valid = atecc.VerifyDigest(publicKey, digest, signature);
+
+atecc.Sleep();
+</code></pre>
+<p>For more control, load the digest into TempKey separately:</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+atecc.LoadNonce(digest);          // load digest into TempKey
+byte[] sig = atecc.Sign(0);       // sign TempKey contents
+
+atecc.LoadNonce(digest);          // reload for verify
+bool ok = atecc.Verify(publicKey, sig);
+
+atecc.Sleep();
+</code></pre>
+<h3 id="ecdh-key-agreement">ECDH Key Agreement</h3>
+<p>Perform an Elliptic-Curve Diffie-Hellman key exchange using an on-chip private key and the other party's public key.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+byte[] otherPartyPublicKey = ...; // 64-byte public key from the peer
+byte[] sharedSecret = atecc.Ecdh(0, otherPartyPublicKey);
+// sharedSecret is 32 bytes (X coordinate of the ECDH point)
+
+atecc.Sleep();
+</code></pre>
+<h3 id="aes-128-encrypt-and-decrypt">AES-128 Encrypt and Decrypt</h3>
+<p>Encrypt and decrypt a 16-byte block using AES-128 ECB. The slot must be configured with KeyType = AES and contain a 16-byte key.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+// Encrypt a 16-byte block using the AES key in slot 9.
+byte[] plaintext = new byte[16] { 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F };
+byte[] ciphertext = atecc.AesEncrypt(9, plaintext);
+
+// Decrypt the ciphertext back.
+byte[] decrypted = atecc.AesDecrypt(9, ciphertext);
+
+atecc.Sleep();
+</code></pre>
+<h3 id="mac-challenge-response-authentication">MAC (Challenge-Response Authentication)</h3>
+<p>Compute a SHA-256 based MAC using a provisioned 32-byte secret and a 32-byte challenge. Useful for challenge-response authentication. Select a slot from the device's configuration that permits the MAC command; do not assume slot 4 supports MAC on Trust&amp;GO devices. Its <code>NoMac</code> flag must be clear and the slot must already contain the secret.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+const int macSlot = 7; // Replace with the configured and provisioned MAC slot.
+Atecc608SlotConfig macConfiguration = atecc.GetSlotConfiguration(macSlot);
+if (!macConfiguration.IsSecret || macConfiguration.NoMac)
+{
+    throw new InvalidOperationException(&quot;The selected slot is not configured for MAC.&quot;);
+}
+
+byte[] challenge = atecc.GetRandomNumber();
+byte[] mac = atecc.ComputeMac(macSlot, challenge);
+// mac is 32 bytes
+
+atecc.Sleep();
+</code></pre>
+<h3 id="monotonic-counters">Monotonic Counters</h3>
+<p>The ATECC608 has two monotonic counters (index 0 and 1), each with a maximum value of 2,097,151. Counter increments are irreversible.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+int value = atecc.ReadCounter(0);       // read counter 0
+int newValue = atecc.IncrementCounter(0); // increment and read new value
+
+atecc.Sleep();
+</code></pre>
+<h3 id="device-self-test">Device Self-Test</h3>
+<p>Run the built-in self-test for all cryptographic engines (RNG, ECC, AES, SHA).</p>
+<pre><code class="lang-csharp">atecc.Wake();
+bool passed = atecc.RunSelfTest();
+atecc.Sleep();
+</code></pre>
+<h3 id="slot-configuration">Slot Configuration</h3>
+<p>Read and parse the configuration of any slot. Returns <code>SlotConfig</code> and <code>KeyConfig</code> field values.</p>
+<pre><code class="lang-csharp">atecc.Wake();
+
+Atecc608SlotConfig cfg = atecc.GetSlotConfiguration(0);
+bool isEcc = cfg.KeyType == 4;   // P256 ECC key
+bool isAes = cfg.KeyType == 6;   // AES key
+bool isPrivate = cfg.IsPrivate;
+bool lockable = cfg.Lockable;
+
+// Or parse from a pre-read config zone dump:
+byte[] configZone = atecc.ReadConfigZone();
+Atecc608SlotConfig cfg2 = Atecc608SlotConfig.Parse(1, configZone);
+
+atecc.Sleep();
+</code></pre>
+<h2 id="i2c-addresses">I2C Addresses</h2>
+<table>
+<thead>
+<tr>
+<th>Board / Variant</th>
+<th>I2C Address (7-bit)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Factory default (unconfigured)</td>
+<td>0x60</td>
+</tr>
+<tr>
+<td>M5Stack Core2 for AWS (ATECC608B-TNGTLSU-G)</td>
+<td>0x35</td>
+</tr>
+</tbody>
+</table>
+<h2 id="hardware-use-case-m5stack-core2-for-aws-iot-edukit">Hardware Use Case: M5Stack Core2 for AWS IoT EduKit</h2>
+<p>The <a href="https://shop.m5stack.com/products/m5stack-core2-esp32-iot-development-kit-for-aws-iot-edukit">M5Stack Core2 ESP32 IoT Development Kit for AWS</a> integrates an ATECC608B-TNGTLSU-G (Trust&amp;GO) chip at I2C address 0x35. This enables hardware-level security for IoT cloud communication with AWS IoT Core.</p>
+<h3 id="certificates-rotation-and-aws-iot">Certificates, Rotation, and AWS IoT</h3>
+<p>The ATECC608B-TNGTLS in this board is provisioned before shipment. Its default AWS identity is made of:</p>
+<table>
+<thead>
+<tr>
+<th>Slot</th>
+<th>Content</th>
+<th>Can be replaced?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Primary private key</td>
+<td>No</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Compressed device certificate</td>
+<td>No</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Signer public key</td>
+<td>No</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Compressed signer certificate</td>
+<td>No</td>
+</tr>
+<tr>
+<td>2-4</td>
+<td>Secondary private keys</td>
+<td>Yes, until the individual slot is locked</td>
+</tr>
+</tbody>
+</table>
+<p>Certificate slots 10, 11, and 12 are read-only. The private key in slot 0 never leaves the device and cannot be regenerated. <code>GeneratePrivateKey(0)</code> is therefore not a certificate-rotation mechanism for a Trust&amp;GO M5Core2.</p>
+<p>The factory certificate chain can be reconstructed as DER without writing any slot:</p>
+<pre><code class="lang-csharp">atecc.Wake();
+Atecc608TrustGoCertificateChain chain = atecc.ReadTrustGoCertificateChain();
+
+byte[] deviceCertificate = chain.DeviceCertificate;
+byte[] devicePublicKey = chain.DevicePublicKey;
+byte[] signerCertificate = chain.SignerCertificate;
+byte[] rootCertificate = chain.RootCertificate;
+
+atecc.Sleep();
+</code></pre>
+<p><code>ReadTrustGoCertificateChain()</code> is read-only and requires a TNGTLS Trust&amp;GO provisioning profile recognized from the OTP zone. <code>DeviceTemplateId</code> reports whether the device uses legacy TNGTLS template 2 or current template 3. An unsupported or non-TNGTLS profile throws <code>NotSupportedException</code>.</p>
+<p>The returned certificate properties contain complete X.509 certificates in DER form. The method temporarily sleeps and wakes the device to avoid its watchdog expiring during multi-slot reads; it returns with the device awake, so callers should call <code>Sleep()</code> when the operation is complete.</p>
+<p>The chain can be inspected with standard X.509 tooling, but the binding does not convert the byte arrays to <code>X509Certificate2</code>. On nanoFramework, use them as DER when constructing the certificate types required by the application.</p>
+<p>To export a chain on an M5Core2, insert an SD card before startup. The M5Core2 AWS sample waits for the card to mount and writes:</p>
+<pre><code class="lang-text">D:\ATECC608\&lt;device-serial&gt;\device.der
+D:\ATECC608\&lt;device-serial&gt;\device.pem
+D:\ATECC608\&lt;device-serial&gt;\signer.der
+D:\ATECC608\&lt;device-serial&gt;\signer.pem
+D:\ATECC608\&lt;device-serial&gt;\root.der
+D:\ATECC608\&lt;device-serial&gt;\root.pem
+</code></pre>
+<p>The sample overwrites these six files on each run. PEM encoding is performed by the sample; no private-key material is written.</p>
+<p>The slot-0 private key cannot be exported or collected as a file. To prove that a reconstructed device certificate belongs to the key inside the secure element, sign a digest with slot 0 and verify it with the certificate's P-256 public key:</p>
+<pre><code class="lang-csharp">atecc.Wake();
+byte[] digest = atecc.ComputeSha256(new byte[] { 0x54, 0x65, 0x73, 0x74 });
+byte[] signature = atecc.SignDigest(0, digest);
+bool keyMatchesCertificate = atecc.VerifyDigest(chain.DevicePublicKey, digest, signature);
+atecc.Sleep();
+</code></pre>
+<p>The binding's hardware test additionally extracts the public key from the reconstructed DER certificate and uses that key for the verification. This proves the slot-0 private key and reconstructed leaf certificate are a matching pair without exposing the private key.</p>
+<p>There are two practical AWS IoT flows:</p>
+<ol>
+<li><strong>Use the factory identity.</strong> Read and reconstruct the factory device certificate from slot 10, use its signer certificate chain from slots 11 and 12, register that certificate in AWS IoT, and attach the required policy/thing. The certificate is presented by the application or TLS stack; the private signing operation stays in slot 0.</li>
+<li><strong>Create a new identity in a secondary slot.</strong> On an unlocked TNGTLS device, generate a new P-256 private key in slot 2, 3, or 4, obtain its public key, and build/sign a certificate request. A CA trusted by AWS IoT must issue the replacement certificate. Store that full certificate outside the secure element, for example in MCU flash or the device file system, while the TLS/authentication code continues to use the matching secondary private-key slot for signing.</li>
+</ol>
+<p>Before regenerating a secondary key, check both its policy and individual lock state:</p>
+<pre><code class="lang-csharp">const int secondarySlot = 2;
+Atecc608SlotConfig configuration = atecc.GetSlotConfiguration(secondarySlot);
+
+if (!configuration.IsPrivate || configuration.KeyType != 4 || atecc.IsSlotLocked(secondarySlot))
+{
+    throw new InvalidOperationException(&quot;Slot 2 is not available for a P-256 private key.&quot;);
+}
+
+byte[] replacementPublicKey = atecc.GeneratePrivateKey(secondarySlot);
+</code></pre>
+<p>A certificate and its private key are separate items. Replacing a certificate does not rotate the corresponding private key. For an existing key, issue a new certificate for the same public key only when that certificate chain is accepted by the AWS IoT configuration.</p>
+<p>For rotation, register and activate the replacement certificate and attach its policy/thing before disabling the old certificate. Keep both credentials usable during rollout, verify the replacement, and only then deactivate/revoke the old certificate. Backing up a public key is only for comparison/attestation; it cannot restore a lost or replaced private key. If the requirement is to rotate away from the immutable slot-0 private key, use an empty secondary key slot or replace the physical Trust&amp;GO device.</p>
+<h4 id="provisioning-and-attestation-slots">Provisioning and attestation slots</h4>
+<p>The term &quot;provisioning slot&quot; must be qualified for TNGTLS because several slots support different provisioning operations:</p>
+<ul>
+<li><strong>Slot 1</strong> is the internal signing key used to attest internally generated messages. It cannot sign arbitrary externally supplied messages.</li>
+<li><strong>Slots 2-4</strong> are secondary private-key slots used for new identities and remote key provisioning. They can be regenerated with <code>GeneratePrivateKey()</code> until individually locked.</li>
+<li><strong>Slot 6</strong> is the optional I/O-protection key used to pair the MCU and secure element. This is a 32-byte symmetric key, not an AWS certificate or a P-256 private key.</li>
+<li><strong>Slot 8</strong> is writable general-purpose data and can be used for provisioning metadata; it must not be assumed to contain a certificate.</li>
+</ul>
+<p>When I/O protection is required, the first-boot flow is:</p>
+<ol>
+<li>Generate a random 32-byte value with <code>GetRandomNumber()</code>.</li>
+<li>Store the value securely in MCU-managed storage.</li>
+<li>Write it to slot 6 with the required <code>WriteZone()</code> policy/authentication.</li>
+<li>Verify it with a MAC challenge before making it permanent.</li>
+<li>Only when the production enrollment is fully verified, optionally make slot 6 permanent with <code>LockSlot(6)</code>.</li>
+</ol>
+<p><code>LockSlot(6)</code> is irreversible and should never be called by a discovery, identity-display, or general hardware-validation sample. The binding exposes the low-level write and lock operations, but the application still must provide secure host storage, rollback/error handling, and any MAC/attestation protocol required for production pairing.</p>
+<p>This binding exposes signing, raw data-zone access, and read-only reconstruction of the factory Trust&amp;GO certificate chain. It does <strong>not</strong> implement:</p>
+<ul>
+<li>PKCS#10 certificate-request construction;</li>
+<li>an AWS IoT/X.509 certificate store or cloud provisioning workflow;</li>
+<li>key attestation required for remote provisioning of a generated secondary key;</li>
+<li>automatic integration between <code>Sign()</code>/<code>SignDigest()</code> and a TLS stack.</li>
+</ul>
+<p>Those responsibilities must be supplied by the application or a higher-level AWS/TLS package. In particular, a certificate chain alone is not enough to connect to AWS IoT: the current nanoFramework TLS flow expects an in-memory private key. Trust&amp;GO requires an external/opaque signing path from managed TLS through mbedTLS to the ATECC608. Slot 10-12 certificate data should be treated as source material to reconstruct or validate the factory certificate, not as an update target.</p>
+<h2 id="known-limitations">Known Limitations</h2>
+<ul>
+<li><strong>I2C bus speed must be 100 kHz</strong> for reliable wake-up. Higher speeds may cause the wake pulse to be too short.</li>
+<li><strong>Lock operations are irreversible.</strong> Once a configuration or data zone is locked, it cannot be unlocked.</li>
+<li><strong>Counter increments are irreversible.</strong> Each counter has a maximum value of 2,097,151.</li>
+<li>Trust&amp;GO variants come pre-provisioned and pre-locked. Configuration zone modification is not available on these devices.</li>
+<li>The ECDH <code>Ecdh()</code> method returns the shared secret in clear text over I2C. Direct output-to-slot ECDH is not exposed by this binding.</li>
+<li>AES operations use ECB mode (single 16-byte block). For multi-block encryption, use a software chaining mode (e.g., CBC) around <code>AesEncrypt</code>/<code>AesDecrypt</code>.</li>
+<li>TLS PRF/HKDF key derivation is not implemented — these require complex multi-step operations that are not practical on nanoFramework.</li>
+<li>Secure boot (SecureBoot command) requires device-specific configuration setup and is not yet exposed through this binding.</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Atecc608.html">Iot.Device.Atecc608 namespace</a></li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/nanoframework/nanoframework.IoT.Device/blob/main/devices/Atecc608/README.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+

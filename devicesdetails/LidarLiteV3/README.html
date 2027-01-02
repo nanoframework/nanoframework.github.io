@@ -101,6 +101,89 @@ advantage is longer distances (up to 40m) but more prone to errors when the subj
 <p>Learn about this binding's technologies in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a> and <a href="https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html">GPIO guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <p><a href="http://static.garmin.com/pumac/LIDAR_Lite_v3_Operation_Manual_and_Technical_Specifications.pdf">Official Manual and Technical Spec</a></p>
+<h2 id="mcu-wiring">MCU Wiring</h2>
+<p>Example I2C wiring:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>LIDAR-Lite v3 connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 V (red)</td>
+<td>Separate regulated 5 V supply</td>
+<td>Separate regulated 5 V supply</td>
+<td>Separate regulated 5 V supply</td>
+</tr>
+<tr>
+<td>GND (black)</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+</tr>
+<tr>
+<td>SDA (blue)</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL (green)</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Size the supply for measurement-current peaks and fit the manufacturer's recommended supply capacitor. Use MCU-safe I2C pull-ups, with a level shifter if required by an adapter. Leave the optional power-enable/mode-control wires as documented for I2C operation; do not drive them at an unknown voltage. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware-assigned I2C pins/bus.</p>
+<p>The device communicates over I2C and while there's a PWN mode supported by the device, it is not
+implemented.</p>
+<p>I2C Wiring on the MCU:</p>
+<table>
+<thead>
+<tr>
+<th>LidarLiteV3 Wire</th>
+<th>MCU GPIO Pin (Physical Numbering)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5V (red)</td>
+<td>5V</td>
+</tr>
+<tr>
+<td>Ground (black)</td>
+<td>Ground</td>
+</tr>
+<tr>
+<td>Power enable (orange)</td>
+<td>Optional, an available IO pin</td>
+</tr>
+<tr>
+<td>Mode control (yellow)</td>
+<td>Not used</td>
+</tr>
+<tr>
+<td>I2C SCL (green)</td>
+<td>SCL</td>
+</tr>
+<tr>
+<td>I2C SDA (blue)</td>
+<td>SDA</td>
+</tr>
+</tbody>
+</table>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -231,44 +314,12 @@ and 96 for reduced sensitivity with fewer erroneous readings.</p>
     llv3.AlgorithmBypassThreshold = 32
 }
 </code></pre>
-<h2 id="mcu-wiring">MCU Wiring</h2>
-<p>The device communicates over I2C and while there's a PWN mode supported by the device, it is not
-implemented.</p>
-<p>I2C Wiring on the MCU:</p>
-<table>
-<thead>
-<tr>
-<th>LidarLiteV3 Wire</th>
-<th>MCU GPIO Pin (Physical Numbering)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>5V (red)</td>
-<td>5V</td>
-</tr>
-<tr>
-<td>Ground (black)</td>
-<td>Ground</td>
-</tr>
-<tr>
-<td>Power enable (orange)</td>
-<td>Optional, an available IO pin</td>
-</tr>
-<tr>
-<td>Mode control (yellow)</td>
-<td>Not used</td>
-</tr>
-<tr>
-<td>I2C SCL (green)</td>
-<td>SCL</td>
-</tr>
-<tr>
-<td>I2C SDA (blue)</td>
-<td>SDA</td>
-</tr>
-</tbody>
-</table>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.DistanceSensor.html">Iot.Device.DistanceSensor namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.DistanceSensor.Models.LidarLiteV3.html">Iot.Device.DistanceSensor.Models.LidarLiteV3 namespace</a></li>
+</ul>
 
 </article>
 

@@ -107,34 +107,52 @@
 <li>MAX30100 breakout module</li>
 <li>Jumper wires</li>
 </ul>
-<h2 id="esp32-wiring">ESP32 wiring</h2>
+<h2 id="wiring">Wiring</h2>
 <table>
 <thead>
 <tr>
 <th>MAX30100</th>
-<th>ESP32</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VIN</td>
 <td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
 </tr>
 <tr>
+<td>GND</td>
+<td>GND</td>
 <td>GND</td>
 <td>GND</td>
 </tr>
 <tr>
 <td>SDA</td>
 <td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
 </tr>
 <tr>
 <td>SCL</td>
 <td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
 </tr>
 <tr>
 <td>INT</td>
 <td>Not required by this sample</td>
+<td>Not required by this sample</td>
+<td>Not required by this sample</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
 </tr>
 </tbody>
 </table>
@@ -201,31 +219,50 @@
 <tr>
 <th>MAX30100</th>
 <th>ESP32-S3-BOX-Lite</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VIN</td>
 <td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
 </tr>
 <tr>
+<td>GND</td>
+<td>GND</td>
 <td>GND</td>
 <td>GND</td>
 </tr>
 <tr>
 <td>SDA</td>
 <td>GPIO41 (PMOD1 IO8)</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
 </tr>
 <tr>
 <td>SCL</td>
 <td>GPIO40 (PMOD1 IO7)</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
 </tr>
 <tr>
 <td>INT</td>
-<td>Not required by this sample</td>
+<td>Not required</td>
+<td>Not required</td>
+<td>Not required</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
 </tr>
 </tbody>
 </table>
+<p>The Pico/STM32 columns are alternative sensor connections, not replacements for the BOX-Lite's built-in screen. Omit ESP32-specific imports/configuration and adapt the sample's display initialization if using another board.</p>
 <p>GPIO40 and GPIO41 do not conflict with the built-in display. The sample configures them as I2C bus 1 immediately before creating the MAX30100 device. The BOX-Lite does not populate I2C pull-up resistors on these PMOD pins, so the MAX30100 breakout must provide pull-ups or external pull-ups must be added to SDA and SCL. Incomplete I2C transfers and sensor reset timeouts are treated as disconnection: the screen reports that the sensor is unplugged, processing is reset, and the sample retries the complete identity-check, reset, and configuration sequence once per second.</p>
 <p>Deploy <code>samples/Max30100.Esp32S3BoxLite/Max30100.Esp32S3BoxLite.nfproj</code> to run the screen sample. Its displayed SpO₂ value uses the same experimental defaults as the standard ESP32 sample and must be calibrated against a trusted reference before it can be relied upon.</p>
 <h2 id="usage">Usage</h2>
@@ -523,6 +560,11 @@ Debug.WriteLine(
 </ol>
 <p>The fitted slope must be negative, the ratios must not all be equal, and at least two paired points are required. In practice, two-point calibration is highly sensitive to noise and is not recommended. Least-squares fitting reduces random error but does not make the MAX30100 implementation medically validated.</p>
 <p>The MAX30100 does not directly return beats per minute or oxygen saturation. The estimates from this binding are intended for experimentation and demonstration only. They are not calibrated, validated, or suitable for medical diagnosis.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Max30100.html">Iot.Device.Max30100 namespace</a></li>
+</ul>
 
 </article>
 

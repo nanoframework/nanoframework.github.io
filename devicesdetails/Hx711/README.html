@@ -102,6 +102,57 @@
 <li>The module documentation can be found <a href="https://docs.m5stack.com/en/unit/weight">here</a>.</li>
 <li>Datasheet for the Hx711 ADC can be found <a href="https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/HX711_en.pdf">here</a>.</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an HX711 breakout with a 3.3 V-compatible digital interface:</p>
+<table>
+<thead>
+<tr>
+<th>Breakout signal</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Digital supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>PD_SCK</td>
+<td>GPIO23 (SPI MOSI)</td>
+<td>GP19 (pin 25, SPI MOSI)</td>
+<td>PE6 (SPI MOSI)</td>
+</tr>
+<tr>
+<td>DOUT</td>
+<td>GPIO19 (SPI MISO)</td>
+<td>GP16 (pin 21, SPI MISO)</td>
+<td>PE5 (SPI MISO)</td>
+</tr>
+<tr>
+<td>SPI SCK</td>
+<td>GPIO18, not connected to HX711</td>
+<td>GP18 (pin 24), not connected to HX711</td>
+<td>PE2, not connected to HX711</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (hardware SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>This binding generates PD_SCK using <strong>MOSI</strong>, not the SPI clock pin; no chip select is connected. Check the module's analog/digital supply arrangement and load-cell excitation voltage. Connect the load cell to E+/E- and A+/A- according to its datasheet. A module with 5 V DOUT needs level translation. Update the SPI configuration to match; on Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's SPI pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="signals-and-connections">Signals and connections</h3>
 <p>Check the connections for the WEIGTH module at the <a href="https://docs.m5stack.com/en/unit/weight">product page</a>.
@@ -133,7 +184,7 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 <p><strong>Warning</strong>
 Make sure to follow the instructions above. At first glance they can look contrary to the naming of the signals and schematics in M5Stack documentation. That's because the GROVE connectors are meant to use I2C and their implementation of the driver is different from ours.</p>
 </blockquote>
-<p>For other devices, like STM32, please make sure you're using the pins for the UART you want to use.</p>
+<p>For non-ESP32 devices, use the firmware's SPI pins and bus, not UART pins.</p>
 <h3 id="configuring-spi">Configuring SPI</h3>
 <pre><code class="lang-csharp">// setup SPI connection settings
 // the clock value was adjusted in order to get the typical duration expected by the PD_SCK ~1us
@@ -172,6 +223,11 @@ while (true)
 <h2 id="acknowledgments">Acknowledgments</h2>
 <p>The development of this library was kindly sponsored by <a href="https://greenyng.com/">greenYng</a>!</p>
 <p><img src="../../devicesimages/Hx711/greenyng-logo.png" alt="greenyng-logo.png"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Hx711.html">Iot.Device.Hx711 namespace</a></li>
+</ul>
 
 </article>
 

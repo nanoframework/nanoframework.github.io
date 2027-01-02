@@ -141,43 +141,65 @@
 <tr>
 <th>RDM6300</th>
 <th>ESP32 example</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>TX</td>
-<td>GPIO16 (COM2 RX)</td>
+<td>GPIO16 (RX)</td>
+<td>GP1 (pin 2, RX)</td>
+<td>PD2 (RX)</td>
 <td>Tag data from the reader</td>
 </tr>
 <tr>
 <td>RX</td>
 <td>Not connected</td>
+<td>Not connected</td>
+<td>Not connected</td>
 <td>Reserved; no host commands are required</td>
 </tr>
 <tr>
 <td>GND</td>
-<td>GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
 <td>Common ground</td>
 </tr>
 <tr>
 <td>+5V</td>
-<td>5V</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
 <td>Module power</td>
 </tr>
 <tr>
 <td>ANT1, ANT2</td>
+<td>Antenna</td>
+<td>Antenna</td>
 <td>Antenna</td>
 <td>External 125 kHz antenna</td>
 </tr>
 <tr>
 <td>LED</td>
 <td>Optional GPIO input</td>
+<td>Optional GPIO input</td>
+<td>Optional GPIO input</td>
 <td>Status output; normally high and briefly active low when a tag is read</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM2</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+<td>Update the sample's port name</td>
 </tr>
 </tbody>
 </table>
 <p>Check the logic voltage of your module variant before connecting TX. Use a level shifter or voltage divider when its output exceeds the microcontroller input rating.</p>
+<p>On Pico/STM32, omit ESP32-specific imports/configuration and use the UART pins and COM name from the selected column.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">using Iot.Device.Rdm6300;
 using nanoFramework.Hardware.Esp32;
@@ -198,6 +220,11 @@ reader.TagDetected += (sender, tag) =&gt;
 Thread.Sleep(Timeout.Infinite);
 </code></pre>
 <p>The latest complete value is available through <code>Tag</code>, with its decoded fields exposed through <code>TagVersion</code> and <code>TagId</code>. <code>TryParseFrame</code> can validate and decode a complete frame received by another transport or stored for later processing.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Rdm6300.html">Iot.Device.Rdm6300 namespace</a></li>
+</ul>
 
 </article>
 

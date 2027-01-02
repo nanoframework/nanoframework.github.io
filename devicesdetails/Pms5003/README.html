@@ -100,49 +100,71 @@
 <ul>
 <li><a href="https://www.digikey.com/htmldatasheets/production/2903006/0/0/1/pms5003-series-manual.html">PMS5003 data manual</a></li>
 </ul>
-<h2 id="esp32-c3-super-mini-wiring">ESP32-C3 Super Mini wiring</h2>
+<h2 id="wiring">Wiring</h2>
 <table>
 <thead>
 <tr>
 <th>PMS5003</th>
 <th>ESP32-C3 Super Mini</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Pin 1 VCC</td>
-<td>5V</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
 <td>Sensor power</td>
 </tr>
 <tr>
 <td>Pin 2 GND</td>
-<td>GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
 <td>Common ground</td>
 </tr>
 <tr>
 <td>Pin 4 RXD</td>
 <td>GPIO21 (TX)</td>
+<td>GP0 (pin 1, TX)</td>
+<td>PC12 (TX)</td>
 <td>Optional for active-reporting mode</td>
 </tr>
 <tr>
 <td>Pin 5 TXD</td>
 <td>GPIO20 (RX)</td>
-<td>Sensor data to ESP32 COM2 RX</td>
+<td>GP1 (pin 2, RX)</td>
+<td>PD2 (RX)</td>
+<td>Sensor data to MCU RX</td>
 </tr>
 <tr>
 <td>Pin 3 SET</td>
 <td>GPIO3</td>
+<td>GP20 (pin 26)</td>
+<td>PD3</td>
 <td>Driven high for normal operation</td>
 </tr>
 <tr>
 <td>Pin 6 RESET</td>
 <td>GPIO2</td>
+<td>GP21 (pin 27)</td>
+<td>PD4</td>
 <td>Driven high to keep the sensor out of reset</td>
+</tr>
+<tr>
+<td>nanoFramework serial port</td>
+<td>COM2</td>
+<td>COM1 (UART0)</td>
+<td>COM5 (UART5)</td>
+<td>Update the sample's port name</td>
 </tr>
 </tbody>
 </table>
 <p>The PMS5003 UART uses 9600 baud, 8 data bits, no parity, and one stop bit. Configure the ESP32 UART pin functions before opening <code>SerialPort</code>. After reset, allow 30 seconds for the fan and measurement chamber to stabilize before reading the first frame.</p>
+<p>Pico/STM32 use firmware-assigned UART pins and do not need ESP32-specific imports/configuration. Update the SET/RESET GPIOs and COM name to match the selected column.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">const int Reset = 2;
 const int Set = 3;
@@ -167,6 +189,11 @@ PmsReading reading = sensor.Read();
 Debug.WriteLine($&quot;PM2.5: {reading.Pm2Point5Atmospheric} ug/m3&quot;);
 </code></pre>
 <p><code>Read()</code> synchronizes to the next frame header. A serial timeout is surfaced by <code>SerialPort</code>; malformed frames throw <code>InvalidOperationException</code>. Dispose the sensor to dispose its serial port, or pass <code>shouldDispose: false</code> to retain ownership.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Pms5003.html">Iot.Device.Pms5003 namespace</a></li>
+</ul>
 
 </article>
 

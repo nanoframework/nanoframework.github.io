@@ -102,6 +102,63 @@
 <ul>
 <li>Max31856 <a href="https://datasheets.maximintegrated.com/en/ds/Max31856.pdf">datasheet</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 3.3 V-compatible MAX31856 thermocouple breakout:</p>
+<table>
+<thead>
+<tr>
+<th>Breakout signal</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDI/MOSI</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>SDO/MISO</td>
+<td>GPIO19</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>SCK</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (hardware SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Connect the thermocouple to T+ and T-, respecting polarity. Leave unused fault/data-ready outputs unconnected. These are example assignments: update the SPI configuration and chip select in the code to match. On ESP32, configure SPI before creating the device; on Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's SPI pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -134,6 +191,11 @@ using Max31856 sensor = new(device, ThermocoupleType.K);
     Thread.Sleep(2000);
 }
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Max31856.html">Iot.Device.Max31856 namespace</a></li>
+</ul>
 
 </article>
 

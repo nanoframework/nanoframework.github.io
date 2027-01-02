@@ -100,17 +100,116 @@
 <ul>
 <li>MFRC5222 <a href="https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf">Datasheet</a></li>
 </ul>
+<h2 id="spi-wiring">SPI wiring</h2>
+<p>The following ESP32 wiring matches the code below. These GPIO assignments are examples, not fixed defaults; use pins supported by your board and firmware.</p>
+<table>
+<thead>
+<tr>
+<th>MFRC522 module pin</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.3V / VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA / SS / NSS (SPI chip select)</td>
+<td>GPIO22</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>SCK</td>
+<td>GPIO19</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>MOSI</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>MISO</td>
+<td>GPIO25</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>GPIO21</td>
+<td>GP20 (pin 26)</td>
+<td>PD3</td>
+</tr>
+<tr>
+<td>IRQ</td>
+<td>Not connected</td>
+<td>Not connected</td>
+<td>Not connected</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Check your module's pin labels and interface configuration before connecting it. Use 3.3 V logic and do not connect 5 V signals to the reader.</p>
 <h2 id="usage">Usage</h2>
 <p>MFRC522 supports SPI, I2C and UART (Serial Port). You can create the reader with any of those protocols.</p>
 <p><strong>Note</strong>: most of the popular boards you'll buy are SPI only. This documentation will focus on SPI. You have in the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mfrc522/samples">samples</a> more information on how to setup I2C and UART.</p>
-<pre><code class="lang-csharp">GpioController gpioController = new GpioController();
+<h3 id="interface-testing">Interface testing</h3>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Testing status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPI</td>
+<td>Thoroughly tested</td>
+</tr>
+<tr>
+<td>I2C</td>
+<td>Barely tested due to limited hardware availability</td>
+</tr>
+<tr>
+<td>UART</td>
+<td>Barely tested due to limited hardware availability</td>
+</tr>
+</tbody>
+</table>
+<h3 id="creating-the-reader">Creating the reader</h3>
+<p>On ESP32, install <code>nanoFramework.Hardware.Esp32</code> and configure the SPI pins before creating the SPI device. On STM32, Raspberry Pi Pico and other non-ESP32 boards, this package and pin configuration are not needed. Omit both <code>using nanoFramework.Hardware.Esp32;</code> and the <code>Configuration.SetPinFunction</code> calls, and use the SPI pins and bus number assigned by your board's firmware. Select appropriate chip-select and reset GPIOs for your board.</p>
+<pre><code class="lang-csharp">using System.Device.Gpio;
+using System.Device.Spi;
+using Iot.Device.Mfrc522;
+using nanoFramework.Hardware.Esp32;
+
+GpioController gpioController = new GpioController();
 // adjust the GPIO used for the hard reset
 int pinReset = 21;
 
-// Default on ESP32:
-// GPIO23 = MOSI; GPIO25 = MISO; GPIO19 = Clock
+Configuration.SetPinFunction(23, DeviceFunction.SPI1_MOSI);
+Configuration.SetPinFunction(25, DeviceFunction.SPI1_MISO);
+Configuration.SetPinFunction(19, DeviceFunction.SPI1_CLOCK);
 
-// Uncomment for SPI
 SpiConnectionSettings connection = new(1, 22);
 // Here you can use as well MfRc522.MaximumSpiClockFrequency which is 10_000_000
 // Anything lower will work as well
@@ -118,7 +217,7 @@ connection.ClockFrequency = 5_000_000;
 SpiDevice spi = SpiDevice.Create(connection);
 MfRc522 mfrc522 = new(spi, pinReset, gpioController, false);
 </code></pre>
-<p>The code will create an instance of MFRC522 and will use the pin GPIO21 as the hardware rest pin and will create an GpioController automatically from the default driver. Check the detailed [samples] for more elements. More detailed examples shows how to use other type or cards.</p>
+<p>The code creates an MFRC522 reader using GPIO21 for hardware reset and passes an explicit <code>GpioController</code>. See the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mfrc522/samples/">samples</a> for more examples and card types.</p>
 <p>You can get the version using the <code>Version</code> property.</p>
 <pre><code class="lang-csharp">Debug.WriteLine($&quot;Version: {mfrc522.Version}, version should be 1 or 2. Some clones may appear with version 0&quot;);
 </code></pre>
@@ -143,7 +242,7 @@ mifare.KeyB = MifareCard.DefaultKeyB;
 
 mifare.BlockNumber = 0;
 mifare.Command = MifareCardCommand.AuthenticationB;
-ret = mifare.RunMifareCardCommand();
+int ret = mifare.RunMifareCardCommand();
 if (ret &lt; 0)
 {
     mifare.ReselectCard();
@@ -170,10 +269,14 @@ else
 <p><strong>Important</strong>: you have to do the <code>ReselectCard()</code> operation every time you have a failure in reading or authentication. By default the card will stop responding. This behavior is wanted by design to make is longer to brute force the authentication mechanism. The <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Mfrc522/samples">samples</a> shows a way how to find a key from known keys for <a href="../Card/Ndef">NDEF</a> scenarios for example. Note that the sample is not fully optimize, it is to help understanding what as the mechanism behind.</p>
 <h2 id="other-notes">Other notes</h2>
 <ul>
-<li>The SPI implementation has been deeply tested.</li>
-<li>The I2C and UART has been barely tested due to lack of hardware support. So please open issues if you have any issue.</li>
+<li>I2C and UART have limited test coverage as noted above; please report issues encountered with these interfaces.</li>
 <li>When using I2C, the address can be setup using the hardware pin, it's the reason why there is no default address.</li>
 <li>If you are using UART, it is more than strongly recommended to use as high as possible serial baud transfer.</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Mfrc522.html">Iot.Device.Mfrc522 namespace</a></li>
 </ul>
 
 </article>

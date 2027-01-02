@@ -113,6 +113,51 @@ Learn about this binding's technologies in the .NET nanoFramework <a href="https
 <li>You can find the datasheet <a href="http://archive.fairchip.com/pdf/MACROBLOCK/MBI5027.pdf">here</a></li>
 <li>Purchase: Not widely available. <a href="https://www.aliexpress.com/">aliexpress.com/</a> was used to purchase the unit used to write this binding.</li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example GPIO control of an MBI5027 at 5 V, <strong>through appropriate level translation</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Register connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDI</td>
+<td>GPIO23, translated to 5 V logic</td>
+<td>GP10 (pin 14), translated to 5 V logic</td>
+<td>PA0, translated to 5 V logic</td>
+</tr>
+<tr>
+<td>CLK</td>
+<td>GPIO22, translated to 5 V logic</td>
+<td>GP11 (pin 15), translated to 5 V logic</td>
+<td>PA1, translated to 5 V logic</td>
+</tr>
+<tr>
+<td>LE</td>
+<td>GPIO21, translated to 5 V logic</td>
+<td>GP12 (pin 16), translated to 5 V logic</td>
+<td>PA4, translated to 5 V logic</td>
+</tr>
+<tr>
+<td>VDD</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+</tr>
+</tbody>
+</table>
+<p>Connect R-EXT to GND through the resistor specified for the desired output current. Connect LED anodes to their positive supply and cathodes to the current-sink outputs. Follow the datasheet's OE/error-detection wiring; translate SDO down to 3.3 V if used for readback. Create a pin mapping matching your circuit rather than assuming the presets match.</p>
 <h2 id="usage">Usage</h2>
 <p>The following example code demonstrates how to use the MBI5027 with its most basic functions.</p>
 <pre><code class="lang-csharp">Mbi5027 sr = new(Mbi5027PinMapping.Minimal);
@@ -147,7 +192,7 @@ sr.ShiftByte(0b_1010_1101);
 <ul>
 <li>Pin 24 (VDD) must be wired to 5v for error correction to work correctly.</li>
 <li>Pin 23 (R-EXT) must be connected to ground with a resistor, which configures the constant current.</li>
-<li>Loads must connect to the MBI5027 with their cathode legs. In this example, the LED is connected to the ground rail via its anode leg and to a MBI5027 input pin via its cathode leg.</li>
+<li>Loads must connect to the MBI5027 with their cathode legs. Connect each LED's anode to its positive supply and its cathode to an MBI5027 current-sink output, not its anode to ground.</li>
 </ul>
 <h2 id="error-detection">Error detection</h2>
 <p>The MBI5027 provides the ability to detect errors, per output. This is very useful for remote deployments, to determine if repairs are required (for a traffic sign, for example). The MBI5027 requires transitioning to an error detection mode to detect errors and then back to normal mode for normal operation.</p>
@@ -187,6 +232,11 @@ Bit 1: High
 Bit 0: High
 </code></pre>
 <p>Note: Error detection was found to work only with 5v power. When 3.3v power was used, error detection did not work correctly.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Multiplexing.html">Iot.Device.Multiplexing namespace</a></li>
+</ul>
 
 </article>
 

@@ -174,6 +174,50 @@
 <p>Connect the sensor's data pin to a GPIO pin, ground to the board's ground, and VCC to a suitable supply. Connect a pull-up resistor (typically 10 kΩ) between data and a GPIO-compatible supply voltage; some sensor modules already include one. Pin positions vary between sensors and modules.</p>
 <h3 id="i2c">I2C</h3>
 <p>For DHT10 and DHT12, connect SDA and SCL to the board's I2C data and clock pins, ground to ground, and VCC to a suitable supply. Use appropriate I2C pull-up resistors if they are not already present on the module or board. Select the bus and pins supported by your board and firmware.</p>
+<p>Illustrative I2C connections (these do not change the testing status above):</p>
+<table>
+<thead>
+<tr>
+<th>Sensor connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>Sensor/module's specified supply</td>
+<td>Sensor/module's specified supply</td>
+<td>Sensor/module's specified supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and sensor-supply GND</td>
+<td>Board and sensor-supply GND</td>
+<td>Board and sensor-supply GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Keep MCU-side pull-ups at 3.3 V; use a bidirectional level shifter if required. Only ESP32 needs the pin configuration shown below; Pico/STM32 use firmware-assigned pins and buses.</p>
 <h2 id="usage">Usage</h2>
 <p>Install the <code>nanoFramework.Iot.Device.Dhtxx</code> NuGet package in your nanoFramework application.</p>
 <h3 id="single-wire-gpio-1">Single-wire GPIO</h3>
@@ -211,7 +255,7 @@ using (Dht11 dht = new Dht11(pin))
 Configuration.SetPinFunction(Gpio.IO21, DeviceFunction.I2C1_DATA);
 Configuration.SetPinFunction(Gpio.IO22, DeviceFunction.I2C1_CLOCK);
 </code></pre>
-<p>Choose pins supported by your board. See the <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a> for details.</p>
+<p>On STM32, Raspberry Pi Pico and other non-ESP32 boards, the <code>nanoFramework.Hardware.Esp32</code> package and pin configuration are not needed. Omit the ESP32 namespace import and <code>Configuration.SetPinFunction</code> calls. Use the I2C SDA/SCL pins and bus number assigned by your board's firmware. See the <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a> for details. This setup guidance does not change the binding's testing status stated above.</p>
 <pre><code class="lang-csharp">using System.Device.I2c;
 using System.Diagnostics;
 using System.Threading;
@@ -254,6 +298,11 @@ var humidity = dht.Humidity;
 <li>Check <code>IsLastReadSuccessful</code> after each value is read, keeping the DHT10 limitation above in mind. A failed read should not be treated as a valid measurement. Also check that results are within a plausible range, such as 0–100% relative humidity.</li>
 <li>If readings fail or look incorrect, check the wiring, supply voltage, GPIO or I2C pins, pull-ups, and sensor class. Keep wires short and minimize electrical interference.</li>
 <li>The single-wire protocol requires precise timing. Try a Release build if GPIO readings are unreliable, but note the compatibility limitations above.</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.DHTxx.html">Iot.Device.DHTxx namespace</a></li>
 </ul>
 
 </article>

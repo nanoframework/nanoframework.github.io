@@ -115,6 +115,52 @@
 </ul>
 <h2 id="board">Board</h2>
 <p><img src="../../devicesimages/Pca95x4/Pca95x4_I2c_WriteLeds.png" alt="Connection Diagram"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a PCA9534/PCA9554-family expander operated at 3.3 V:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Device connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Strap A0-A2 for the configured address; the A-suffix variants have a different address range. Use 3.3 V pull-ups and a series resistor for each LED on P0-P7. Connect INT to an available input with a 3.3 V pull-up only if used. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -161,6 +207,11 @@ Debug.WriteLine($&quot;Input Register: 0x{data:X2}&quot;);
 <ul>
 <li>The removal of the internal I/O pull-up resistor which greatly reduces power consumption when the I/Os are held LOW.</li>
 <li>Each has a fixed I2C address. This allows for up to 16 of these devices (8 of each) on the same I2C bus.</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Pca95x4.html">Iot.Device.Pca95x4 namespace</a></li>
 </ul>
 
 </article>

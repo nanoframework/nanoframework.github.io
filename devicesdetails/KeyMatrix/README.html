@@ -107,6 +107,35 @@
 <li><a href="http://pcbheaven.com/wikipages/How_Key_Matrices_Works/">How Key Matrices works</a></li>
 <li><a href="https://www.waveshare.com/wiki/4x4_Keypad">4x4 Keypad</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>For a passive 4x4 keypad, connect R1-R4 to the four <code>outputs</code> pins and C1-C4 to the four <code>inputs</code> pins, in array order. The original GPIO example below uses outputs 26, 19, 13, 6 and inputs 21, 20, 16, 12; use those connections only with a GPIO controller that provides these pins.</p>
+<p>These original pin numbers are <strong>not a classic ESP32 pinout</strong>: GPIO6 is normally connected to flash, GPIO20 does not exist, and GPIO16 can be reserved for PSRAM. The following table gives board-specific alternatives; adapt the pin arrays locally when using one of these boards.</p>
+<table>
+<thead>
+<tr>
+<th>Keypad connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row outputs R1-R4</td>
+<td>GPIO23, 22, 21, 19</td>
+<td>GP10, 11, 12, 13 (pins 14-17)</td>
+<td>PA0, PA1, PA4, PA5</td>
+</tr>
+<tr>
+<td>Column inputs C1-C4</td>
+<td>GPIO32, 33, 34, 35</td>
+<td>GP14, 15, 16, 17 (pins 19-22)</td>
+<td>PA6, PA7, PB0, PB1</td>
+</tr>
+</tbody>
+</table>
+<p>Verify row/column order with the keypad schematic or continuity testing. Add pull-down resistors from each column to GND; classic ESP32 GPIO34/35 have no internal pull-downs. A passive matrix needs no VCC connection.</p>
+<p>With an MCP23017, use expander-local GPIO numbers 0-15 rather than MCU pin numbers. For example, wire R1-R4 to GPA0-GPA3 (0-3) and C1-C4 to GPA4-GPA7 (4-7). The original arrays retained in the MCP23017 snippet below exceed that range and must be adapted before running it.</p>
 <h2 id="usage">Usage</h2>
 <p>You need to create 2 lists of int, one for the input and one for the output.</p>
 <pre><code class="lang-csharp">int[] outputs = new int[] { 26, 19, 13, 6 };
@@ -154,6 +183,11 @@ void KeyMatrixEventReceived(object sender, KeyMatrixEvent keyMatrixEvent)
 <p><img src="../../devicesimages/KeyMatrix/4x4kb.png" alt="Connection using MCU"></p>
 <h2 id="connection-using-mcp23017">Connection using MCP23017</h2>
 <p><img src="../../devicesimages/KeyMatrix/4x4kb_via_mcp23017.png" alt="Connection using a MCP23017"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.KeyMatrix.html">Iot.Device.KeyMatrix namespace</a></li>
+</ul>
 
 </article>
 

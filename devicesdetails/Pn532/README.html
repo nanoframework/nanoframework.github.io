@@ -101,6 +101,52 @@
 <li>Official documentation can be fond <a href="https://www.nxp.com/docs/en/user-guide/141520.pdf">here</a></li>
 <li>Check out the [sample]'./samples) which contains more detailed on how to read other type of cards like <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Card/Ultralight/">Ultralight</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example using a PN532 breakout in <strong>I2C mode</strong>, with verified 3.3 V-compatible supply and pull-ups:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>Supply</td>
+<td>3.3 V, if supported by the breakout</td>
+<td>3V3(OUT), if supported by the breakout</td>
+<td>3.3 V, if supported by the breakout</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0 in the Pico pinout)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Set the breakout's switches/jumpers to I2C <strong>before powering it</strong>; use its pinout, not another module's switch positions. The PN532 I2C address is <code>0x24</code> in 7-bit form. Keep SDA/SCL pull-ups at 3.3 V, or use a bidirectional level shifter for a 5 V-pulled-up module. Follow the module's reset requirements. This table requires the binding's I2C constructor rather than the UART constructor below. Pico/STM32 do not need ESP32-specific imports/configuration; use the firmware-assigned I2C pins/bus. For SPI or UART, select that mode and follow the corresponding nanoFramework guide above.</p>
 <h2 id="usage">Usage</h2>
 <p>You first need to create the class thru I2C, SPI or Serial.</p>
 <pre><code class="lang-csharp">string device = &quot;COM2&quot;;
@@ -305,6 +351,14 @@ var decrypted = pn532.TryDecodeData106kbpsTypeB(tagData);
 <li>[ ] TgGetInitiatorCommand</li>
 <li>[ ] TgResponseToInitiator</li>
 <li>[ ] TgGetTargetStatus</li>
+</ul>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Pn532.html">Iot.Device.Pn532 namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Pn532.AsTarget.html">Iot.Device.Pn532.AsTarget namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Pn532.ListPassive.html">Iot.Device.Pn532.ListPassive namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Pn532.RfConfiguration.html">Iot.Device.Pn532.RfConfiguration namespace</a></li>
 </ul>
 
 </article>

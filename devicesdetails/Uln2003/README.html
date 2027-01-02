@@ -101,13 +101,65 @@
 <p><strong>[Stepper Motor 28BYJ-48]</strong>: <a href="http://www.geeetech.com/Documents/Stepper%20motor%20datasheet.pdf">http://www.geeetech.com/Documents/Stepper%20motor%20datasheet.pdf</a></p>
 <p><strong>[ULN2003]</strong>: <a href="http://www.geeetech.com/Documents/ULN2003%20datasheet.pdf">http://www.geeetech.com/Documents/ULN2003%20datasheet.pdf</a></p>
 <h2 id="board">Board</h2>
-<p><img src="../../devicesimages/Uln2003/Uln2003.png" alt="Uln2003"></p>
-<p>On schematics ULN2003APG driver is being used. You can use  external power (9V as on scheme above) or just 5V Rapberry Pi PIN instead (Physical pin 2,4).</p>
+<p><img src="../../devicesimages/Uln2003/Uln2003.png" alt="ESP32 connected to a ULN2003 driver board and 28BYJ-48 stepper motor; the pictured 9 V supply is unsuitable for the 5 V motor"></p>
+<p>The illustration shows an ESP32 controlling a 28BYJ-48 stepper motor through a ULN2003 driver board. Four GPIO connections control the motor coils through the driver, while a separate supply powers the motor. The ESP32, driver board and motor supply share a common ground.</p>
+<p><strong>Do not use the 9 V battery shown in this illustration with the 5 V motor.</strong> Use a regulated 5 V supply rated for the motor current instead. Follow the corrected wiring diagram and GPIO assignments below, which match the code example:</p>
+<p><img src="../../devicesimages/Uln2003/esp32-uln2003-wiring.svg" alt="ULN2003 driver connected to an ESP32 and 5 V motor supply"></p>
+<table>
+<thead>
+<tr>
+<th>Driver board</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IN1 (blue coil)</td>
+<td>GPIO4</td>
+<td>GP10 (pin 14)</td>
+<td>PA0</td>
+</tr>
+<tr>
+<td>IN2 (pink coil)</td>
+<td>GPIO18</td>
+<td>GP11 (pin 15)</td>
+<td>PA1</td>
+</tr>
+<tr>
+<td>IN3 (yellow coil)</td>
+<td>GPIO27</td>
+<td>GP12 (pin 16)</td>
+<td>PA4</td>
+</tr>
+<tr>
+<td>IN4 (orange coil)</td>
+<td>GPIO22</td>
+<td>GP13 (pin 17)</td>
+<td>PA5</td>
+</tr>
+<tr>
+<td>Motor supply +</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>Motor supply -</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+<td>Supply and board GND</td>
+</tr>
+</tbody>
+</table>
+<p>Connect the motor to the driver board's motor connector. Use a supply rated for the motor current; do not power the 5 V motor from 9 V or from a GPIO pin. Verify the input-to-coil order for your driver board. Update the four constructor pins for Pico/STM32.</p>
+<p>The example avoids GPIO16 and GPIO17, which can be reserved for PSRAM on ESP32 module variants. Check your board's pinout and choose available output-capable pins; see <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html">Espressif's GPIO restrictions</a>.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">// Pinout for MCU please adapt depending on your MCU
-// Any regular GPIO will work
+// Choose available output-capable GPIO pins on your board.
 const int bluePin = 4;
-const int pinkPin = 17;
+const int pinkPin = 18;
 const int yellowPin = 27;
 const int orangePin = 22;
 
@@ -133,6 +185,11 @@ using (Uln2003 motor = new Uln2003(bluePin, pinkPin, yellowPin, orangePin))
   }
 }
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Uln2003.html">Iot.Device.Uln2003 namespace</a></li>
+</ul>
 
 </article>
 

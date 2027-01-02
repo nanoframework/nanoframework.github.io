@@ -114,21 +114,35 @@ the MPU6886 and BMI270 bindings. nanoFramework's <code>Vector3</code> uses <code
 <thead>
 <tr>
 <th>Signal</th>
-<th>ESP32-S3 GPIO</th>
+<th>ESP32-S3 example</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>SDA</td>
 <td>GPIO48</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
 </tr>
 <tr>
 <td>SCL</td>
 <td>GPIO47</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
 </tr>
 <tr>
 <td>I2C address</td>
 <td>0x6B (<code>SecondaryI2cAddress</code>)</td>
+<td>0x6B (<code>SecondaryI2cAddress</code>)</td>
+<td>0x6B (<code>SecondaryI2cAddress</code>)</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
 </tr>
 </tbody>
 </table>
@@ -219,6 +233,11 @@ Test Adapter and <a href="https://github.com/nanoFramework/nanoFramework.IoT.Dev
 exercise physical I2C. On the board, verify initialization at 0x6B, data-ready polling,
 approximately 1 g at rest, near-zero stationary angular rate, axis signs while moving,
 and plausible die temperature. Recheck readings after changing ranges and rates.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Qmi8658.html">Iot.Device.Qmi8658 namespace</a></li>
+</ul>
 
 </article>
 

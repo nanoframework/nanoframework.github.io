@@ -94,11 +94,31 @@
 <h1 id="systemdiagnosticsstopwatch-and-delayhelper">System.Diagnostics.Stopwatch and DelayHelper</h1>
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.System.Diagnostics.Stopwatch/"><img src="https://img.shields.io/nuget/v/nanoFramework.System.Diagnostics.Stopwatch.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
-<p><code>Stopwatch</code> implementation for .NET nanoFramework.</p>
-<p>Includes as well DelayHelper for precise Milliseconds and Microseconds delays.</p>
-<blockquote>
-<p>Note: this may not be precise enough in managed code. Depending on the platform, you may have to adjust the delays and also look at <code>Thread.SpinWait</code> function.</p>
-</blockquote>
+<p>This library provides <code>System.Diagnostics.Stopwatch</code> for measuring elapsed time and <code>System.Device.DelayHelper</code> for short managed-code waits in .NET nanoFramework.</p>
+<h2 id="usage">Usage</h2>
+<p>Install <code>nanoFramework.System.Diagnostics.Stopwatch</code> in your .NET nanoFramework application. Place the imports at the top of your source file and the remaining statements inside <code>Main</code> or another method.</p>
+<pre><code class="lang-csharp">using System.Device;
+using System.Diagnostics;
+using System.Threading;
+
+Stopwatch stopwatch = Stopwatch.StartNew();
+Thread.Sleep(100); // Replace with the operation to measure.
+stopwatch.Stop();
+
+Debug.WriteLine($&quot;Elapsed: {stopwatch.ElapsedMilliseconds} ms&quot;);
+
+stopwatch.Restart();
+DelayHelper.DelayMilliseconds(2, allowThreadYield: true);
+stopwatch.Stop();
+Debug.WriteLine($&quot;Short wait: {stopwatch.ElapsedMilliseconds} ms&quot;);
+</code></pre>
+<h2 id="timing-limitations">Timing limitations</h2>
+<ul>
+<li>This implementation uses <code>Environment.TickCount64</code>, a millisecond time source. <code>IsHighResolution</code> is <code>false</code>; <code>ElapsedTicks</code> and <code>GetTimestamp()</code> express that same resolution in <code>TimeSpan</code> ticks, not finer measurements.</li>
+<li>Unlike desktop <code>Stopwatch</code>, <code>Start()</code> starts a new interval rather than accumulating earlier stopped intervals. Use <code>Restart()</code> for an explicit new measurement and <code>Reset()</code> to clear it.</li>
+<li><code>DelayHelper</code> accepts milliseconds, microseconds or a <code>TimeSpan</code>, but uses busy-wait loops with the same millisecond clock. Microsecond arguments do not guarantee microsecond accuracy; scheduling and managed execution can extend a wait.</li>
+<li>Prefer <code>Thread.Sleep</code> for ordinary waits. Do not use these helpers for strict pulse timing or assume <code>allowThreadYield</code> guarantees scheduling behavior; use hardware peripherals or native support for timing-critical protocols and verify timing on the target board.</li>
+</ul>
 
 </article>
 

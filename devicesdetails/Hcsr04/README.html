@@ -95,14 +95,67 @@
 
 <p><a href="https://www.nuget.org/packages/nanoFramework.Iot.Device.Hcsr04/"><img src="https://img.shields.io/nuget/v/nanoFramework.Iot.Device.Hcsr04.svg?label=NuGet&amp;style=flat&amp;logo=nuget" alt="NuGet"></a></p>
 <p>Device bindings for the HC-SR04 sonar distance sensor. Calculates the distance from an object by using the HC-SR04 distance sensor.</p>
+<p>For ESP32, use the separate <a href="../Hcsr04.Esp32/README.html">Hcsr04.Esp32 binding</a>, which uses RMT for more precise pulse timing.</p>
 <p>Learn how to read and control digital pins in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/gpio-explained.html">GPIO guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <ul>
 <li><a href="https://components101.com/sites/default/files/component_datasheet/HCSR04%20Datasheet.pdf">HC-SR04 data sheet</a></li>
 </ul>
+<h2 id="hardware-required">Hardware Required</h2>
+<ul>
+<li>HC-SR04</li>
+<li>Male/Female Jumper Wires</li>
+<li>A suitable level shifter or two resistors for the Echo voltage divider when using a GPIO that is not 5 V tolerant</li>
+</ul>
+<h2 id="circuit">Circuit</h2>
+<table>
+<thead>
+<tr>
+<th>HC-SR04 pin</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+<td>Board and supply GND</td>
+</tr>
+<tr>
+<td>Trig</td>
+<td>GPIO4 (output)</td>
+<td>GP14 (pin 19, output)</td>
+<td>PA6 (output)</td>
+</tr>
+<tr>
+<td>Echo</td>
+<td>GPIO17, via level shifting</td>
+<td>GP15 (pin 20), via level shifting</td>
+<td>PA7, via level shifting</td>
+</tr>
+</tbody>
+</table>
+<p>The standard HC-SR04 uses a 5 V supply and produces a 5 V Echo signal. <strong>Do not connect Echo directly to a GPIO that is not 5 V tolerant.</strong> Use a suitable level shifter or a voltage divider, for example:</p>
+<p><img src="../../devicesimages/Hcsr04/echo-voltage-divider.svg" alt="HC-SR04 Echo connected through 1 kOhm to the board Echo GPIO, with 2 kOhm from that junction to common ground"></p>
+<p>This divider reduces a nominal 5 V Echo signal to approximately 3.3 V. Check your board's input voltage limits and logic thresholds. A single series resistor is not a voltage divider and does not by itself provide the required level conversion. Keep the sensor, board, and any external supply grounds connected.</p>
 <h2 id="usage">Usage</h2>
-<p>In most of the cases, you just need to pass the 2 pins you're going to use: the Echo and Trigger pins.</p>
-<pre><code class="lang-sharp">using (var sonar = new Hcsr04(4, 17))
+<p>This example uses the generic <code>nanoFramework.Iot.Device.Hcsr04</code> binding. For the ESP32 RMT binding, use the <code>Iot.Device.Hcsr04.Esp32</code> namespace and see its <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Hcsr04.Esp32/samples/Program.cs">sample</a>.</p>
+<p>Pass the Trigger GPIO number first and the Echo GPIO number second. The code uses the ESP32 column; update the pins for Pico/STM32.</p>
+<pre><code class="lang-csharp">using System.Diagnostics;
+using System.Threading;
+using Iot.Device.Hcsr04;
+using UnitsNet;
+
+using (var sonar = new Hcsr04(4, 17))
 {
     if (sonar.TryGetDistance(out Length distance))
     {
@@ -119,20 +172,11 @@
 <blockquote>
 <p>Note: it is possible to use the same pin for both Trigger and Echo but it's not recommended.</p>
 </blockquote>
-<h3 id="hardware-required">Hardware Required</h3>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
 <ul>
-<li>HC-SR04</li>
-<li>Male/Female Jumper Wires</li>
+<li><a class="xref" href="../../devices/Iot.Device.Hcsr04.html">Iot.Device.Hcsr04 namespace</a></li>
 </ul>
-<h3 id="circuit">Circuit</h3>
-<p><img src="../../devicesimages/Hcsr04/raspberry_hc-sr04.png" alt="Fritz diagram"></p>
-<ul>
-<li>VCC - 5V</li>
-<li>GND - GND</li>
-<li>Trig - Any valid GPIO</li>
-<li>Echo - Any valid GPIO</li>
-</ul>
-<p>The fritz diagram above depicts how you should wire your MCU in order to run the program, the resistance for R1 is 1kOhm. (Optional). As the HCSR04 works only with 5V and the MCU are mainly 3.3V, this resistor will help protecting the MCU. Check your MCU to see if the pin is 5V tolerant or not.</p>
 
 </article>
 

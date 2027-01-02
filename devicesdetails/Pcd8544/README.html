@@ -100,13 +100,77 @@
 <ul>
 <li>Nokia5110 <a href="https://www.sparkfun.com/datasheets/LCD/Monochrome/Nokia5110.pdf">datasheet</a></li>
 </ul>
-<h2 id="circuit">Circuit</h2>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a Nokia 5110/PCD8544 module using 3.3 V logic:</p>
+<table>
+<thead>
+<tr>
+<th>Display signal</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>DIN</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>CLK</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>CE/CS</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>DC</td>
+<td>GPIO26</td>
+<td>GP20 (pin 26)</td>
+<td>PD3</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>GPIO27</td>
+<td>GP21 (pin 27)</td>
+<td>PD4</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (hardware SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>No MISO connection is needed. Supply the backlight through the module's required current-limiting circuit; do not assume it can be driven directly from a GPIO. Update the code's pins/bus to match. On ESP32, configure SPI before creating the device; on Pico or STM32, omit ESP32-specific imports/configuration and use the firmware's assigned SPI pins and bus.</p>
+<h3 id="existing-circuit-example">Existing circuit example</h3>
 <p><img src="../../devicesimages/Pcd8544/ESP32-PCD8544_bb.png" alt="Connecting ESP32 &amp; Pcd8544"></p>
 <p>It uses SPI and you can add PWM to control the 4 leds brightness which are around the screen. The pin have various names like  BL or LED.</p>
 <p>It requires as well a GPIO controller on top of the SPI device with a pin called Data Control, most often presented as DC.</p>
 <p>In this schema, the Chip Select (active low) is most of the time called CE. The SPI Clock has to be connected to CLK or SCLK. And the MOSI pin to DIN or MOSI. Names for the pins varies a bit.</p>
 <p>Reset pin is sometimes called RST.</p>
-<p>Supply voltage can vary, 3.3 or 5V, up to 7V is acceptable. Make sure that there is a current limiting resistor between the brightness led and the controller you'll plug. Most of the kits you buy have it. If you don't add one, you will damage the external brightness leds.</p>
+<p>Use the display module's specified supply; the PCD8544 logic requires a low-voltage supply and must not be powered directly from 5 V or 7 V. A regulated breakout may accept a higher VIN, but check its schematic and GPIO levels. Supply the backlight through its required current-limiting resistor/driver; its supply rating is separate from the controller's.</p>
+<h2 id="usage">Usage</h2>
 <p>The following example shows how to setup the screen with a PWM to control the brightness:</p>
 <pre><code class="lang-csharp">var resetPin = 32;
 var dataCommandPin = 33;
@@ -213,6 +277,12 @@ Brightness goes from 0.0 to 0.1f.</p>
 <p>You can switch on or off the screen fully with the <code>Enabled</code> property:</p>
 <pre><code class="lang-csharp">lcd.Enabled = true;
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.html">Iot.Device namespace</a></li>
+<li><a class="xref" href="../../devices/Iot.Device.Pcd8544Enums.html">Iot.Device.Pcd8544Enums namespace</a></li>
+</ul>
 
 </article>
 

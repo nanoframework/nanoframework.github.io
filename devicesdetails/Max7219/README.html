@@ -98,6 +98,57 @@ Learn how to connect and exchange data with this device in the .NET nanoFramewor
 <p>You can use <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Max7219/Max7219.cs">https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Max7219/Max7219.cs</a> in your project to drive a Max7219 based Dot Matrix Module. Write to a 8x8 Dot Matrix Module demonstrates a concrete example using this class.</p>
 <p>The following fritzing diagram illustrates one way to wire up the Max7219, with a MCU like ESP32.</p>
 <p><img src="../../devicesimages/Max7219/Schema_bb.png" alt="ESP32 Breadboard diagram"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 5 V MAX7219 display module:</p>
+<table>
+<thead>
+<tr>
+<th>Module connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DIN</td>
+<td>GPIO21 (MOSI), via 3.3 V-to-5 V buffer</td>
+<td>GP19 (pin 25, MOSI), via buffer</td>
+<td>PE6 (MOSI), via buffer</td>
+</tr>
+<tr>
+<td>CLK</td>
+<td>GPIO23 (SCK), via buffer</td>
+<td>GP18 (pin 24, SCK), via buffer</td>
+<td>PE2 (SCK), via buffer</td>
+</tr>
+<tr>
+<td>CS/LOAD</td>
+<td>GPIO25, via buffer</td>
+<td>GP17 (pin 22), via buffer</td>
+<td>PE3, via buffer</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and display-supply GND</td>
+<td>Board and display-supply GND</td>
+<td>Board and display-supply GND</td>
+</tr>
+<tr>
+<td>VCC</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+<td>Regulated 5 V supply</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0 in the Pico pinout)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>The MAX7219's 5 V logic specification does not guarantee recognition of 3.3 V inputs; use a suitable logic buffer on DIN, CLK and LOAD. MISO is not needed. Size the supply for all cascaded displays and check module decoupling/current-setting resistors. The retained picture illustrates the signal routing but does not replace this level-translation requirement. Update the example's chip-select GPIO; on Pico/STM32 omit ESP32-specific imports/configuration and use the firmware's SPI pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -109,7 +160,7 @@ Configuration.SetPinFunction(23, DeviceFunction.SPI1_CLOCK);
 // Make sure as well you are using the right chip select
 </code></pre>
 <p>For other devices like STM32, please make sure you're using the preset pins for the SPI bus you want to use. The chip select can as well be pre setup.</p>
-<p>You can use .NET Core to drive MAX7219 based Dot Matrix Modules.</p>
+<p>You can use .NET nanoFramework to drive MAX7219 based Dot Matrix Modules.</p>
 <p>These Modules can be cascaded to get a bigger matrix.</p>
 <h3 id="accessing-the-max7219-via-spi">Accessing the MAX7219 via SPI</h3>
 <p>The MCU has support for SPI.</p>
@@ -172,6 +223,11 @@ foreach (var font in new[]{Fonts.CP437, Fonts.LCD, Fonts.Sinclair, Fonts.Tiny, F
     writer.ShowMessage(&quot;Hello World from MAX7219!&quot;, alwaysScroll: true);
 }
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Max7219.html">Iot.Device.Max7219 namespace</a></li>
+</ul>
 
 </article>
 

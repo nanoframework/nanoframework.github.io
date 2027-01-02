@@ -140,6 +140,54 @@
 </tr>
 </tbody>
 </table>
+<h2 id="wiring">Wiring</h2>
+<p>Example for an AHTxx module specified for 3.3 V operation:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCC</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Check the exact sensor/module supply range and keep I2C pull-ups at 3.3 V. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware-assigned SDA/SCL pins and bus.</p>
+<p>The AHTxx sensor is wired to the I2C interface (SCL/SDA) of the MCU. The sensor is supplied with 3.3V to comply with the 3.3V interface level of the MCU.</p>
+<p><img src="../../devicesimages/Ahtxx/Ahtxx_sample.png" alt="Sample wiring"></p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -162,9 +210,11 @@ public RelativeHumidity GetHumidity()
 public void GetMeasurements(out Temperature temperature, out RelativeHumidity humidity)
 </code></pre>
 <p>Use <code>GetMeasurements</code> to obtain both values from one conversion. Allow at least one second between conversions to limit self-heating. See the <a href="https://github.com/nanoFramework/nanoFramework.IoT.Device/tree/main/devices/Ahtxx/samples/Program.cs">sample application</a>.</p>
-<h2 id="wiring">Wiring</h2>
-<p>The AHTxx sensor is wired to the I2C interface (SDC/SDA) of the MCU. The sensor is supplied with 3.3V to comply with the 3.3V interface level of the MCU.</p>
-<p><img src="../../devicesimages/Ahtxx/Ahtxx_sample.png" alt="Sample wiring"></p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ahtxx.html">Iot.Device.Ahtxx namespace</a></li>
+</ul>
 
 </article>
 

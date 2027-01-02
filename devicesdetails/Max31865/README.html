@@ -101,6 +101,74 @@
 <ul>
 <li>MAX31865 <a href="https://datasheets.maximintegrated.com/en/ds/MAX31865.pdf">datasheet</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example SPI wiring for a 3.3 V-compatible MAX31865 breakout:</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32F429I-DISCOVERY</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDI (MOSI)</td>
+<td>GPIO23</td>
+<td>GP19 (pin 25)</td>
+<td>PE6</td>
+</tr>
+<tr>
+<td>SDO (MISO)</td>
+<td>GPIO19</td>
+<td>GP16 (pin 21)</td>
+<td>PE5</td>
+</tr>
+<tr>
+<td>CLK (SCK)</td>
+<td>GPIO18</td>
+<td>GP18 (pin 24)</td>
+<td>PE2</td>
+</tr>
+<tr>
+<td>CS</td>
+<td>GPIO25</td>
+<td>GP17 (pin 22)</td>
+<td>PE3</td>
+</tr>
+<tr>
+<td>nanoFramework SPI bus</td>
+<td>1</td>
+<td>1 (SPI0)</td>
+<td>4 (SPI4)</td>
+</tr>
+</tbody>
+</table>
+<p>Connect the RTD to the breakout's terminals, selecting its two-/three-/four-wire jumpers and the matching binding configuration. Match the reference resistor and nominal RTD resistance to the module/probe (PT100 and PT1000 boards are not interchangeable unchanged). Update the sample's chip-select and SPI configuration. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's SPI pins/bus.</p>
+<h2 id="circuit">Circuit</h2>
+<p>The following fritzing diagram illustrates one way to wire up the MAX31865 Resistance Temperature Detector to Digital Converter with a MCU</p>
+<p><img src="../../devicesimages/Max31865/MAX31865_circuit_bb.png" alt="MCU circuit diagram"></p>
+<ul>
+<li>SDI - MOSI</li>
+<li>SDO - MISO</li>
+<li>CLK - SCLK</li>
+<li>CS  - CE0</li>
+<li>VIN - 3V</li>
+<li>GND - GND</li>
+</ul>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the SPI pins especially for ESP32 before creating the <code>SpiDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -136,19 +204,13 @@ while (true)
 <li>MAX31865</li>
 <li>Male/Female Jumper Wires</li>
 </ul>
-<h2 id="circuit">Circuit</h2>
-<p>The following fritzing diagram illustrates one way to wire up the MAX31865 Resistance Temperature Detector to Digital Converter with a MCU</p>
-<p><img src="../../devicesimages/Max31865/MAX31865_circuit_bb.png" alt="MCU circuit diagram"></p>
-<ul>
-<li>SDI - MOSI</li>
-<li>SDO - MISO</li>
-<li>CLK - SCLK</li>
-<li>CS  - CE0</li>
-<li>VIN - 3V</li>
-<li>GND - GND</li>
-</ul>
 <h2 id="known-limitations">Known limitations</h2>
 <p>This version only performs the one shot temperature conversion and not the continuous temperature conversion.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Max31865.html">Iot.Device.Max31865 namespace</a></li>
+</ul>
 
 </article>
 

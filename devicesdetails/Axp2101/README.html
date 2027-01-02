@@ -213,6 +213,45 @@ Learn about this binding's technologies in the .NET nanoFramework <a href="https
 </tr>
 </tbody>
 </table>
+<h2 id="wiring">Wiring</h2>
+<p>The M5Stack CoreS3's AXP2101 is already connected internally:</p>
+<table>
+<thead>
+<tr>
+<th>PMIC interface</th>
+<th>M5Stack CoreS3 (ESP32-S3)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO12</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO11</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus / address</td>
+<td>1 / <code>0x34</code></td>
+<td>1 / <code>0x34</code></td>
+<td>1 / <code>0x34</code></td>
+</tr>
+<tr>
+<td>Supply, battery and ground</td>
+<td>Prewired; use the board's documented USB/battery inputs</td>
+<td>External module: documented power/battery circuit and shared GND</td>
+<td>External module: documented power/battery circuit and shared GND</td>
+</tr>
+</tbody>
+</table>
+<p>No external PMIC wiring is needed. These are ESP32-S3 board-specific pins, not a classic-ESP32 mapping. Do not copy the rail profile onto another board or treat it as a bare-chip charger schematic. For a documented external module on STM32 or Pico, verify the full power/protection circuit and MCU-safe pull-ups, omit ESP32-specific imports/configuration, and use the firmware-assigned I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">// Configure I2C pins for ESP32-S3 (M5Stack CoreS3)
 Configuration.SetPinFunction(12, DeviceFunction.I2C1_DATA);
@@ -430,6 +469,11 @@ power.ClearWatchdog();
 </tr>
 </tbody>
 </table>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Axp2101.html">Iot.Device.Axp2101 namespace</a></li>
+</ul>
 
 </article>
 

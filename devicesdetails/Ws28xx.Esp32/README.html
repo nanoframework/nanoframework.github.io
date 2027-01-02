@@ -112,6 +112,31 @@
 <h2 id="board">Board</h2>
 <h3 id="ws2812b">WS2812B</h3>
 <p><img src="../../devicesimages/Ws28xx.Esp32/WS2812B.png" alt="image"></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 5 V WS2812B strip on a classic ESP32 DevKit:</p>
+<table>
+<thead>
+<tr>
+<th>Strip connection</th>
+<th>ESP32 connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DIN</td>
+<td>GPIO23, through a suitable 3.3 V-to-5 V logic buffer</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>Board and strip-supply GND</td>
+</tr>
+<tr>
+<td>5 V</td>
+<td>Separate regulated 5 V supply sized for the strip</td>
+</tr>
+</tbody>
+</table>
+<p>Connect at the input end, following the strip arrows. Follow the manufacturer's data-resistor, decoupling and power-injection guidance; never power the strip from a GPIO. Other supported strips may require different supplies. This binding uses ESP32 RMT, not an SPI clock/CS connection. For STM32 or Pico, use the <a href="../Ws28xx/README.html">generic binding</a> with firmware-supported SPI instead.</p>
 <h2 id="usage">Usage</h2>
 <pre><code class="lang-csharp">using Iot.Device.Ws28xx.Esp32;
 using System.Diagnostics;
@@ -120,7 +145,7 @@ using System.Drawing;
 // Configure the count of pixels
 const int Count = 10;
 // Adjust the pin number
-const int Pin = 15;
+const int Pin = 23;
 
 // Use Ws2812 or SK6812 instead if needed
 Ws28xx neo = new Ws2808(Pin, Count);
@@ -155,6 +180,11 @@ The <code>T1L</code> and <code>T1H</code> are the pulse coding for the one bit.<
 Use that to calculate timing values. i.e for 600ns length use pulse count of 6.</p>
 <h2 id="limitations">Limitations</h2>
 <p>If you are using a very long chain, depending on your board and the memory available on it, you can be out of memory while preparing the pulse chain to send.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ws28xx.Esp32.html">Iot.Device.Ws28xx.Esp32 namespace</a></li>
+</ul>
 
 </article>
 

@@ -100,6 +100,52 @@
 <ul>
 <li>SHT4X <a href="https://sensirion.com/media/documents/33FD6951/662A593A/HT_DS_Datasheet_SHT4x.pdf">datasheet</a></li>
 </ul>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a 3.3 V-compatible SHT4x breakout:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
+</tr>
+</tbody>
+</table>
+<p>Keep pull-ups at 3.3 V and select the address of the exact SHT4x variant. A bare SHT4x must not be powered at 5 V; use a properly regulated breakout if feeding 5 V VIN. Pico/STM32 need no ESP32 hardware package/import or pin-function calls; use the firmware's I2C pins/bus.</p>
 <h2 id="usage">Usage</h2>
 <h3 id="hardware-required">Hardware Required</h3>
 <ul>
@@ -110,7 +156,7 @@
 <ul>
 <li>SCL - SCL</li>
 <li>SDA - SDA</li>
-<li>VCC - 5V</li>
+<li>VCC - 3.3V for the example above</li>
 <li>GND - GND</li>
 </ul>
 <h3 id="code">Code</h3>
@@ -131,6 +177,11 @@ Debug.WriteLine($&quot;Temperature: {data.Temperature.DegreesCelsius:0.#}\u00B0C
 Debug.WriteLine($&quot;Relative humidity: {data.RelativeHumidity.Percent:0.#}%RH&quot;);
 }
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Sht4x.html">Iot.Device.Sht4x namespace</a></li>
+</ul>
 
 </article>
 

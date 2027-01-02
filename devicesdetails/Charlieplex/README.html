@@ -98,6 +98,39 @@ Learn how to read and control digital pins in the .NET nanoFramework <a href="ht
 <p><a href="https://en.wikipedia.org/wiki/Charlieplexing">Charliplexing</a> is a multiplexing scheme that enables controlling a significantly larger number of LEDs or other load or sensor than a <a href="https://github.com/dotnet/iot/tree/main/samples/led-blink">more traditional wiring scheme</a> would allow. Charlieplexing enables addressing up to <code>n^2-n</code> LEDs where n is the number of pins available. For example, 3 pins can be used to address up to 6 LEDs, 4 pins can address 12, and 5 pins can address 20. That sounds great, however charlieplexed circuits are hard to wire due to their complexity.</p>
 <p>An even bigger challenge is that the scheme (at least in its basic form) only allows for lighting a single LED at once. On the face of it, that would seem to be a big problem. Don't worry. The LEDs change very quickly such that the eye is tricked into thinking multiple LEDs are lit at the same time. This means that your code that cannot be doing something else while the LEDs are lit. This is why the API accepts timing information. This is not what you'd expect if you are used to lighting LEDs directly from GPIO pins or via a shift register.</p>
 <p><a href="https://devblogs.microsoft.com/dotnet/show-dotnet-animating-40-leds-with-charlieplexing/">Show dotnet: Animating 40 LEDs with charlieplexing</a> demonstrates using this binding.</p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for six LEDs driven from three GPIO nodes:</p>
+<table>
+<thead>
+<tr>
+<th>Circuit node</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>GPIO23</td>
+<td>GP10 (pin 14)</td>
+<td>PA0</td>
+</tr>
+<tr>
+<td>B</td>
+<td>GPIO22</td>
+<td>GP11 (pin 15)</td>
+<td>PA1</td>
+</tr>
+<tr>
+<td>C</td>
+<td>GPIO21</td>
+<td>GP12 (pin 16)</td>
+<td>PA4</td>
+</tr>
+</tbody>
+</table>
+<p>Connect two oppositely oriented LEDs between each pair A-B, B-C and A-C, with suitable current-limiting resistors in the current paths. Do not connect the nodes directly to VCC or GND; the driver switches them between output and high-impedance input modes. Update the pin array and use the binding's layout description to map LED indices.</p>
 <h2 id="usage">Usage</h2>
 <p>The following code sample demonstrates addressing 6 LEDs with 3 pins.</p>
 <pre><code class="lang-csharp">
@@ -143,6 +176,11 @@ Node 5 -- Anode: 19; Cathode: 6
 <p>The <a href="https://www.instructables.com/id/Controlling-20-Leds-from-5-Arduino-pins-using-Cha/">Controlling 20 Led's From 5 Arduino Pins Using Charlieplexing</a> includes larger wiring diagrams that match the scheme used by this binding.</p>
 <h2 id="alternatives">Alternatives</h2>
 <p>The alternative to a charlieplex circuit is a shift register. See <a href="../Sn74hc595/README.html">SN74HC595 -- 8-Bit Shift Register</a>. A shift register is even more efficient at using pins than a charlieplex circuit, and is simpler to configure.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Multiplexing.html">Iot.Device.Multiplexing namespace</a></li>
+</ul>
 
 </article>
 

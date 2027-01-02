@@ -101,6 +101,52 @@
 <p><img src="../../devicesimages/Bno055/BNO055.jpg" alt="BNO055"></p>
 <p>BNO055 <a href="https://ae-bst.resource.bosch.com/media/_tech/media/datasheets/BST-BNO055-DS000.pdf">datasheet</a></p>
 <p>You will find this device as <a href="https://www.dexterindustries.com/product/imu-sensor/">&quot;Inertial Measurement Unit&quot;</a> or <a href="https://learn.adafruit.com/adafruit-bno055-absolute-orientation-sensor/overview">&quot;Adafruit BNO055 Absolute Orientation Sensor&quot;</a></p>
+<h2 id="wiring">Wiring</h2>
+<p>Example for a BNO055 breakout specified for 3.3 V power and logic:</p>
+<p>On ESP32, configure GPIO21 as <code>I2C1_DATA</code> and GPIO22 as <code>I2C1_CLOCK</code> with <code>nanoFramework.Hardware.Esp32.Configuration.SetPinFunction</code> before creating the I2C device on bus 1.</p>
+<table>
+<thead>
+<tr>
+<th>Breakout connection</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply</td>
+<td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (physical pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (physical pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Select standard I2C mode with PS0/PS1 low, keep reset inactive and strap the address pin to match the code. Use 3.3 V pull-ups and firmware that supports the sensor's I2C clock stretching. Follow the breakout schematic rather than applying 3.3 V to every pin on the bare chip. On Pico and STM32, omit ESP32-specific imports and pin configuration; use the firmware's associated I2C pins and bus.</p>
 <h2 id="usage">Usage</h2>
 <p><strong>Important</strong>: make sure you properly setup the I2C pins especially for ESP32 before creating the <code>I2cDevice</code>, make sure you install the <code>nanoFramework.Hardware.ESP32 nuget</code>:</p>
 <pre><code class="lang-csharp">//////////////////////////////////////////////////////////////////////
@@ -259,6 +305,11 @@ axisMap[0].Sign = AxisSign.Negative;
 bno055Sensor.SetAxisMap(axisMap[0], axisMap[1], axisMap[2]);
 </code></pre>
 <p>In the returned array, X is the first element, Y the second and Z the last one.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Bno055.html">Iot.Device.Bno055 namespace</a></li>
+</ul>
 
 </article>
 

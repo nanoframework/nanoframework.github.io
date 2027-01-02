@@ -115,33 +115,53 @@
 <thead>
 <tr>
 <th>APDS9960</th>
-<th>ESP32</th>
+<th>ESP32 DevKit (classic ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VL</td>
 <td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
 </tr>
 <tr>
+<td>GND</td>
+<td>GND</td>
 <td>GND</td>
 <td>GND</td>
 </tr>
 <tr>
 <td>VCC</td>
 <td>3.3 V</td>
+<td>3V3(OUT)</td>
+<td>3.3 V</td>
 </tr>
 <tr>
 <td>SDA</td>
 <td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
 </tr>
 <tr>
 <td>SCL</td>
 <td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
 </tr>
 <tr>
 <td>INT</td>
 <td>Optional GPIO input</td>
+<td>GP20 (pin 26), optional</td>
+<td>PA0, optional</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus</td>
+<td>1</td>
+<td>1 (I2C0)</td>
+<td>1 (I2C1)</td>
 </tr>
 </tbody>
 </table>
@@ -204,6 +224,11 @@ while (true)
 <p><code>ReadColorData()</code> returns an ARGB color. The alpha component contains clear-channel intensity scaled against the configured ADC range. Red, green, and blue are white-balanced and scaled so that the strongest compensated channel is 255.</p>
 <p>The <code>RedChannelCompensation</code>, <code>GreenChannelCompensation</code>, and <code>BlueChannelCompensation</code> values default to neutral multipliers of <code>1.0</code>. Adjust these properties when the sensor, protective window, or lighting requires white-balance correction.</p>
 <p>The constructor does not reject devices based on the ID register because compatible modules can report identifiers other than the documented APDS9960 value. Use <code>DeviceId</code> when the identifier is needed for diagnostics.</p>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Apds9960.html">Iot.Device.Apds9960 namespace</a></li>
+</ul>
 
 </article>
 

@@ -98,6 +98,45 @@
 <p>Learn how to wire and communicate with this device in the .NET nanoFramework <a href="https://docs.nanoframework.net/content/getting-started-guides/i2c-explained.html">I2C guide</a>.</p>
 <h2 id="documentation">Documentation</h2>
 <p>The datasheet in Chinese can be found <a href="https://github.com/m5stack/M5-Schematic/blob/master/Core/IIC_IP5306_REG_V1.4.pdf">here</a>.</p>
+<h2 id="wiring">Wiring</h2>
+<p>On an M5Stack Core equipped with the <strong>I2C-programmable IP5306 variant</strong>, the PMIC is connected internally:</p>
+<table>
+<thead>
+<tr>
+<th>PMIC interface</th>
+<th>M5Stack Core (ESP32)</th>
+<th>Raspberry Pi Pico (RP2040)</th>
+<th>STM32 NUCLEO-F091RC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA</td>
+<td>GPIO21</td>
+<td>GP4 (pin 6)</td>
+<td>PB9</td>
+</tr>
+<tr>
+<td>SCL</td>
+<td>GPIO22</td>
+<td>GP5 (pin 7)</td>
+<td>PB8</td>
+</tr>
+<tr>
+<td>nanoFramework I2C bus / 7-bit address</td>
+<td>1 / <code>0x75</code></td>
+<td>1 / <code>0x75</code></td>
+<td>1 / <code>0x75</code></td>
+</tr>
+<tr>
+<td>Power, battery and ground</td>
+<td>Prewired; use the board's documented power connections</td>
+<td>External module: documented power/battery circuit and shared GND</td>
+<td>External module: documented power/battery circuit and shared GND</td>
+</tr>
+</tbody>
+</table>
+<p>No external charger wiring is needed. Check the board revision: not every IP5306 or M5Stack power system supports this interface. Never wire a bare charger from this control-interface table. For a documented external module on STM32 or Pico, verify its power/battery circuit and MCU-safe pull-ups, use the firmware's I2C pins and bus, and omit ESP32-specific imports/configuration.</p>
 <h2 id="usage">Usage</h2>
 <p>As always when using I2C, you need to make sure you're using the right pins. En ESP32, you need the register the pins if not using the default one.</p>
 <pre><code class="lang-csharp">Configuration.SetPinFunction(22, DeviceFunction.I2C1_CLOCK);
@@ -106,7 +145,7 @@ Configuration.SetPinFunction(21, DeviceFunction.I2C1_DATA);
 I2cDevice i2c = new(new I2cConnectionSettings(1, Ip5306.SecondaryI2cAddress));
 Ip5306 power = new(i2c);
 </code></pre>
-<p>Note the default address of the IP5306 is 0xEA, the address used in M5Stack is 0x75 (here setup as <code>SecondaryI2cAddress</code>).</p>
+<p><code>0xEA</code> is the 8-bit write-address representation of the 7-bit address <code>0x75</code>. Use <code>0x75</code> with <code>I2cConnectionSettings</code>, as in this M5Stack example using <code>SecondaryI2cAddress</code>.</p>
 <h3 id="getting-access-to-the-properties">Getting access to the properties</h3>
 <p>All properties can be adjusted and changed. He is an example how to display all of them:</p>
 <pre><code class="lang-csharp">Debug.WriteLine($&quot;  AutoPowerOnEnabled: {power.AutoPowerOnEnabled}&quot;);
@@ -175,6 +214,11 @@ power.LightDutyShutdownTime = LightDutyShutdownTime.S32;
 power.ChargingCutOffCurrent = ChargingCutOffCurrent.C500mA;
 power.ChargingCuttOffVoltage = ChargingCutOffVoltage.V4_2;
 </code></pre>
+<!-- api-reference -->
+<h2 id="api-reference">API reference</h2>
+<ul>
+<li><a class="xref" href="../../devices/Iot.Device.Ip5306.html">Iot.Device.Ip5306 namespace</a></li>
+</ul>
 
 </article>
 
