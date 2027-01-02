@@ -1,7 +1,8 @@
 param (
     [string]$ApiPath = (Join-Path $PSScriptRoot 'api'),
     [string[]]$SourcePath = @((Join-Path $PSScriptRoot 'libs'), (Join-Path $PSScriptRoot 'nanoFramework.IoT.Device')),
-    [string]$OverwritePath = (Join-Path $PSScriptRoot 'apidoc\api')
+    [string]$OverwritePath = (Join-Path $PSScriptRoot 'apidoc\api'),
+    [switch]$PreserveExisting
 )
 
 # Must run after 'docfx metadata' (creates the API pages) and before 'docfx build'.
@@ -9,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 
 $repositoriesByFolder = @{}
 $typesByFile = @{}
-$filesByFolder = @{}
+$filesByProject = @{}
 $excludedFolders = '[\\/](samples?|tests?|unittests|poc|bin|obj|packages)[\\/]'
 
 # The repository is the closest cloned one containing the folder, never above the source root.
@@ -43,67 +44,123 @@ $csharp = [regex]::new(@'
 function Get-DeclaredType([string]$path) {
     # Some sources have zero-width spaces inside names.
     $code = [System.IO.File]::ReadAllText($path).Replace([string][char]0x200B, '')
-    $scopes = [System.Collections.Generic.List[string]]::new()
-    # There are several namespaces when '#if' selects one of them.
-    $namespaces = [System.Collections.Generic.List[string]]::new()
-    $inNamespaceDeclaration = $false
+    $scopes = [System.Collections.Generic.List[object]]::new()
+    $fileNamespaces = @('')
+    $pendingNamespaces = [System.Collections.Generic.List[string]]::new()
     $pending = ''
-    # For each open '#if', tells if the current code is in one of its alternative branches.
-    $alternatives = [System.Collections.Generic.List[bool]]::new()
+    $alternatives = [System.Collections.Generic.List[object]]::new()
 
     foreach ($match in $csharp.Matches($code)) {
         $groups = $match.Groups
         if ($groups['skip'].Success) {
             if ($match.Value -match '^\s*#\s*(if|elif|else|endif)\b') {
-                if ($Matches[1] -eq 'if') { $alternatives.Add($false) }
+                if ($Matches[1] -eq 'if') { $alternatives.Add(@{ Alternative = $false; Depth = $scopes.Count }) }
                 elseif ($alternatives.Count) {
                     if ($Matches[1] -eq 'endif') { $alternatives.RemoveAt($alternatives.Count - 1) }
-                    else { $alternatives[$alternatives.Count - 1] = $true }
+                    else { $alternatives[$alternatives.Count - 1].Alternative = $true }
                 }
             }
             continue
         }
         # Branches can repeat braces, so only the ones of the first branch are counted.
-        if (($groups['open'].Success -or $groups['close'].Success) -and $alternatives.Contains($true)) { continue }
+        $inAlternative = @($alternatives | Where-Object { $_.Alternative }).Count -gt 0
+        if (($groups['open'].Success -or $groups['close'].Success) -and $inAlternative) { continue }
 
         if ($groups['namespace'].Success) {
-            if (-not $inNamespaceDeclaration) { $namespaces.Clear() }
-            $namespaces.Add($groups['namespace'].Value)
-            $inNamespaceDeclaration = $true
+            $branch = if ($alternatives.Count) { $alternatives[$alternatives.Count - 1] }
+            if ($branch -and $branch.Alternative -and $scopes.Count -gt $branch.Depth -and $scopes[$branch.Depth].Namespace) {
+                $scopes[$branch.Depth].Names += $groups['namespace'].Value
+            }
+            else {
+                $pendingNamespaces.Add($groups['namespace'].Value)
+            }
         }
         elseif ($groups['type'].Success -or $groups['delegate'].Success) {
             $name = $groups['type'].Value + $groups['delegate'].Value
             if ($groups['generics'].Success) {
                 $name += '`' + $groups['generics'].Value.Split(',').Count
             }
-            $nested = (@($scopes) + $name | Where-Object { $_ }) -join '.'
-            if ($namespaces.Count) { $namespaces | ForEach-Object { "$_.$nested" } }
-            else { $nested }
+            $names = @($fileNamespaces)
+            foreach ($scope in $scopes) {
+                $names = @(foreach ($prefix in $names) {
+                    foreach ($part in $scope.Names) {
+                        (@($prefix, $part) | Where-Object { $_ }) -join '.'
+                    }
+                })
+            }
+            foreach ($prefix in $names) { (@($prefix, $name) | Where-Object { $_ }) -join '.' }
             if ($groups['type'].Success) { $pending = $name }
         }
         elseif ($groups['open'].Success) {
-            $scopes.Add($pending)
+            if ($pendingNamespaces.Count) {
+                $scopes.Add(@{ Namespace = $true; Names = @($pendingNamespaces.ToArray()) })
+                $pendingNamespaces.Clear()
+            }
+            else {
+                $scopes.Add(@{ Namespace = $false; Names = @($pending) })
+            }
             $pending = ''
-            $inNamespaceDeclaration = $false
         }
         elseif ($groups['close'].Success) {
             if ($scopes.Count) { $scopes.RemoveAt($scopes.Count - 1) }
         }
         else {
+            if ($pendingNamespaces.Count) {
+                $fileNamespaces = @($pendingNamespaces.ToArray())
+                $pendingNamespaces.Clear()
+            }
             $pending = ''
-            $inNamespaceDeclaration = $false
         }
     }
 }
 
-function Find-TypeFile([string]$uid, [string]$folder) {
-    if (-not $filesByFolder.ContainsKey($folder)) {
-        $filesByFolder[$folder] = @(Get-ChildItem -LiteralPath $folder -Filter *.cs -Recurse -File |
-            Where-Object { $_.FullName.Substring($folder.Length) -notmatch $excludedFolders } |
-            Sort-Object FullName | ForEach-Object FullName)
+function Add-ProjectItems([string]$path, [string]$projectFolder, $files, $visited) {
+    if (-not $visited.Add($path)) { return }
+    [xml]$xml = Get-Content -LiteralPath $path -Raw -Encoding UTF8
+    $folder = Split-Path $path -Parent
+    foreach ($node in $xml.SelectNodes("//*[local-name()='Compile' and @Include] | //*[local-name()='Import' and @Project]")) {
+        $import = $node.LocalName -eq 'Import'
+        $value = if ($import) { $node.GetAttribute('Project') } else { $node.GetAttribute('Include') }
+        if ($import -and $value -notmatch '\.projitems$') { continue }
+        foreach ($item in $value.Split(';')) {
+            $item = $item.Replace('$(MSBuildThisFileDirectory)', "$folder$([IO.Path]::DirectorySeparatorChar)")
+            $item = $item.Replace('$(MSBuildProjectDirectory)', $projectFolder)
+            $item = $item.Replace('\', [IO.Path]::DirectorySeparatorChar).Replace('/', [IO.Path]::DirectorySeparatorChar)
+            if ($item -match '\$\(') {
+                Write-Warning "Cannot resolve project item '$item' in $path"
+                continue
+            }
+            if (-not [IO.Path]::IsPathRooted($item)) { $item = Join-Path $folder $item }
+            $matches = @(Get-ChildItem -Path $item -File -ErrorAction SilentlyContinue)
+            if (-not $matches) {
+                Write-Warning "Project item not found: $item in $path"
+            }
+            foreach ($match in $matches) {
+                if ($import) { Add-ProjectItems $match.FullName $projectFolder $files $visited }
+                elseif ($match.Extension -eq '.cs') { [void]$files.Add($match.FullName) }
+            }
+        }
+    }
+}
+
+function Find-TypeFile([string]$uid, [string]$project) {
+    if (-not $filesByProject.ContainsKey($project)) {
+        $folder = Split-Path $project -Parent
+        $files = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        [xml]$projectXml = Get-Content -LiteralPath $project -Raw -Encoding UTF8
+        $defaultCompile = $projectXml.Project.GetAttribute('Sdk') -and
+            @($projectXml.Project.PropertyGroup.EnableDefaultCompileItems | Where-Object { $_ -eq 'false' }).Count -eq 0
+        if ($defaultCompile) {
+            Get-ChildItem -LiteralPath $folder -Filter *.cs -Recurse -File |
+                Where-Object { $_.FullName.Substring($folder.Length) -notmatch $excludedFolders } |
+                ForEach-Object { [void]$files.Add($_.FullName) }
+        }
+        $visited = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        Add-ProjectItems $project $folder $files $visited
+        $filesByProject[$project] = @($files | Sort-Object)
     }
 
-    foreach ($file in $filesByFolder[$folder]) {
+    foreach ($file in $filesByProject[$project]) {
         if (-not $typesByFile.ContainsKey($file)) {
             $types = [System.Collections.Generic.HashSet[string]]::new()
             Get-DeclaredType $file | ForEach-Object { [void]$types.Add($_) }
@@ -133,7 +190,7 @@ foreach ($source in $SourcePath) {
             $assembly = $project.BaseName
         }
         $repositoriesByAssembly[$assembly] = @($repositoriesByAssembly[$assembly] | Where-Object { $_ }) +
-            @{ Repository = $repository; Project = $project.DirectoryName }
+            @{ Repository = $repository; Project = $project.FullName }
     }
 }
 
@@ -170,7 +227,23 @@ foreach ($namespace in $namespaces) {
 }
 
 New-Item -ItemType Directory -Path $OverwritePath -Force | Out-Null
-Remove-Item -Path (Join-Path $OverwritePath '*.md')
+$sourceMarker = '<!-- source-code-links -->'
+$sourceEndMarker = '<!-- /source-code-links -->'
+if ($PreserveExisting) {
+    foreach ($file in Get-ChildItem -LiteralPath $OverwritePath -Filter *.md -File) {
+        $existing = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8
+        $markerPosition = $existing.IndexOf($sourceMarker)
+        if ($markerPosition -ge 0) {
+            $endPosition = $existing.IndexOf($sourceEndMarker, $markerPosition)
+            if ($endPosition -lt 0) { throw "Missing source link end marker in $($file.FullName)." }
+            $remaining = $existing.Remove($markerPosition, $endPosition + $sourceEndMarker.Length - $markerPosition)
+            Set-Content -LiteralPath $file.FullName -Value $remaining.TrimEnd() -Encoding UTF8
+        }
+    }
+}
+else {
+    Remove-Item -Path (Join-Path $OverwritePath '*.md')
+}
 
 $linked = 0
 $unknown = @{}
@@ -190,10 +263,11 @@ foreach ($page in $pages) {
         $links = @(foreach ($project in $projects) {
                 $repository = $project.Repository
                 $files = @(Find-TypeFile $uid $project.Project)
-                # Shared projects keep the sources outside of the project folder.
-                if (-not $files) { $files = @(Find-TypeFile $uid $repository.Root) }
-
                 foreach ($file in $files) {
+                    if (-not $file.StartsWith($repository.Root + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+                        Write-Warning "Source file is outside repository $($repository.Root): $file"
+                        continue
+                    }
                     $path = $file.Substring($repository.Root.Length + 1).Replace('\', '/')
                     "[$(Split-Path $file -Leaf)]($($repository.Url)/blob/$($repository.Commit)/$([uri]::EscapeUriString($path)))"
                 }
@@ -210,13 +284,21 @@ foreach ($page in $pages) {
     }
 
     # A body without '*content' is rendered as additional text, keeping the XML documentation.
-    $content = @('---', "uid: '$($page.Uid.Replace("'", "''"))'", '---', '')
+    $overwriteFile = Join-Path $OverwritePath "$($page.File).md"
+    if ($PreserveExisting -and (Test-Path -LiteralPath $overwriteFile)) {
+        $content = @((Get-Content -LiteralPath $overwriteFile -Raw -Encoding UTF8).TrimEnd(), '', $sourceMarker, '')
+    }
+    else {
+        $content = @('---', "uid: '$($page.Uid.Replace("'", "''"))'", '---', '')
+        if ($PreserveExisting) { $content += @($sourceMarker, '') }
+    }
     foreach ($line in $text) {
         $content += $line
         $content += ''
     }
+    if ($PreserveExisting) { $content += $sourceEndMarker }
 
-    Set-Content -LiteralPath (Join-Path $OverwritePath "$($page.File).md") -Value $content -Encoding UTF8
+    Set-Content -LiteralPath $overwriteFile -Value $content -Encoding UTF8
     $linked++
 }
 

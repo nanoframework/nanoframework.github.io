@@ -694,8 +694,13 @@ steps:
       # Link the generated API pages and the device documentation to each other
       & "$(System.DefaultWorkingDirectory)\Add-DeviceApiLinks.ps1"
 
-      # Link each class library API page to its sources
+      # Link class library and device API pages to their sources
       & "$(System.DefaultWorkingDirectory)\Add-ApiRepositoryLinks.ps1"
+      & "$(System.DefaultWorkingDirectory)\Add-ApiRepositoryLinks.ps1" `
+        -ApiPath "$(System.DefaultWorkingDirectory)\devices" `
+        -SourcePath "$(System.DefaultWorkingDirectory)\nanoFramework.IoT.Device" `
+        -OverwritePath "$(System.DefaultWorkingDirectory)\apidoc\devices" `
+        -PreserveExisting
 
       &docfx build docfx.json
       
