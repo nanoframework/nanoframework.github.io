@@ -102,7 +102,8 @@ steps:
           (($files.where{$_.StartsWith('x-cross')}).Count -gt 0) -Or
           (($files.where{$_.StartsWith('devicesdetails/')}).Count -gt 0) -Or
           (($files.where{$_.StartsWith('samplesdetails/')}).Count -gt 0) -Or
-          (($files.where{$_ -eq 'Generate-DeviceDocumentation.ps1'}).Count -gt 0)
+          (($files.where{$_ -eq 'Generate-DeviceDocumentation.ps1'}).Count -gt 0) -Or
+          (($files.where{$_ -eq 'Add-DeviceApiLinks.ps1'}).Count -gt 0)
         )
         {
             # files at:
@@ -688,6 +689,9 @@ steps:
       {
         throw [System.Exception] "docfx build failed with exit code $lastexitcode."
       }
+
+      # Link the generated API pages and the device documentation to each other
+      & "$(System.DefaultWorkingDirectory)\Add-DeviceApiLinks.ps1"
 
       &docfx build docfx.json
       
