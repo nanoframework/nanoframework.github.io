@@ -103,7 +103,8 @@ steps:
           (($files.where{$_.StartsWith('devicesdetails/')}).Count -gt 0) -Or
           (($files.where{$_.StartsWith('samplesdetails/')}).Count -gt 0) -Or
           (($files.where{$_ -eq 'Generate-DeviceDocumentation.ps1'}).Count -gt 0) -Or
-          (($files.where{$_ -eq 'Add-DeviceApiLinks.ps1'}).Count -gt 0)
+          (($files.where{$_ -eq 'Add-DeviceApiLinks.ps1'}).Count -gt 0) -Or
+          (($files.where{$_ -eq 'Add-ApiRepositoryLinks.ps1'}).Count -gt 0)
         )
         {
             # files at:
@@ -692,6 +693,14 @@ steps:
 
       # Link the generated API pages and the device documentation to each other
       & "$(System.DefaultWorkingDirectory)\Add-DeviceApiLinks.ps1"
+
+      # Link class library and device API pages to their sources
+      & "$(System.DefaultWorkingDirectory)\Add-ApiRepositoryLinks.ps1"
+      & "$(System.DefaultWorkingDirectory)\Add-ApiRepositoryLinks.ps1" `
+        -ApiPath "$(System.DefaultWorkingDirectory)\devices" `
+        -SourcePath "$(System.DefaultWorkingDirectory)\nanoFramework.IoT.Device" `
+        -OverwritePath "$(System.DefaultWorkingDirectory)\apidoc\devices" `
+        -PreserveExisting
 
       &docfx build docfx.json
       
